@@ -1,0 +1,199 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "ReportGenerator Interface Spec",
+  "description": "报告生成工具 — 将评估结果渲染为 JSON 和 HTML 双格式报告。Agent 工具链第 4 步。输出字段覆盖 CLAUDE.md 报告模型和前端 ReportView 组件需求。",
+  "module": "services/report_generator.py",
+  "tool_name": "report_generator",
+  "phase": 4,
+
+  "input": {
+    "title": "ReportGeneratorInput",
+    "type": "object",
+    "required": ["risk_result"],
+    "properties": {
+      "risk_result": {
+        "description": "RiskEngine 评估结果 (来自 RiskAssessor.assess())",
+        "$ref": "risk_engine.json#/output"
+      },
+      "structured_data": {
+        "description": "原始结构化行程数据 (用于报告上下文引用)",
+        "$ref": "llm_extractor.json#/output"
+      },
+      "itinerary_id": {
+        "type": "string",
+        "format": "uuid",
+        "description": "行程 UUID (用于报告关联)"
+      },
+      "original_filename": {
+        "type": "string",
+        "description": "原始上传文件名"
+      }
+    }
+  },
+
+  "output": {
+    "title": "ReportGeneratorOutput",
+    "description": "双格式完整报告 — JSON (API) + HTML (人类阅读)",
+    "type": "object",
+    "required": ["report_json", "report_html"],
+    "properties": {
+      "report_json": {
+        "type": "object",
+        "description": "结构化报告 JSON — 与 schemas/report.py:RiskReportResponse 对齐",
+        "required": ["risk_level", "overall_score", "dimension_scores"],
+        "properties": {
+          "itinerary_id": { "type": "string", "format": "uuid" },
+          "trip_name": { "type": "string" },
+          "total_days": { "type": "integer" },
+          "risk_level": {
+            "type": "string",
+            "enum": ["可售", "风险可控", "高风险", "不可售"],
+            "description": "风险等级 — 前端 RiskBadge 颜色映射: 可售=绿, 风险可控=黄, 高风险=橙, 不可售=红"
+          },
+          "overall_score": {
+            "type": "number", "minimum": 0, "maximum": 100,
+            "description": "总风险分数"
+          },
+          "dimension_scores": {
+            "type": "object",
+            "description": "5 维雷达图数据 — 前端 DimensionChart 组件数据源",
+            "properties": {
+              "physical": { "type": "number" },
+              "medical": { "type": "number" },
+              "dignity": { "type": "number" },
+              "liability": { "type": "number" },
+              "experience": { "type": "number" }
+            }
+          },
+          "triggered_kill_rules": {
+            "type": "array",
+            "description": "否决规则 — 前端 KillRuleAlert 组件渲染为红色警报",
+            "items": {
+              "type": "object",
+              "required": ["rule_id", "reason"],
+              "properties": {
+                "rule_id": { "type": "string" },
+                "reason": { "type": "string" }
+              }
+            }
+          },
+          "stacking_risks": {
+            "type": "array",
+            "description": "叠加风险 — 前端 StackingRiskCard 组件渲染",
+            "items": {
+              "type": "object",
+              "required": ["description", "bonus_score"],
+              "properties": {
+                "description": { "type": "string" },
+                "bonus_score": { "type": "number" }
+              }
+            }
+          },
+          "worst_case_warnings": {
+            "type": "array",
+            "description": "最坏情况预警 (由报告生成器分析组合风险得出)",
+            "items": { "type": "string" }
+          },
+          "unsellable_segments": {
+            "type": "array",
+            "description": "不可售的具体行程段落",
+            "items": {
+              "type": "object",
+              "properties": {
+                "day": { "type": "integer" },
+                "reason": { "type": "string" },
+                "segment_detail": { "type": "string" }
+              }
+            }
+          },
+          "fix_suggestions": {
+            "type": "array",
+            "description": "改进建议 — 结构化、可操作的修复方案",
+            "items": {
+              "type": "object",
+              "required": ["target", "suggestion"],
+              "properties": {
+                "target": {
+                  "type": "string",
+                  "enum": ["physical", "medical", "dignity", "liability", "experience", "itinerary"]
+                },
+                "suggestion": { "type": "string" },
+                "expected_score_reduction": { "type": "number" },
+                "rule_ids_addressed": {
+                  "type": "array",
+                  "items": { "type": "string" }
+                }
+              }
+            }
+          },
+          "summary_text": {
+            "type": "string",
+            "description": "风险摘要文案"
+          },
+          "generated_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "报告生成时间 (ISO 8601)"
+          }
+        }
+      },
+      "report_html": {
+        "type": "string",
+        "description": "HTML 渲染的报告页面"
+      }
+    }
+  },
+
+  "html_sections": [
+    "header: 行程名称 + 风险等级徽章 (RiskBadge 颜色)",
+    "summary: 风险摘要文案",
+    "dimension_chart: 5维柱状图/雷达图 (DimensionChart)",
+    "kill_rule_alerts: 否决红色警报列表 (KillRuleAlert) — 仅 risk_level=不可售",
+    "stacking_cards: 叠加风险卡片 (StackingRiskCard)",
+    "worst_case: 最坏情况分析",
+    "fix_suggestions: 改进建议列表",
+    "unsellable_segments: 不可售段落详情 (如有)"
+  ],
+
+  "error_output": {
+    "title": "ReportGeneratorError",
+    "type": "object",
+    "properties": {
+      "success": { "const": false },
+      "error": { "type": "string" }
+    }
+  },
+
+  "example": {
+    "input": {
+      "risk_result": {
+        "risk_level": "风险可控",
+        "overall_score": 35,
+        "dimension_scores": { "physical": 25, "medical": 10, "dignity": 0, "liability": 0, "experience": 0 },
+        "triggered_kill_rules": [],
+        "stacking_risks": []
+      },
+      "structured_data": { "trip_name": "云南丽江五日游", "total_days": 5 }
+    },
+    "output": {
+      "success": true,
+      "data": {
+        "report_json": {
+          "trip_name": "云南丽江五日游",
+          "total_days": 5,
+          "risk_level": "风险可控",
+          "overall_score": 35,
+          "dimension_scores": { "physical": 25, "medical": 10, "dignity": 0, "liability": 0, "experience": 0 },
+          "triggered_kill_rules": [],
+          "stacking_risks": [],
+          "worst_case_warnings": ["建议确保行程中有足够休息时间"],
+          "fix_suggestions": [
+            { "target": "physical", "suggestion": "减少单日步行距离至 3000m 以下", "expected_score_reduction": 15 }
+          ],
+          "summary_text": "该行程整体风险可控，体力维度存在中等风险，建议优化步行强度。"
+        },
+        "report_html": "<html>...</html>"
+      }
+    }
+  }
+}

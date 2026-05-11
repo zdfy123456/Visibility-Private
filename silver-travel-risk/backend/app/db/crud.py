@@ -1,0 +1,50 @@
+"""通用异步 CRUD 辅助函数."""
+
+from typing import Any, Optional, Sequence
+from uuid import UUID
+
+from sqlalchemy import func, select
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.db.database import Base
+
+
+async def get_by_id(db: AsyncSession, model: type[Base], entity_id: UUID) -> Optional[Base]:
+    result = await db.execute(select(model).where(model.id == entity_id))
+    return result.scalar_one_or_none()
+
+
+async def list_all(
+    db: AsyncSession,
+    model: type[Base],
+    page: int = 1,
+    limit: int = 20,
+    order_by: Any = None,
+) -> tuple[Sequence[Base], int]:
+    offset = (page - 1) * limit
+    stmt = select(model).offset(offset).limit(limit)
+    if order_by is not None:
+        stmt = stmt.order_by(order_by)
+    result = await db.execute(stmt)
+    items = result.scalars().all()
+
+    count_result = await db.execute(select(func.count()).select_from(model))
+    total = count_result.scalar() or 0
+
+    return items, total
+
+
+async def create(db: AsyncSession, instance: Base) -> Base:
+    db.add(instance)
+    await db.commit()
+    await db.refresh(instance)
+    return instance
+
+
+async def delete(db: AsyncSession, model: type[Base], entity_id: UUID) -> bool:
+    instance = await get_by_id(db, model, entity_id)
+    if instance is None:
+        return False
+    await db.delete(instance)
+    await db.commit()
+    return True

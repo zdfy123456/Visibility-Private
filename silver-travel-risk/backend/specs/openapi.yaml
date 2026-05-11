@@ -1,0 +1,62 @@
+openapi: "3.0.3"
+info:
+  title: "银发行程风险裁判系统 API"
+  description: "Silver Travel Risk Assessment System"
+  version: "0.1.0"
+servers:
+  - url: http://localhost:8000
+    description: 本地开发
+paths:
+  /api/health:
+    get:
+      summary: 健康检查
+      responses:
+        "200":
+          description: 服务正常
+  /api/upload:
+    post:
+      summary: 上传行程文件
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                file:
+                  type: string
+                  format: binary
+                age_group:
+                  type: string
+                health_tags:
+                  type: array
+                  items:
+                    type: string
+      responses:
+        "200":
+          description: 上传成功
+  /api/assess/{itinerary_id}:
+    post:
+      summary: 触发风险评估
+      parameters:
+        - name: itinerary_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: 评估结果
+  /api/report/{itinerary_id}:
+    get:
+      summary: 获取报告
+      parameters:
+        - name: itinerary_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: 报告 JSON

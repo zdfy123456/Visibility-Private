@@ -1,0 +1,20 @@
+# Agent 编排配置
+
+agent:
+  name: "silver-risk-assessor"
+  mode: "pipeline"           # MVP: pipeline, V2: react
+  max_retries: 2
+  llm_cache_ttl: 3600        # Redis 缓存 1 小时
+
+tools:
+  - document_parser
+  - llm_extractor
+  - risk_engine
+  - report_generator
+
+safety:
+  max_file_size_mb: 10
+  allowed_extensions: [".docx", ".pdf"]
+  rate_limit_per_minute: 10
+  max_llm_tokens_per_request: 4000
+  extraction_confidence_threshold: 0.6

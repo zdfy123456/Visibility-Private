@@ -1,0 +1,39 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "StructuredItinerary",
+  "type": "object",
+  "required": ["trip_name", "total_days"],
+  "properties": {
+    "trip_name": { "type": "string", "description": "行程名称" },
+    "total_days": { "type": "integer", "minimum": 1, "description": "总天数" },
+    "max_altitude": { "type": ["number", "null"], "description": "最高海拔(米)" },
+    "max_daily_walking_meters": { "type": ["number", "null"], "description": "单日最大步行距离(米)" },
+    "max_consecutive_active_days": { "type": ["integer", "null"], "description": "最长连续活动天数" },
+    "avg_free_time_hours": { "type": ["number", "null"], "description": "日均自由时间(小时)" },
+    "daily_avg_sites": { "type": ["number", "null"], "description": "日均景点数" },
+    "earliest_departure_time": { "type": ["string", "null"], "description": "最早出发时间(HH:MM)" },
+    "has_rest_day": { "type": ["boolean", "null"], "description": "是否有休息日" },
+    "nearest_hospital_km": { "type": ["number", "null"], "description": "最近医院距离(公里)" },
+    "medical_access_guaranteed": { "type": ["boolean", "null"], "description": "医疗可达是否有保障" },
+    "has_emergency_procedure": { "type": ["boolean", "null"], "description": "是否有应急预案" },
+    "has_forced_shopping": { "type": ["boolean", "null"], "description": "是否含强制购物" },
+    "room_sharing_forced": { "type": ["boolean", "null"], "description": "是否强制拼房" },
+    "has_senior_meal_option": { "type": ["boolean", "null"], "description": "是否有老年餐选项" },
+    "insurance_included": { "type": ["boolean", "null"], "description": "是否包含保险" },
+    "has_24h_service": { "type": ["boolean", "null"], "description": "是否有24小时服务" },
+    "extraction_confidence": { "type": "number", "minimum": 0, "maximum": 1 },
+    "daily_schedules": {
+      "type": "array",
+      "description": "每日行程明细 (用于深度分析)",
+      "items": {
+        "type": "object",
+        "properties": {
+          "day": { "type": "integer" },
+          "activities": { "type": "string" },
+          "walking_meters": { "type": "number" },
+          "start_time": { "type": "string" }
+        }
+      }
+    }
+  }
+}

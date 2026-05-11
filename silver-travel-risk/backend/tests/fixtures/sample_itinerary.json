@@ -1,0 +1,19 @@
+{
+  "trip_name": "西藏拉萨七日挑战游",
+  "total_days": 7,
+  "max_altitude": 4200,
+  "max_daily_walking_meters": 6000,
+  "max_consecutive_active_days": 6,
+  "avg_free_time_hours": 1.0,
+  "daily_avg_sites": 5,
+  "earliest_departure_time": "05:30",
+  "has_rest_day": false,
+  "nearest_hospital_km": 60,
+  "medical_access_guaranteed": false,
+  "has_emergency_procedure": false,
+  "has_forced_shopping": true,
+  "room_sharing_forced": true,
+  "has_senior_meal_option": false,
+  "insurance_included": false,
+  "has_24h_service": false
+}

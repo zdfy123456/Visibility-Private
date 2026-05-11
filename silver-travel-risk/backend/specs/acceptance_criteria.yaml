@@ -1,0 +1,34 @@
+# MVP 验收标准清单
+criteria:
+  - id: AC-001
+    module: "POST /api/upload"
+    criterion: "有效 .docx 文件 → 返回 200 + itinerary_id"
+    phase: 3
+  - id: AC-002
+    module: "POST /api/upload"
+    criterion: ".exe 文件 → 返回 400 错误"
+    phase: 3
+  - id: AC-003
+    module: "Kill Rules"
+    criterion: "海拔 4000m → 标记不可售，跳过后续评分阶段"
+    phase: 2
+  - id: AC-004
+    module: "Dimension Scorer"
+    criterion: "五日连续步行无休 → physical_score >= 60"
+    phase: 2
+  - id: AC-005
+    module: "Stacking Engine"
+    criterion: "高海拔+长步行+连续3天 → 额外 +20 分"
+    phase: 2
+  - id: AC-006
+    module: "Report"
+    criterion: "不可售报告包含非空 kill_rules 和 fix_suggestions"
+    phase: 4
+  - id: AC-007
+    module: "Agent Runner"
+    criterion: "注册 mock 工具 → run() → 返回完整 ToolResult 链"
+    phase: 1b
+  - id: AC-008
+    module: "完整流程"
+    criterion: "upload → assess → report 全链路返回正确数据"
+    phase: 6

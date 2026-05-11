@@ -1,0 +1,46 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Report API Contract",
+  "description": "报告 API 请求/响应 JSON Schema. 与 api/report.py 路由签名对齐.",
+  "routes": ["GET /api/report/{id}", "GET /api/report/{id}/html"],
+
+  "get_report_json": {
+    "method": "GET",
+    "path": "/api/report/{itinerary_id}",
+    "response_200": {
+      "success": true,
+      "data": {
+        "itinerary_id": "uuid",
+        "trip_name": "string",
+        "total_days": "integer",
+        "risk_level": "可售 | 风险可控 | 高风险 | 不可售",
+        "overall_score": "0-100",
+        "dimension_scores": {
+          "physical": "number", "medical": "number",
+          "dignity": "number", "liability": "number", "experience": "number"
+        },
+        "triggered_kill_rules": [{"rule_id": "string", "reason": "string"}],
+        "stacking_risks": [{"description": "string", "bonus_score": "number"}],
+        "worst_case_warnings": ["string[]"],
+        "unsellable_segments": [{"day": "integer", "reason": "string", "segment_detail": "string"}],
+        "fix_suggestions": [{
+          "target": "physical | medical | dignity | liability | experience | itinerary",
+          "suggestion": "string",
+          "expected_score_reduction": "number"
+        }],
+        "summary_text": "string",
+        "generated_at": "datetime (ISO 8601)"
+      }
+    },
+    "response_404": { "success": false, "error": "报告不存在，请先完成评估" }
+  },
+
+  "get_report_html": {
+    "method": "GET",
+    "path": "/api/report/{itinerary_id}/html",
+    "response_200": {
+      "content_type": "text/html",
+      "description": "完整 HTML 报告页面，含 CSS 样式"
+    }
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "description": "LLM 提取器 Few-shot 示例 — 云南丽江五日游标准行程",
+  "module": "services/llm_extractor.py",
+  "example": {
+    "trip_name": "云南丽江五日游",
+    "total_days": 5,
+    "max_altitude": 2400,
+    "max_daily_walking_meters": 3500,
+    "max_consecutive_active_days": 3,
+    "avg_free_time_hours": 2.5,
+    "daily_avg_sites": 3,
+    "earliest_departure_time": "07:30",
+    "has_rest_day": true,
+    "nearest_hospital_km": 5,
+    "medical_access_guaranteed": true,
+    "has_emergency_procedure": true,
+    "has_forced_shopping": false,
+    "room_sharing_forced": false,
+    "has_senior_meal_option": true,
+    "insurance_included": true,
+    "has_24h_service": true,
+    "extraction_confidence": 0.95
+  },
+  "field_notes": {
+    "max_altitude": "全程最高海拔(米)，无高海拔活动则为城市海拔",
+    "max_daily_walking_meters": "单日最大步行距离(米)",
+    "max_consecutive_active_days": "连续无休活动天数",
+    "nearest_hospital_km": "最近医院距离(公里)，未提及则 null",
+    "extraction_confidence": "提取置信度 0.0-1.0，信息完整则为高分"
+  }
+}

@@ -1,0 +1,131 @@
+# 银发行程风险规则库
+# 格式说明:
+#   kill_rules: 一票否决规则，触发任一即"不可售"
+#   dimension_rules: 5维评分规则 (physical/medical/dignity/liability/experience)
+#   stacking_rules: 风险叠加规则，多条件同时满足则额外加分
+
+kill_rules:
+  - id: K001
+    condition: { field: max_altitude, op: gt, value: 3500 }
+    reason: "海拔超过3500米，高原反应风险极高，不适合银发群体"
+
+  - id: K002
+    condition: { field: has_forced_shopping, op: eq, value: true }
+    reason: "行程含强制购物安排，违反银发旅游服务标准"
+
+  - id: K003
+    condition: { field: medical_access_guaranteed, op: eq, value: false }
+    reason: "无医疗可达保障，突发健康事件无法及时救治"
+
+  - id: K004
+    condition: { field: has_emergency_procedure, op: eq, value: false }
+    reason: "缺少应急流程，无法应对突发情况"
+
+  - id: K005
+    condition: { field: nearest_hospital_km, op: gt, value: 50 }
+    reason: "最近医院超过50公里，紧急救治响应时间过长"
+
+dimension_rules:
+  physical:
+    - id: P001
+      condition: { field: max_daily_walking_meters, op: gt, value: 3000 }
+      score: 15
+      chronic_bonus: { 关节炎: 5, 心脏病: 8 }
+    - id: P002
+      condition: { field: max_daily_walking_meters, op: gt, value: 5000 }
+      score: 25
+      chronic_bonus: { 关节炎: 10, 心脏病: 12 }
+    - id: P003
+      condition: { field: max_consecutive_active_days, op: gt, value: 2 }
+      score: 10
+      chronic_bonus: { 关节炎: 5 }
+    - id: P004
+      condition: { field: max_consecutive_active_days, op: gt, value: 5 }
+      score: 20
+    - id: P005
+      condition: { field: has_rest_day, op: eq, value: false }
+      score: 10
+
+  medical:
+    - id: M001
+      condition: { field: nearest_hospital_km, op: gt, value: 10 }
+      score: 15
+      chronic_bonus: { 心脏病: 10, 高血压: 8, 糖尿病: 5 }
+    - id: M002
+      condition: { field: nearest_hospital_km, op: gt, value: 30 }
+      score: 30
+    - id: M003
+      condition: { field: medical_access_guaranteed, op: eq, value: false }
+      score: 50
+    - id: M004
+      condition: { field: max_altitude, op: gt, value: 2000 }
+      score: 10
+      chronic_bonus: { 心脏病: 10, 高血压: 10, 呼吸系统疾病: 15 }
+    - id: M005
+      condition: { field: max_altitude, op: gt, value: 3000 }
+      score: 25
+
+  dignity:
+    - id: D001
+      condition: { field: room_sharing_forced, op: eq, value: true }
+      score: 20
+    - id: D002
+      condition: { field: has_senior_meal_option, op: eq, value: false }
+      score: 10
+    - id: D003
+      condition: { field: has_24h_service, op: eq, value: false }
+      score: 15
+    - id: D004
+      condition: { field: daily_avg_sites, op: gt, value: 5 }
+      score: 15
+
+  liability:
+    - id: L001
+      condition: { field: insurance_included, op: eq, value: false }
+      score: 20
+    - id: L002
+      condition: { field: has_emergency_procedure, op: eq, value: false }
+      score: 25
+    - id: L003
+      condition: { field: has_24h_service, op: eq, value: false }
+      score: 15
+
+  experience:
+    - id: E001
+      condition: { field: daily_avg_sites, op: gt, value: 4 }
+      score: 10
+    - id: E002
+      condition: { field: earliest_departure_time, op: lt, value: "07:00" }
+      score: 15
+    - id: E003
+      condition: { field: avg_free_time_hours, op: lt, value: 2 }
+      score: 10
+    - id: E004
+      condition: { field: has_rest_day, op: eq, value: false }
+      score: 10
+      chronic_bonus: { 关节炎: 5 }
+
+stacking_rules:
+  - id: S001
+    conditions:
+      - { field: max_altitude, op: gt, value: 2500 }
+      - { field: max_daily_walking_meters, op: gt, value: 5000 }
+      - { field: max_consecutive_active_days, op: gt, value: 2 }
+    bonus_score: 20
+    description: "高原+长步行+连续高强度 — 体力叠加风险"
+
+  - id: S002
+    conditions:
+      - { field: max_altitude, op: gt, value: 2000 }
+      - { field: nearest_hospital_km, op: gt, value: 20 }
+      - { field: max_daily_walking_meters, op: gt, value: 3000 }
+    bonus_score: 25
+    description: "高原+远距医疗+高强度活动 — 医疗叠加风险"
+
+  - id: S003
+    conditions:
+      - { field: earliest_departure_time, op: lt, value: "07:00" }
+      - { field: max_consecutive_active_days, op: gt, value: 3 }
+      - { field: has_rest_day, op: eq, value: false }
+    bonus_score: 15
+    description: "持续早起+无休息日 — 体力与体验叠加风险"

@@ -1,0 +1,77 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "AgentPipeline Interface Spec",
+  "description": "Agent 全链路流水线规约 — 4 步工具链数据流和类型约束。AgentRunner 按此依次调用，上一步输出作为下一步输入。",
+  "module": "agent/runner.py",
+  "mode": "pipeline",
+
+  "pipeline": {
+    "steps": [
+      {
+        "step": 1, "tool": "document_parser",
+        "spec": "interfaces/document_parser.json",
+        "input_from": "API request (file upload)",
+        "input_fields": ["file_path", "original_filename"],
+        "output_fields": ["raw_text"]
+      },
+      {
+        "step": 2, "tool": "llm_extractor",
+        "spec": "interfaces/llm_extractor.json",
+        "input_from": "step_1.output.raw_text + API request.health_tags",
+        "input_fields": ["raw_text", "health_tags"],
+        "output_fields": ["structured_data (19 fields)"],
+        "safety_gates": ["PII剥离", "提示词加固", "Pydantic校验", "confidence阈值"]
+      },
+      {
+        "step": 3, "tool": "risk_engine",
+        "spec": "interfaces/risk_engine.json",
+        "input_from": "step_2.output.structured_data + health_tags",
+        "input_fields": ["structured_data", "health_tags"],
+        "output_fields": ["risk_level", "overall_score", "dimension_scores", "triggered_kill_rules", "stacking_risks"],
+        "early_exit": "triggered_kill_rules 非空 → risk_level='不可售'"
+      },
+      {
+        "step": 4, "tool": "report_generator",
+        "spec": "interfaces/report_generator.json",
+        "input_from": "step_3.output + step_2.output.structured_data",
+        "input_fields": ["risk_result", "structured_data", "itinerary_id"],
+        "output_fields": ["report_json", "report_html"]
+      }
+    ],
+    "context_passthrough": {
+      "health_tags": "step_1 → step_2 → step_3",
+      "itinerary_id": "API layer → step_4"
+    },
+    "error_propagation": "任一步骤 success=false → 终止流水线"
+  },
+
+  "safety_gates": [
+    { "step": "before_1", "check": "文件类型白名单 (.docx/.pdf)", "code": 400 },
+    { "step": "before_1", "check": "文件大小上限 10MB", "code": 400 },
+    { "step": "before_2", "check": "PII 剥离", "code": 400 },
+    { "step": "before_2", "check": "速率限制 (单IP 10次/分钟)", "code": 429 },
+    { "step": "after_2", "check": "extraction_confidence >= 0.6", "action": "标记人工审核" },
+    { "step": "after_2", "check": "Pydantic 强校验", "action": "重试或 422" }
+  ],
+
+  "example": {
+    "input": {
+      "file_path": "/tmp/upload_abc123.docx",
+      "original_filename": "云南五日游行程.docx",
+      "age_group": "60-70",
+      "health_tags": ["高血压"]
+    },
+    "output": {
+      "success": true,
+      "data": {
+        "itinerary_id": "550e8400-e29b-41d4-a716-446655440000",
+        "risk_level": "风险可控",
+        "overall_score": 35,
+        "dimension_scores": { "physical": 25, "medical": 10, "dignity": 0, "liability": 0, "experience": 0 },
+        "triggered_kill_rules": [],
+        "stacking_risks": [],
+        "fix_suggestions": [{ "target": "physical", "suggestion": "减少单日步行距离至 3000m 以下" }]
+      }
+    }
+  }
+}

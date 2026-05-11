@@ -1,0 +1,44 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Assess API Contract",
+  "description": "评估 API 请求/响应 JSON Schema. 与 api/assess.py 路由签名对齐.",
+  "routes": ["POST /api/assess/{id}", "POST /api/assess/upload-and-assess", "GET /api/assess/{id}"],
+
+  "trigger_assessment": {
+    "method": "POST",
+    "path": "/api/assess/{itinerary_id}",
+    "request": { "itinerary_id": "uuid (路径参数)" },
+    "response_200": {
+      "success": true,
+      "data": {
+        "itinerary_id": "uuid",
+        "risk_level": "可售 | 风险可控 | 高风险 | 不可售",
+        "overall_score": "0-100",
+        "dimension_scores": {
+          "physical": "number", "medical": "number",
+          "dignity": "number", "liability": "number", "experience": "number"
+        },
+        "triggered_kill_rules": [{"rule_id": "string", "reason": "string"}],
+        "stacking_risks": [{"description": "string", "bonus_score": "number"}],
+        "fix_suggestions": [{"target": "string", "suggestion": "string"}],
+        "summary_text": "string"
+      }
+    },
+    "response_404": { "success": false, "error": "行程不存在或尚未完成 LLM 提取" }
+  },
+
+  "upload_and_assess": {
+    "method": "POST",
+    "path": "/api/assess/upload-and-assess",
+    "description": "组合上传+评估一步完成",
+    "request": { "$ref": "upload.json#/upload/request" },
+    "response_200": { "$ref": "#/trigger_assessment/response_200" }
+  },
+
+  "get_assessment": {
+    "method": "GET",
+    "path": "/api/assess/{itinerary_id}",
+    "description": "获取已有评估结果 (不触发重新评估)",
+    "response_200": { "$ref": "#/trigger_assessment/response_200" }
+  }
+}
