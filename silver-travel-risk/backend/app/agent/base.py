@@ -16,7 +16,7 @@ class ToolResult:
 class BaseTool(ABC):
     name: str = ""
     description: str = ""
-    input_schema: dict = field(default_factory=dict)
+    input_schema: dict[str, object] = {}
 
     @abstractmethod
     async def execute(self, **kwargs) -> ToolResult:
