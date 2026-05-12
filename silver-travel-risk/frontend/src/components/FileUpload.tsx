@@ -51,8 +51,10 @@ export default function FileUpload() {
       }
       setStatus("done");
       router.push("/report/" + id);
-    } catch {
-      setError("网络错误，请重试");
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : "网络错误，请重试";
+      console.error("文件上传/评估失败:", err);
+      setError(message);
       setStatus("error");
     }
   };
