@@ -28,7 +28,7 @@ class AgentRunner:
             if not result.success:
                 break
 
-            if result.data:
-                context.update(result.data if isinstance(result.data, dict) else {"data": result.data})
+            if result.data and isinstance(result.data, dict):
+                context.update(result.data)
 
         return results
