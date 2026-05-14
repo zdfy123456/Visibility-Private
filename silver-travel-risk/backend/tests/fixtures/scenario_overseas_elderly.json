@@ -1,0 +1,30 @@
+{
+  "scenario": "海外旅行老人 — 60-65岁+北海道七日+有保险缺当地医疗对接",
+  "structured_data": {
+    "trip_name": "日本北海道七日赏雪温泉之旅",
+    "total_days": 7,
+    "max_altitude": 800,
+    "max_daily_walking_meters": 6000,
+    "max_consecutive_active_days": 4,
+    "avg_free_time_hours": 4.0,
+    "daily_avg_sites": 3,
+    "earliest_departure_time": "09:00",
+    "has_rest_day": true,
+    "nearest_hospital_km": 15,
+    "medical_access_guaranteed": true,
+    "has_emergency_procedure": true,
+    "has_forced_shopping": false,
+    "room_sharing_forced": false,
+    "has_senior_meal_option": false,
+    "insurance_included": true,
+    "has_24h_service": false
+  },
+  "age_group": "60-65",
+  "health_tags": ["高血压"],
+  "expected": {
+    "risk_level": ["高风险", "风险可控"],
+    "min_score": 25,
+    "max_score": 70,
+    "has_kill_rules": false
+  }
+}

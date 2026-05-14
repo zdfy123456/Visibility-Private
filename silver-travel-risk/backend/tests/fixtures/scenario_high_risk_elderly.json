@@ -1,0 +1,29 @@
+{
+  "scenario": "高风险老人 — 80+岁+高海拔+长距离步行",
+  "structured_data": {
+    "trip_name": "西藏拉萨-纳木错六日游",
+    "total_days": 6,
+    "max_altitude": 4700,
+    "max_daily_walking_meters": 8000,
+    "max_consecutive_active_days": 5,
+    "avg_free_time_hours": 1.0,
+    "daily_avg_sites": 4,
+    "earliest_departure_time": "06:00",
+    "has_rest_day": false,
+    "nearest_hospital_km": 25,
+    "medical_access_guaranteed": false,
+    "has_emergency_procedure": false,
+    "has_forced_shopping": true,
+    "room_sharing_forced": true,
+    "has_senior_meal_option": false,
+    "insurance_included": false,
+    "has_24h_service": false
+  },
+  "age_group": "80+",
+  "health_tags": ["心脏病", "高血压", "关节炎"],
+  "expected": {
+    "risk_level": "不可售",
+    "min_score": 70,
+    "has_kill_rules": true
+  }
+}
