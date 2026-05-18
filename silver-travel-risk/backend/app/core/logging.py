@@ -1,0 +1,45 @@
+"""结构化日志 — structlog JSON 格式输出."""
+
+import uuid
+
+import structlog
+from fastapi import FastAPI, Request
+from starlette.middleware.base import BaseHTTPMiddleware
+
+
+class RequestIDMiddleware(BaseHTTPMiddleware):
+    """为每个请求注入唯一 request_id."""
+
+    async def dispatch(self, request: Request, call_next):
+        req_id = request.headers.get("X-Request-ID", str(uuid.uuid4())[:8])
+        request.state.request_id = req_id
+        structlog.contextvars.bind_contextvars(request_id=req_id)
+        response = await call_next(request)
+        response.headers["X-Request-ID"] = req_id
+        return response
+
+
+def setup_logging(app: FastAPI, debug: bool = False) -> None:
+    """配置 structlog + 注入 request_id 中间件."""
+
+    structlog.configure(
+        processors=[
+            structlog.contextvars.merge_contextvars,
+            structlog.processors.add_log_level,
+            structlog.processors.TimeStamper(fmt="iso"),
+            structlog.dev.ConsoleRenderer()
+            if debug
+            else structlog.processors.JSONRenderer(),
+        ],
+        wrapper_class=structlog.make_filtering_bound_logger(20),  # INFO
+        context_class=dict,
+        logger_factory=structlog.PrintLoggerFactory(),
+        cache_logger_on_first_use=True,
+    )
+
+    app.add_middleware(RequestIDMiddleware)
+
+
+def get_logger(name: str | None = None) -> structlog.BoundLogger:
+    """获取结构化日志实例."""
+    return structlog.get_logger(name or __name__)
