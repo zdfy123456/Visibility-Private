@@ -1,11 +1,20 @@
+/** 风险等级 */
+export type RiskLevel = "可售" | "风险可控" | "高风险" | "不可售";
+
+/** 处理状态 */
+export type ProcessingStatus = "uploaded" | "processing" | "completed" | "failed";
+
+/** 上传状态 */
+export type UploadStatus = "idle" | "uploading" | "assessing" | "done" | "error";
+
 /** 行程数据 */
 export interface Itinerary {
   id: string;
   title: string | null;
   original_filename: string | null;
-  status: "uploaded" | "processing" | "completed" | "failed";
+  status: ProcessingStatus;
   age_group: string | null;
-  health_tags: string[];
+  health_tags: string[] | null;
   created_at: string;
 }
 
@@ -35,13 +44,28 @@ export interface StackingRisk {
 export interface FixSuggestion {
   target: string;
   suggestion: string;
+  expected_score_reduction?: number; // 后端 report_generator 返回
+}
+
+/** 最坏情况预警 */
+export interface WorstCaseWarning {
+  day?: number;
+  description: string;
+  severity?: "low" | "medium" | "high" | "critical";
+}
+
+/** 不可售行程段 */
+export interface UnsellableSegment {
+  day?: number;
+  activity?: string;
+  reason: string;
 }
 
 /** 风险评估报告 */
 export interface RiskReport {
   id: string;
   itinerary_id: string;
-  risk_level: "可售" | "风险可控" | "高风险" | "不可售";
+  risk_level: RiskLevel;
   overall_score: number;
   dimension_scores: DimensionScores | null;
   triggered_kill_rules: KillRule[];
@@ -49,6 +73,77 @@ export interface RiskReport {
   fix_suggestions: FixSuggestion[];
   summary_text: string | null;
   created_at: string;
+}
+
+/** 完整报告数据 (GET /api/report/{id}) */
+export interface ReportData extends RiskReport {
+  trip_name?: string;
+  total_days?: number;
+  worst_case_warnings: WorstCaseWarning[];
+  unsellable_segments: UnsellableSegment[];
+  generated_at?: string;
+}
+
+/** 评估结果 (评估接口返回) */
+export interface AssessmentResult {
+  itinerary_id: string;
+  risk_level: RiskLevel;
+  overall_score: number;
+  dimension_scores: DimensionScores;
+  triggered_kill_rules: KillRule[];
+  stacking_risks: StackingRisk[];
+  fix_suggestions: FixSuggestion[];
+  summary_text: string | null;
+}
+
+/** 上传结果 */
+export interface UploadResult {
+  itinerary_id: string;
+  status: ProcessingStatus;
+}
+
+/** 上传+评估结果 */
+export interface UploadAndAssessResult extends AssessmentResult {
+  itinerary_id: string;
+}
+
+/** 行程列表项 */
+export interface ItineraryListItem {
+  id: string;
+  title: string | null;
+  original_filename: string | null;
+  status: ProcessingStatus;
+  age_group: string | null;
+  health_tags: string[];
+  created_at: string;
+}
+
+/** 分页行程列表 */
+export interface PaginatedItineraries {
+  items: ItineraryListItem[];
+  meta: { page: number; limit: number; total: number };
+}
+
+/** Agent 流水线步骤状态 */
+export type AgentStepStatus = "pending" | "running" | "completed" | "failed";
+
+/** Agent 流水线步骤 */
+export interface AgentPipelineStep {
+  step: string;
+  label: string;
+  status: AgentStepStatus;
+  started_at: string | null;
+  completed_at: string | null;
+  error: string | null;
+  progress?: number;
+}
+
+/** Agent 追踪 */
+export interface AgentTrace {
+  itinerary_id: string;
+  overall_status: "idle" | "running" | "completed" | "failed";
+  steps: AgentPipelineStep[];
+  result: AssessmentResult | null;
 }
 
 /** API 统一响应 */
@@ -61,17 +156,43 @@ export interface APIResponse<T = unknown> {
 
 /** 风险等级配色 */
 export const RISK_COLORS: Record<string, string> = {
-  "可售":   "bg-risk-sellable",
-  "风险可控": "bg-risk-controllable",
-  "高风险":  "bg-risk-high",
-  "不可售":  "bg-risk-unsellable",
+  可售: "bg-risk-sellable",
+  风险可控: "bg-risk-controllable",
+  高风险: "bg-risk-high",
+  不可售: "bg-risk-unsellable",
 };
 
 export const RISK_RING_COLORS: Record<string, string> = {
-  "可售":   "ring-green-500",
-  "风险可控": "ring-yellow-500",
-  "高风险":  "ring-orange-500",
-  "不可售":  "ring-red-500",
+  可售: "ring-green-500",
+  风险可控: "ring-yellow-500",
+  高风险: "ring-orange-500",
+  不可售: "ring-red-500",
+};
+
+/** 风险等级 - 颜色 hex 值映射 */
+export const RISK_LEVEL_HEX: Record<RiskLevel, string> = {
+  可售: "#22c55e",
+  风险可控: "#eab308",
+  高风险: "#f97316",
+  不可售: "#ef4444",
+};
+
+/** 维度中文标签 */
+export const DIM_LABELS: Record<string, string> = {
+  physical: "体力",
+  medical: "医疗",
+  dignity: "尊严",
+  liability: "责任",
+  experience: "体验",
+};
+
+/** 维度颜色 */
+export const DIM_COLORS: Record<string, string> = {
+  physical: "#22c55e",
+  medical: "#ef4444",
+  dignity: "#8b5cf6",
+  liability: "#f97316",
+  experience: "#3b82f6",
 };
 
 /** 慢病标签选项 */

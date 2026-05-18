@@ -1,9 +1,13 @@
 "use client";
 
+import { CheckCircle2, Loader2, Circle } from "lucide-react";
+import { Progress } from "@/components/ui/progress";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+
 interface Props {
-  status: "uploading" | "assessing" | "done" | "error";
-  error: string;
-  itineraryId: string;
+  status: "idle" | "uploading" | "assessing" | "done" | "error";
+  error: string | null;
+  itineraryId: string | null;
 }
 
 const STEPS = [
@@ -13,8 +17,9 @@ const STEPS = [
 ];
 
 export default function ProcessingStatus({ status, error, itineraryId }: Props) {
-  const currentStep = STEPS.findIndex((s) => s.key === status);
+  const currentIdx = STEPS.findIndex((s) => s.key === status);
   const isError = status === "error";
+  const progress = isError ? 0 : ((currentIdx + 1) / STEPS.length) * 100;
 
   return (
     <div className="mx-auto max-w-lg space-y-6 text-center">
@@ -22,33 +27,37 @@ export default function ProcessingStatus({ status, error, itineraryId }: Props) 
         {isError ? "处理出错" : status === "done" ? "评估完成" : "正在处理..."}
       </h2>
 
-      {isError ? (
-        <p className="text-red-600">{error}</p>
-      ) : (
-        <div className="space-y-2">
-          {STEPS.map((step, i) => (
+      <Progress value={progress} className="h-2" />
+
+      <div className="space-y-2">
+        {STEPS.map((step, i) => {
+          const isPast = i < currentIdx;
+          const isCurrent = i === currentIdx;
+
+          return (
             <div key={step.key} className="flex items-center gap-3">
-              <div
-                className={"flex h-8 w-8 items-center justify-center rounded-full text-sm font-medium " +
-                  (i < currentStep
-                    ? "bg-green-500 text-white"
-                    : i === currentStep
-                      ? "bg-blue-600 text-white animate-pulse"
-                      : "bg-gray-200 text-gray-500")}
-              >
-                {i < currentStep ? "OK" : i + 1}
-              </div>
-              <span className={i <= currentStep ? "text-gray-900" : "text-gray-400"}>
+              {isPast ? (
+                <CheckCircle2 className="h-8 w-8 text-green-500" />
+              ) : isCurrent && !isError ? (
+                <Loader2 className="h-8 w-8 text-primary animate-spin" />
+              ) : (
+                <Circle className="h-8 w-8 text-muted-foreground/30" />
+              )}
+              <span className={isPast || isCurrent ? "font-medium" : "text-muted-foreground"}>
                 {step.label}
               </span>
             </div>
-          ))}
-        </div>
+          );
+        })}
+      </div>
+
+      {isError && error && (
+        <Alert variant="destructive">
+          <AlertDescription>{error}</AlertDescription>
+        </Alert>
       )}
 
-      {itineraryId && (
-        <p className="text-sm text-gray-500">行程 ID: {itineraryId}</p>
-      )}
+      {itineraryId && <p className="text-sm text-muted-foreground">行程 ID: {itineraryId}</p>}
     </div>
   );
 }
