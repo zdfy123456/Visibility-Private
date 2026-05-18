@@ -1,4 +1,4 @@
-"""Alembic 环境配置."""
+"""Alembic 异步迁移环境配置."""
 
 import asyncio
 from logging.config import fileConfig
@@ -9,9 +9,8 @@ from sqlalchemy.ext.asyncio import create_async_engine
 from app.config import settings
 from app.db.database import Base
 
-# 导入所有模型确保注册到 Base.metadata
-from app.models.itinerary import Itinerary  # noqa: F401
-from app.models.report import RiskReport  # noqa: F401
+import app.models.itinerary  # noqa: F401
+import app.models.report  # noqa: F401
 
 config = context.config
 if config.config_file_name is not None:
