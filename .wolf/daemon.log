@@ -1,0 +1,28 @@
+[2026-05-14T02:19:37.949Z] [INFO] Scheduled task: Full anatomy rescan (0 */6 * * *)
+[2026-05-14T02:19:37.953Z] [INFO] Scheduled task: Consolidate old memory (0 2 * * *)
+[2026-05-14T02:19:37.953Z] [INFO] Scheduled task: Token audit report (0 0 * * 1)
+[2026-05-14T02:19:37.953Z] [INFO] Scheduled task: Cerebrum reflection (0 3 * * 0)
+[2026-05-14T02:19:37.953Z] [INFO] Scheduled task: AI suggestions (0 4 * * 1)
+[2026-05-14T02:19:37.955Z] [INFO] File watcher started on .wolf/
+[2026-05-14T02:19:37.955Z] [INFO] OpenWolf daemon started
+[2026-05-14T02:19:37.956Z] [INFO] Dashboard server listening on port 18791
+[2026-05-14T02:21:44.395Z] [INFO] Scheduled task: Full anatomy rescan (0 */6 * * *)
+[2026-05-14T02:21:44.396Z] [INFO] Scheduled task: Consolidate old memory (0 2 * * *)
+[2026-05-14T02:21:44.397Z] [INFO] Scheduled task: Token audit report (0 0 * * 1)
+[2026-05-14T02:21:44.397Z] [INFO] Scheduled task: Cerebrum reflection (0 3 * * 0)
+[2026-05-14T02:21:44.397Z] [INFO] Scheduled task: AI suggestions (0 4 * * 1)
+[2026-05-14T02:21:44.398Z] [INFO] File watcher started on .wolf/
+[2026-05-14T02:21:44.399Z] [INFO] OpenWolf daemon started
+[2026-05-14T02:21:44.400Z] [INFO] Dashboard server listening on port 18791
+[2026-05-14T04:00:00.686Z] [INFO] Executing task: Full anatomy rescan
+[2026-05-14T04:00:00.799Z] [INFO] Task Full anatomy rescan completed in 113ms
+[2026-05-14T13:58:56.640Z] [INFO] Scheduled task: Full anatomy rescan (0 */6 * * *)
+[2026-05-14T13:58:56.657Z] [INFO] Scheduled task: Consolidate old memory (0 2 * * *)
+[2026-05-14T13:58:56.658Z] [INFO] Scheduled task: Token audit report (0 0 * * 1)
+[2026-05-14T13:58:56.658Z] [INFO] Scheduled task: Cerebrum reflection (0 3 * * 0)
+[2026-05-14T13:58:56.658Z] [INFO] Scheduled task: AI suggestions (0 4 * * 1)
+[2026-05-14T13:58:56.662Z] [INFO] File watcher started on .wolf/
+[2026-05-14T13:58:56.663Z] [INFO] OpenWolf daemon started
+[2026-05-14T13:58:56.664Z] [INFO] Dashboard server listening on port 18791
+[2026-05-14T16:00:00.172Z] [INFO] Executing task: Full anatomy rescan
+[2026-05-14T16:00:03.068Z] [INFO] Task Full anatomy rescan completed in 2895ms

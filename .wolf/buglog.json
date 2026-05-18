@@ -1,0 +1,101 @@
+{
+  "version": 1,
+  "bugs": [
+    {
+      "id": "bug-001",
+      "timestamp": "2026-05-14T02:10:27.917Z",
+      "error_message": "Significant refactor of ",
+      "file": "silver-travel-risk/backend/app/services/report_generator.py",
+      "root_cause": "23 lines replaced/restructured",
+      "fix": "Rewrote 28→3 lines (23 removed)",
+      "tags": [
+        "auto-detected",
+        "refactor",
+        "py"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-05-14T02:10:27.917Z"
+    },
+    {
+      "id": "bug-002",
+      "timestamp": "2026-05-14T02:11:13.731Z",
+      "error_message": "Significant refactor of ",
+      "file": "reviews/mvp-review.md",
+      "root_cause": "3 lines replaced/restructured",
+      "fix": "Rewrote 5→5 lines (3 removed)",
+      "tags": [
+        "auto-detected",
+        "refactor",
+        "md"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-05-14T02:11:13.731Z"
+    },
+    {
+      "id": "bug-003",
+      "timestamp": "2026-05-14T03:39:35.667Z",
+      "error_message": "Incorrect value in code",
+      "file": "silver-travel-risk/frontend/src/components/__tests__/RiskBadge.test.tsx",
+      "root_cause": "Had \"destructive\"",
+      "fix": "Changed to \"bg-destructive\"",
+      "tags": [
+        "auto-detected",
+        "wrong-value",
+        "tsx"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-05-14T03:39:35.667Z"
+    },
+    {
+      "id": "bug-004",
+      "timestamp": "2026-05-14T03:40:57.692Z",
+      "error_message": "Incorrect value in code",
+      "file": "silver-travel-risk/frontend/src/components/__tests__/KillRuleAlert.test.tsx",
+      "root_cause": "Had \"destructive\"",
+      "fix": "Changed to \"text-destructive\"",
+      "tags": [
+        "auto-detected",
+        "wrong-value",
+        "tsx"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-05-14T03:40:57.692Z"
+    },
+    {
+      "id": "bug-005",
+      "timestamp": "2026-05-14T03:42:52.629Z",
+      "error_message": "Wrong reference: toBe should be toMatch",
+      "file": "silver-travel-risk/frontend/src/services/__tests__/upload.service.test.ts",
+      "root_cause": "Used \"toBe\" instead of \"toMatch\"",
+      "fix": "Changed toBe → toMatch",
+      "tags": [
+        "auto-detected",
+        "wrong-reference",
+        "ts"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-05-14T03:42:52.629Z"
+    },
+    {
+      "id": "bug-006",
+      "timestamp": "2026-05-14T03:48:06.420Z",
+      "error_message": "Type error",
+      "file": "silver-travel-risk/frontend/src/tests/mocks/handlers.ts",
+      "root_cause": "Missing or incorrect type annotation",
+      "fix": "Added type assertion/annotation",
+      "tags": [
+        "auto-detected",
+        "type-fix",
+        "ts"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-05-14T03:48:06.420Z"
+    }
+  ]
+}

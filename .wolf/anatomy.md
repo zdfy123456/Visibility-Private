@@ -1,0 +1,814 @@
+# anatomy.md
+
+> Auto-maintained by OpenWolf. Last scanned: 2026-05-18T01:52:38.807Z
+> Files: 519 tracked | Anatomy hits: 0 | Misses: 0
+
+## ./
+
+- `.gitignore` — Git ignore rules (~26 tok)
+- `AIAGENT.md` (~468 tok)
+- `CCE.md` (~787 tok)
+- `CLAUDE.md` — OpenWolf (~2922 tok)
+- `docker-compose.yml` — Docker Compose services (~401 tok)
+- `nginx.conf` — Nginx configuration (~63 tok)
+- `README.md` — Project documentation (~142 tok)
+- `XTJG.md` (~638 tok)
+- `YFgn.md` (~222 tok)
+
+## .claude/
+
+- `settings.json` (~441 tok)
+- `settings.local.json` (~608 tok)
+
+## .claude/plan/
+
+- `silver-risk-mvp.md` — 银发行程风险裁判系统 — MVP 实施计划 (~5046 tok)
+
+## .claude/rules/
+
+- `openwolf.md` (~313 tok)
+
+## .pytest_cache/
+
+- `.gitignore` — Git ignore rules (~11 tok)
+- `CACHEDIR.TAG` (~51 tok)
+- `README.md` — Project documentation (~78 tok)
+
+## .pytest_cache/v/cache/
+
+- `lastfailed` (~19 tok)
+- `nodeids` (~325 tok)
+
+## .ruff_cache/
+
+- `.gitignore` — Git ignore rules (~10 tok)
+- `CACHEDIR.TAG` (~12 tok)
+
+## .ruff_cache/0.15.10/
+
+- `16423271847800879707` (~21 tok)
+- `6251797776901389899` (~75 tok)
+
+## docs/
+
+- `workflow-review-2026-05-11.md` — 工作流程审查报告 — 2026-05-11 (~996 tok)
+
+## modules/
+
+- `__init__.py` (~0 tok)
+- `README.md` — Project documentation (~154 tok)
+
+## modules/input_parser/
+
+- `__init__.py` (~0 tok)
+- `interface.py` — Document Parser Agent interface - Step 1 of the pipeline. (~226 tok)
+
+## modules/report_generator/
+
+- `__init__.py` (~0 tok)
+- `interface.py` — Report Generator Agent interface - Step 4 of the pipeline. (~363 tok)
+
+## modules/risk_engine/
+
+- `__init__.py` (~0 tok)
+- `interface.py` — Risk Engine Agent interface - Step 3 of the pipeline. (~628 tok)
+
+## modules/travel_agent/
+
+- `__init__.py` (~0 tok)
+- `interface.py` — Travel Agent orchestrator - full pipeline coordinator. (~330 tok)
+
+## prompts/llm_extractor/
+
+- `extraction.md` — LLM 提取器 — 提取提示词模板 (~107 tok)
+- `few_shot.json` (~277 tok)
+- `system.md` — 角色约束 (~121 tok)
+
+## prompts/report_generator/
+
+- `fix_suggestions.md` — 报告生成器 — 改进建议生成 Prompt (~175 tok)
+- `risk_summary.md` — 报告生成器 — 风险摘要生成 Prompt (~191 tok)
+
+## prompts/risk_analysis/
+
+- `enhanced_analysis.md` — LLM 增强分析 Prompt（Phase 5 可选） (~256 tok)
+
+## prompts/safety/
+
+- `input_guarding.md` — 输入加固 — LLM 提示词防护 (~186 tok)
+- `pii_stripping.md` — PII 剥离 — 安全规则 (~184 tok)
+
+## reviews/
+
+- `mvp-review.md` — 银发行程风险裁判系统 — MVP 综合审查报告 (~3707 tok)
+- `roadmap-v2.md` — 银发行程风险裁判系统 — V2 技术路线图 (~4488 tok)
+
+## shared/
+
+- `README.md` — Project documentation (~358 tok)
+
+## shared/mocks/
+
+- `mock_data.json` (~3575 tok)
+
+## shared/schemas/
+
+- `pydantic_models.py` — Pydantic: DailySchedule (53 fields) (~4830 tok)
+
+## shared/types/
+
+- `index.ts` — 每日行程明细 (对应 specs/llm_output_schema.json#/properties/daily_schedules/items) (~2212 tok)
+
+## silver-travel-risk/
+
+- `.gitignore` — Git ignore rules (~58 tok)
+- `docker-compose.yml` — Docker Compose services (~259 tok)
+- `nginx.conf` — Nginx configuration (~196 tok)
+
+## silver-travel-risk/.github/
+
+- `BRANCH_PROTECTION.md` — Branch Protection & CI/CD Configuration Guide (~4100 tok)
+- `CODEOWNERS` — Code ownership rules (~221 tok)
+
+## silver-travel-risk/.github/workflows/
+
+- `ci.yml` — CI: Lint, test, typecheck, migration, docker build, security scan (~4000 tok)
+- `codeql.yml` — CI: CodeQL static analysis (Python + JS/TS), weekly schedule (~320 tok)
+- `dependency-review.yml` — CI: Dependency license + vulnerability review on PR dep changes (~230 tok)
+- `pr-checks.yml` — CI: PR title lint (Conventional Commits), size label, auto-assign (~1200 tok)
+- `rollback.yml` — CI: Rollback with DB downgrade + Docker rebuild via workflow_dispatch (~1800 tok)
+- `stale.yml` — CI: Auto-close stale PRs (14d) and issues (60d), daily cron (~450 tok)
+
+## silver-travel-risk/.ruff_cache/
+
+- `.gitignore` — Git ignore rules (~10 tok)
+- `CACHEDIR.TAG` (~12 tok)
+
+## silver-travel-risk/backend/
+
+- `alembic.ini` (~158 tok)
+- `Dockerfile` — Docker container definition (~111 tok)
+- `pyproject.toml` — Python project configuration (~179 tok)
+- `requirements.txt` — Python dependencies (~133 tok)
+- `ruff.toml` (~118 tok)
+
+## silver-travel-risk/backend/.pytest_cache/
+
+- `.gitignore` — Git ignore rules (~11 tok)
+- `CACHEDIR.TAG` (~51 tok)
+- `README.md` — Project documentation (~78 tok)
+
+## silver-travel-risk/backend/.pytest_cache/v/cache/
+
+- `lastfailed` (~1 tok)
+- `nodeids` (~1549 tok)
+
+## silver-travel-risk/backend/.ruff_cache/
+
+- `.gitignore` — Git ignore rules (~10 tok)
+- `CACHEDIR.TAG` (~12 tok)
+
+## silver-travel-risk/backend/.ruff_cache/0.15.10/
+
+- `18185674543108941346` (~39 tok)
+
+## silver-travel-risk/backend/.ruff_cache/0.15.12/
+
+- `13300155628413091376` (~269 tok)
+- `8910857936121370902` (~192 tok)
+
+## silver-travel-risk/backend/.venv/
+
+- `.gitignore` — Git ignore rules (~1 tok)
+- `.lock` (~0 tok)
+- `CACHEDIR.TAG` (~12 tok)
+- `pyvenv.cfg` (~54 tok)
+
+## silver-travel-risk/backend/.venv/Lib/site-packages/
+
+- `_cffi_backend.cp314-win_amd64.pyd` (~48038 tok)
+- `_virtualenv.pth` (~5 tok)
+- `_virtualenv.py` — Patches that are applied at runtime to the virtual environment. (~1241 tok)
+- `81d243bd2c585b0f4821__mypyc.cp314-win_amd64.pyd` (~57247 tok)
+- `a1_coverage.pth` (~55 tok)
+- `jsonpatch.py` — Apply JSON-Patches (RFC 6902) (~8508 tok)
+- `jsonpointer.py` — Identify specific nodes in a JSON document (RFC 6901) (~3014 tok)
+- `py.py` — shim for pylib going away (~94 tok)
+- `six.py` — Utilities for writing code that runs on Python 2 and 3 (~9916 tok)
+- `typing_extensions.py` — _Sentinel: final, done, done, disjoint_base + 1 more (~45837 tok)
+
+## silver-travel-risk/backend/.venv/Lib/site-packages/_pytest/
+
+- `__init__.py` (~112 tok)
+- `_argcomplete.py` — Allow bash-completion for argparse with argcomplete if installed. (~1079 tok)
+- `_version.py` — file generated by vcs-versioning (~149 tok)
+- `cacheprovider.py` — Implementation of the cache provider. (~6614 tok)
+- `capture.py` — Per-test stdout/stderr capturing mechanism. (~10523 tok)
+- `compat.py` — Python version compatibility code and random general utilities. (~2930 tok)
+- `debugging.py` — Interactive debugging with PDB, the Python Debugger. (~3985 tok)
+- `deprecated.py` — Deprecation messages and bits of code used elsewhere in the codebase that (~1032 tok)
+- `doctest.py` — Discover and run doctests in modules and test files. (~7280 tok)
+- `faulthandler.py` — pytest_addoption, pytest_configure, pytest_unconfigure, get_stderr_fileno + 5 more (~1215 tok)
+- `fixtures.py` — mypy: allow-untyped-defs (~22481 tok)
+- `freeze_support.py` — Provides a function to report all internal modules for using freezing (~372 tok)
+- `helpconfig.py` — Version info, help messages, tracing configuration. (~2863 tok)
+- `hookspec.py` — Hook specifications for pytest plugins which are invoked by pytest itself (~12292 tok)
+- `junitxml.py` — Report test results in JUnit-XML format, for use with Jenkins and build (~7292 tok)
+- `legacypath.py` — Add backward compatibility support for the legacy py path type. (~4740 tok)
+- `logging.py` — Access and control log capturing. (~10067 tok)
+- `main.py` — Core implementation of the testing process: init, session, runtest loop. (~12125 tok)
+- `monkeypatch.py` — Monkeypatching and mocking functionality. (~4429 tok)
+- `nodes.py` — mypy: allow-untyped-defs (~7583 tok)
+- `outcomes.py` — Exception classes and constants handling test outcomes as well as (~2888 tok)
+- `pastebin.py` — Submit failure or test session information to a pastebin service. (~1188 tok)
+- `pathlib.py` — URL patterns: 1 routes (~10823 tok)
+- `py.typed` (~0 tok)
+- `pytester_assertions.py` — Helper plugin for pytester; should not be loaded on its own. (~644 tok)
+- `pytester.py` — (Disabled by default) support for testing pytest and pytest plugins. (~17826 tok)
+- `python_api.py` — mypy: allow-untyped-defs (~9056 tok)
+- `python.py` — Python test discovery, setup and run of test functions. (~19644 tok)
+- `raises.py` — of: raises, raises, raises, raises + 4 more (~17167 tok)
+- `recwarn.py` — Record warnings during test function execution. (~3825 tok)
+- `reports.py` — mypy: allow-untyped-defs (~6638 tok)
+- `runner.py` — Basic collect and runtest protocol implementations. (~5653 tok)
+- `scope.py` — Scope: next_lower, next_higher, from_user (~783 tok)
+- `setuponly.py` — pytest_addoption, pytest_fixture_setup, pytest_fixture_post_finalizer, pytest_cmdline_main (~905 tok)
+- `setupplan.py` — pytest_addoption, pytest_fixture_setup, pytest_cmdline_main (~339 tok)
+- `skipping.py` — Support for skip/xfail functions and markers. (~3089 tok)
+- `stash.py` — View: get (~883 tok)
+- `stepwise.py` — class: pytest_addoption, pytest_configure, pytest_sessionfinish, last_cache_date + 7 more (~2197 tok)
+- `subtests.py` — Builtin plugin that adds subtests support. (~3784 tok)
+- `terminal.py` — Terminal reporting of the full testing process. (~18410 tok)
+- `terminalprogress.py` — A plugin to register the TerminalProgressPlugin plugin. (~330 tok)
+- `threadexception.py` — ThreadExceptionMeta: collect_thread_exception, cleanup, thread_exception_hook, pytest_configure + 3 more (~1416 tok)
+- `timing.py` — Indirection for time functions. (~888 tok)
+- `tmpdir.py` — Support for providing temporary directories to test functions. (~3579 tok)
+- `tracemalloc.py` — tracemalloc_message (~223 tok)
+- `unittest.py` — Discover and run std-library "unittest" style tests. (~6996 tok)
+- `unraisableexception.py` — UnraisableMeta: gc_collect_harder, collect_unraisable, cleanup, unraisable_hook + 4 more (~1480 tok)
+- `warning_types.py` — PytestWarning: simple, format, warn_explicit_for (~1257 tok)
+- `warnings.py` — mypy: allow-untyped-defs (~1484 tok)
+
+## silver-travel-risk/backend/.venv/Lib/site-packages/_pytest/_code/
+
+- `__init__.py` — Python inspection/code generation API. (~149 tok)
+- `code.py` — mypy: allow-untyped-defs (~16036 tok)
+- `source.py` — mypy: allow-untyped-defs (~2221 tok)
+
+## silver-travel-risk/backend/.venv/Lib/site-packages/_pytest/_io/
+
+- `__init__.py` (~55 tok)
+- `pprint.py` — mypy: allow-untyped-defs (~5607 tok)
+- `saferepr.py` — SafeRepr: repr, repr_instance, safeformat, saferepr + 1 more (~1167 tok)
+- `terminalwriter.py` — Helper functions for writing to terminals and files. (~2570 tok)
+- `wcwidth.py` — wcwidth, wcswidth (~369 tok)
+
+## silver-travel-risk/backend/.venv/Lib/site-packages/_pytest/_py/
+
+- `__init__.py` (~0 tok)
+- `error.py` — create errno-specific classes for IO or os calls. (~993 tok)
+- `path.py` — local path implementation. (~14066 tok)
+
+## silver-travel-risk/backend/.venv/Lib/site-packages/_pytest/assertion/
+
+- `__init__.py` — Support for presenting detailed information in failing assertions. (~2035 tok)
+- `rewrite.py` — .py" for example) we can't bail out based (~13774 tok)
+- `truncate.py` — Utilities for truncating assertion output. (~1554 tok)
+- `util.py` — Utilities for assertion debugging. (~5875 tok)
+
+## silver-travel-risk/backend/.venv/Lib/site-packages/_pytest/config/
+
+- `__init__.py` — Command line options, config-file and conftest.py processing. (~22658 tok)
+- `argparsing.py` — mypy: allow-untyped-defs (~5840 tok)
+- `compat.py` — URL configuration (~842 tok)
+- `exceptions.py` — Declares UsageError (~90 tok)
+- `findpaths.py` — URL configuration (~3680 tok)
+
+## silver-travel-risk/backend/.venv/Lib/site-packages/_pytest/mark/
+
+- `__init__.py` — Generic mechanism for marking and selecting python functions. (~2820 tok)
+- `expression.py` — TokenType: lex, accept, accept, accept + 10 more (~3213 tok)
+- `structures.py` — mypy: allow-untyped-defs (~6593 tok)
+
+## silver-travel-risk/backend/.venv/Lib/site-packages/_yaml/
+
+- `__init__.py` — This is a stub package designed to roughly emulate the _yaml (~401 tok)
+
+## silver-travel-risk/backend/.venv/Lib/site-packages/alembic-1.18.4.dist-info/
+
+- `entry_points.txt` (~12 tok)
+- `INSTALLER` (~1 tok)
+- `METADATA` (~1925 tok)
+- `RECORD` (~2419 tok)
+- `REQUESTED` (~0 tok)
+- `top_level.txt` (~2 tok)
+- `WHEEL` (~25 tok)
+
+## silver-travel-risk/backend/.venv/Lib/site-packages/alembic-1.18.4.dist-info/licenses/
+
+- `LICENSE` — Project license (~283 tok)
+
+## silver-travel-risk/backend/.venv/Lib/site-packages/alembic/
+
+- `__init__.py` (~27 tok)
+- `__main__.py` (~23 tok)
+- `command.py` — mypy: allow-untyped-defs, allow-untyped-calls (~7228 tok)
+- `config.py` — URL configuration (~9996 tok)
+- `context.py` — create proxy functions for (~56 tok)
+- `context.pyi` — ### this file stubs are generated by tools/write_pyi.py - do not edit ### (~8675 tok)
+- `environment.py` (~13 tok)
+- `migration.py` (~12 tok)
+- `op.py` — create proxy functions for (~48 tok)
+- `op.pyi` — ### this file stubs are generated by tools/write_pyi.py - do not edit ### (~14226 tok)
+- `py.typed` (~0 tok)
+
+## silver-travel-risk/backend/.venv/Lib/site-packages/alembic/autogenerate/
+
+- `__init__.py` (~156 tok)
+- `api.py` — SQLAlchemy: AutogenContext (~6509 tok)
+- `render.py` — mypy: allow-untyped-defs, allow-incomplete-defs, allow-untyped-calls (~10649 tok)
+- `rewriter.py` — Rewriter: chain, add_column_nullable, add_column_idx, rewrites + 2 more (~2233 tok)
+
+## silver-travel-risk/backend/.venv/Lib/site-packages/alembic/autogenerate/compare/
+
+- `__init__.py` (~517 tok)
+- `comments.py` — setup (~924 tok)
+- `constraints.py` — mypy: allow-untyped-defs, allow-untyped-calls, allow-incomplete-defs (~7974 tok)
+- `schema.py` — mypy: allow-untyped-calls (~485 tok)
+- `server_defaults.py` — setup (~3084 tok)
+- `tables.py` — mypy: allow-untyped-calls (~3032 tok)
+- `types.py` — setup (~1145 tok)
+- `util.py` — mypy: allow-untyped-defs, allow-incomplete-defs, allow-untyped-calls (~2721 tok)
+
+## silver-travel-risk/backend/.venv/Lib/site-packages/alembic/ddl/
+
+- `__init__.py` (~44 tok)
+- `_autogen.py` — mypy: allow-untyped-defs, allow-incomplete-defs, allow-untyped-calls (~2650 tok)
+- `base.py` — mypy: allow-untyped-defs, allow-incomplete-defs, allow-untyped-calls (~3422 tok)
+- `impl.py` — mypy: allow-untyped-defs, allow-incomplete-defs, allow-untyped-calls (~8965 tok)
+- `mssql.py` — mypy: allow-untyped-defs, allow-incomplete-defs, allow-untyped-calls (~4971 tok)
+- `mysql.py` — mypy: allow-untyped-defs, allow-incomplete-defs, allow-untyped-calls (~5274 tok)
+- `oracle.py` — mypy: allow-untyped-defs, allow-incomplete-defs, allow-untyped-calls (~1784 tok)
+- `postgresql.py` — mypy: allow-untyped-defs, allow-incomplete-defs, allow-untyped-calls (~8691 tok)
+- `sqlite.py` — mypy: allow-untyped-defs, allow-incomplete-defs, allow-untyped-calls (~2291 tok)
+
+## silver-travel-risk/backend/.venv/Lib/site-packages/alembic/operations/
+
+- `__init__.py` (~91 tok)
+- `base.py` — mypy: allow-untyped-calls (~22410 tok)
+- `batch.py` — mypy: allow-untyped-defs, allow-incomplete-defs, allow-untyped-calls (~7700 tok)
+- `ops.py` — MigrateOperation: info, reverse, to_diff_tuple, constraint_type + 16 more (~28379 tok)
+- `schemaobj.py` — mypy: allow-untyped-defs, allow-incomplete-defs, allow-untyped-calls (~2706 tok)
+- `toimpl.py` — mypy: allow-untyped-defs, allow-incomplete-defs, allow-untyped-calls (~2419 tok)
+
+## silver-travel-risk/backend/.venv/Lib/site-packages/alembic/runtime/
+
+- `__init__.py` (~0 tok)
+- `environment.py` — EnvironmentContext: my_function, is_offline_mode, is_transactional_ddl, requires_connection + 9 more (~12115 tok)
+- `migration.py` — mypy: allow-untyped-defs, allow-incomplete-defs, allow-untyped-calls (~13837 tok)
+- `plugins.py` — Plugin: remove, add_autogenerate_comparator, populate_autogenerate_priority_dispatch, setup_plugin_from_module (~1631 tok)
+
+## silver-travel-risk/backend/.venv/Lib/site-packages/alembic/script/
+
+- `__init__.py` (~29 tok)
+- `base.py` — URL configuration (~10486 tok)
+- `revision.py` — _CollectRevisionsProtocol: heads, bases (~17804 tok)
+- `write_hooks.py` — mypy: allow-untyped-defs, allow-incomplete-defs, allow-untyped-calls (~1534 tok)
+
+## silver-travel-risk/backend/.venv/Lib/site-packages/alembic/templates/async/
+
+- `alembic.ini.mako` — A generic, single database configuration. (~1336 tok)
+- `env.py` — this is the Alembic Config object, which provides (~683 tok)
+- `README` (~16 tok)
+- `script.py.mako` (~188 tok)
+
+## silver-travel-risk/backend/.venv/Lib/site-packages/alembic/templates/generic/
+
+- `alembic.ini.mako` — A generic, single database configuration. (~1336 tok)
+- `env.py` — this is the Alembic Config object, which provides (~601 tok)
+- `README` (~11 tok)
+- `script.py.mako` (~188 tok)
+
+## silver-travel-risk/backend/.venv/Lib/site-packages/alembic/templates/multidb/
+
+- `alembic.ini.mako` — a multi-database configuration. (~1423 tok)
+- `env.py` — run_migrations_offline, run_migrations_online (~1209 tok)
+- `README` (~162 tok)
+- `script.py.mako` (~330 tok)
+
+## silver-travel-risk/backend/.venv/Lib/site-packages/alembic/templates/pyproject/
+
+- `alembic.ini.mako` — A generic, single database configuration. (~209 tok)
+- `env.py` — this is the Alembic Config object, which provides (~601 tok)
+- `pyproject.toml.mako` (~800 tok)
+- `README` (~16 tok)
+- `script.py.mako` (~188 tok)
+
+## silver-travel-risk/backend/.venv/Lib/site-packages/alembic/templates/pyproject_async/
+
+- `alembic.ini.mako` — A generic, single database configuration. (~209 tok)
+- `env.py` — this is the Alembic Config object, which provides (~683 tok)
+- `pyproject.toml.mako` (~800 tok)
+- `README` (~12 tok)
+- `script.py.mako` (~188 tok)
+
+## silver-travel-risk/backend/.venv/Lib/site-packages/alembic/testing/
+
+- `__init__.py` (~371 tok)
+- `assertions.py` — _ErrorContainer: assert_raises, assert_raises_context_ok, assert_raises_message, assert_raises_message_context_ok + 9 more (~1527 tok)
+- `env.py` — URL configuration (~3472 tok)
+- `fixtures.py` — SQLAlchemy: TestBase (~3409 tok)
+- `requirements.py` — SuiteRequirements: schemas, autocommit_isolation, materialized_views, unique_constraint_reflection + 32 more (~1305 tok)
+- `schemacompare.py` — SQLAlchemy: CompareTable (~1383 tok)
+- `util.py` — testing/util.py (~958 tok)
+- `warnings.py` — testing/warnings.py (~238 tok)
+
+## silver-travel-risk/backend/.venv/Lib/site-packages/alembic/testing/plugin/
+
+- `__init__.py` (~0 tok)
+- `bootstrap.py` (~15 tok)
+
+## silver-travel-risk/backend/.venv/Lib/site-packages/alembic/testing/suite/
+
+- `__init__.py` (~83 tok)
+- `_autogen_fixtures.py` — SQLAlchemy: ModelOne (~4058 tok)
+- `test_autogen_comments.py` — SQLAlchemy: AutogenerateCommentsTest (~1796 tok)
+- `test_autogen_computed.py` — SQLAlchemy: AutogenerateComputedTest (~1302 tok)
+- `test_autogen_diffs.py` — SQLAlchemy: AlterColumnTest (~2399 tok)
+- `test_autogen_fks.py` — SQLAlchemy: AutogenerateForeignKeysTest (~9409 tok)
+- `test_autogen_identity.py` — SQLAlchemy: AutogenerateIdentityTest (~1664 tok)
+- `test_environment.py` — Tests: proxy_transaction_rollback, proxy_transaction_commit, proxy_transaction_contextmanager_commit, proxy_transaction_contextmanager_rollback + 1... (~3394 tok)
+- `test_op.py` — Test against the builders in the op.* module. (~384 tok)
+
+## silver-travel-risk/backend/.venv/Lib/site-packages/alembic/util/
+
+- `__init__.py` (~508 tok)
+- `compat.py` — mypy: no-warn-unused-ignores (~1089 tok)
+- `editor.py` — open_in_editor (~728 tok)
+- `exc.py` — Declares CommandError (~284 tok)
+- `langhelpers.py` — _ModuleClsMeta: create_module_class_proxy, translate, decorate, rev_id + 13 more (~3762 tok)
+- `messaging.py` — write_outstream, status, err, obfuscate_url_pw + 4 more (~942 tok)
+- `pyfiles.py` — URL configuration (~1345 tok)
+- `sqla_compat.py` — mypy: allow-untyped-defs, allow-incomplete-defs, allow-untyped-calls (~4356 tok)
+
+## silver-travel-risk/backend/.venv/Lib/site-packages/annotated_doc-0.0.4.dist-info/
+
+- `entry_points.txt` (~9 tok)
+- `INSTALLER` (~1 tok)
+- `METADATA` — Declares attributes (~1751 tok)
+- `RECORD` (~227 tok)
+- `REQUESTED` (~0 tok)
+- `WHEEL` (~24 tok)
+
+## silver-travel-risk/backend/.venv/Lib/site-packages/annotated_doc-0.0.4.dist-info/licenses/
+
+- `LICENSE` — Project license (~290 tok)
+
+## silver-travel-risk/backend/.venv/Lib/site-packages/annotated_doc/
+
+- `__init__.py` (~15 tok)
+- `main.py` — Doc: hi (~308 tok)
+- `py.typed` (~0 tok)
+
+## silver-travel-risk/backend/.venv/Lib/site-packages/annotated_types-0.7.0.dist-info/
+
+- `INSTALLER` (~1 tok)
+- `METADATA` — Declares MyClass (~4013 tok)
+- `RECORD` (~207 tok)
+- `REQUESTED` (~0 tok)
+- `WHEEL` (~24 tok)
+
+## silver-travel-risk/backend/.venv/Lib/site-packages/annotated_types-0.7.0.dist-info/licenses/
+
+- `LICENSE` — Project license (~289 tok)
+
+## silver-travel-risk/backend/.venv/Lib/site-packages/annotated_types/
+
+- `__init__.py` — Declares from (~3949 tok)
+- `py.typed` (~0 tok)
+- `test_cases.py` — Test file (~1834 tok)
+
+## silver-travel-risk/backend/.venv/Lib/site-packages/anyio-4.13.0.dist-info/
+
+- `entry_points.txt` (~10 tok)
+- `INSTALLER` (~1 tok)
+- `METADATA` (~1203 tok)
+- `RECORD` (~1093 tok)
+- `REQUESTED` (~0 tok)
+- `top_level.txt` (~2 tok)
+- `WHEEL` (~25 tok)
+
+## silver-travel-risk/backend/.venv/Lib/site-packages/anyio-4.13.0.dist-info/licenses/
+
+- `LICENSE` — Project license (~288 tok)
+
+## silver-travel-risk/backend/.venv/Lib/site-packages/anyio/
+
+- `__init__.py` — Declares as (~1763 tok)
+- `from_thread.py` — _BlockingAsyncContextManager: run, run_sync, run_async_cm, started + 9 more (~5469 tok)
+- `functools.py` — _InitialMissingType: cache_info, cache_parameters, cache_clear, cache_info + 12 more (~3451 tok)
+- `lowlevel.py` — View: get, get, get (~1474 tok)
+- `py.typed` (~0 tok)
+- `pytest_plugin.py` — FreePortFactory: extract_backend_and_options, get_runner, pytest_addoption, pytest_configure + 10 more (~3650 tok)
+- `to_interpreter.py` — _Worker: destroy, call, destroy, call + 4 more (~2029 tok)
+- `to_process.py` — from: run_sync, send_raw_command, current_default_process_limiter, process_worker (~2800 tok)
+- `to_thread.py` — run_sync, current_default_thread_limiter (~770 tok)
+
+## silver-travel-risk/backend/.venv/Lib/site-packages/anyio/_backends/
+
+- `__init__.py` (~0 tok)
+- `_asyncio.py` — _State: close, get_loop, run, find_root_task + 2 more (~28422 tok)
+- `_trio.py` — from: cancel, deadline, deadline, cancel_called + 25 more (~11819 tok)
+
+## silver-travel-risk/backend/.venv/Lib/site-packages/anyio/_core/
+
+- `__init__.py` (~0 tok)
+- `_asyncio_selector_thread.py` — Selector: start, add_reader, add_writer, remove_reader + 3 more (~1608 tok)
+- `_contextmanagers.py` — Declares _SupportsCtxMgr (~2062 tok)
+- `_eventloop.py` — because: run, sleep, sleep_forever, sleep_until + 9 more (~1842 tok)
+- `_exceptions.py` — BrokenResourceError: iterate_exceptions (~1260 tok)
+- `_fileio.py` — from: wrapped, aclose, read, read1 + 35 more (~7333 tok)
+- `_resources.py` — aclose_forcefully (~125 tok)
+- `_signals.py` — open_signal_receiver (~291 tok)
+- `_sockets.py` — URL configuration (~9992 tok)
+- `_streams.py` — Declares create_memory_object_stream (~516 tok)
+- `_subprocesses.py` — run_process, drain_stream, open_process (~2262 tok)
+- `_synchronization.py` — from: set, is_set, wait, statistics + 29 more (~6018 tok)
+- `_tasks.py` — _IgnoredTaskStatus: started, cancel, deadline, deadline + 8 more (~1553 tok)
+- `_tempfile.py` — TemporaryFile: aclose, rollover, closed, read + 6 more (~5607 tok)
+- `_testing.py` — TaskInfo: has_pending_cancellation, get_current_task, get_running_tasks, wait_all_tasks_blocked (~669 tok)
+- `_typedattr.py` — TypedAttributeSet: typed_attribute, extra_attributes, extra, extra + 1 more (~717 tok)
+
+## silver-travel-risk/backend/.venv/Lib/site-packages/anyio/abc/
+
+- `__init__.py` (~820 tok)
+- `_eventloop.py` — AsyncBackend: run, current_token, current_time, cancelled_exception_class + 43 more (~3037 tok)
+- `_resources.py` — AsyncResource: aclose (~224 tok)
+- `_sockets.py` — SocketAttribute: extra_attributes, from_socket, from_socket, send_fds + 9 more (~3750 tok)
+- `_streams.py` — UnreliableObjectReceiveStream: receive, send, send_eof, receive + 5 more (~2138 tok)
+- `_subprocesses.py` — Process: wait, terminate, kill, send_signal + 5 more (~591 tok)
+- `_tasks.py` — TaskStatus: started, started, started, start_soon + 1 more (~1064 tok)
+- `_testing.py` — TestRunner: run_asyncgen_fixture, run_fixture, run_test (~521 tok)
+
+## silver-travel-risk/backend/.venv/Lib/site-packages/anyio/streams/
+
+- `__init__.py` (~0 tok)
+- `buffered.py` — BufferedByteReceiveStream: aclose, buffer, extra_attributes, feed_data + 6 more (~1790 tok)
+- `file.py` — URL configuration (~1266 tok)
+- `memory.py` — MemoryObjectStreamStatistics: statistics, receive_nowait, receive, clone + 9 more (~3069 tok)
+- `stapled.py` — from: receive, send, send_eof, aclose + 9 more (~1255 tok)
+- `text.py` — TextReceiveStream: receive, aclose, extra_attributes, send + 8 more (~1648 tok)
+- `tls.py` — from: wrap, unwrap, aclose, receive + 4 more (~4373 tok)
+
+## silver-travel-risk/backend/.venv/Lib/site-packages/asyncpg-0.31.0.dist-info/
+
+- `INSTALLER` (~1 tok)
+- `METADATA` — Declares library (~1212 tok)
+- `RECORD` (~2069 tok)
+- `REQUESTED` (~0 tok)
+- `top_level.txt` (~2 tok)
+- `WHEEL` (~27 tok)
+
+## silver-travel-risk/backend/.venv/Lib/site-packages/asyncpg-0.31.0.dist-info/licenses/
+
+- `LICENSE` — Project license (~3112 tok)
+
+## silver-travel-risk/backend/.venv/Lib/site-packages/asyncpg/
+
+- `__init__.py` — <see AUTHORS file> (~192 tok)
+- `_asyncio_compat.py` — Backports from Python/Lib/asyncio for older Pythons (~753 tok)
+- `_version.py` — This file MUST NOT contain anything but the __version__ assignment. (~188 tok)
+- `cluster.py` — <see AUTHORS file> (~7202 tok)
+- `compat.py` — <see AUTHORS file> (~728 tok)
+- `connect_utils.py` — <see AUTHORS file> (~12786 tok)
+- `connection.py` — <see AUTHORS file> (~29098 tok)
+- `connresource.py` — <see AUTHORS file> (~408 tok)
+- `cursor.py` — <see AUTHORS file> (~2710 tok)
+- `introspection.py` — <see AUTHORS file> (~2754 tok)
+- `pool.py` — <see AUTHORS file> (~12462 tok)
+- `prepared_stmt.py` — <see AUTHORS file> (~2877 tok)
+- `serverversion.py` — <see AUTHORS file> (~630 tok)
+- `transaction.py` — <see AUTHORS file> (~2498 tok)
+- `types.py` — <see AUTHORS file> (~1639 tok)
+- `utils.py` — <see AUTHORS file> (~442 tok)
+
+## silver-travel-risk/backend/.venv/Lib/site-packages/asyncpg/_testbase/
+
+- `__init__.py` — <see AUTHORS file> (~4870 tok)
+- `fuzzer.py` — <see AUTHORS file> (~2889 tok)
+
+## silver-travel-risk/backend/.venv/Lib/site-packages/asyncpg/exceptions/
+
+- `__init__.py` — DO NOT MODIFY, use tools/generate_exceptions.py to update (~8677 tok)
+- `_base.py` — <see AUTHORS file> (~2732 tok)
+
+## silver-travel-risk/backend/.venv/Lib/site-packages/asyncpg/pgproto/
+
+- `__init__.pxd` — <see AUTHORS file> (~59 tok)
+- `__init__.py` — <see AUTHORS file> (~63 tok)
+- `buffer.pxd` — <see AUTHORS file> (~1250 tok)
+- `buffer.pxi` (~26 tok)
+- `buffer.pyx` — <see AUTHORS file> (~7078 tok)
+- `consts.pxi` — <see AUTHORS file> (~78 tok)
+- `cpythonx.pxd` — <see AUTHORS file> (~203 tok)
+- `debug.pxd` — <see AUTHORS file> (~73 tok)
+- `frb.pxd` — <see AUTHORS file> (~336 tok)
+- `frb.pyx` — <see AUTHORS file> (~113 tok)
+- `hton.pxd` — <see AUTHORS file> (~261 tok)
+- `pgproto.cp314-win_amd64.pyd` (~67547 tok)
+- `pgproto.pxd` — <see AUTHORS file> (~120 tok)
+- `pgproto.pyi` — Declares CodecContext (~115 tok)
+- `pgproto.pyx` — <see AUTHORS file> (~347 tok)
+- `tohex.pxd` — <see AUTHORS file> (~99 tok)
+- `types.py` — <see AUTHORS file> (~3775 tok)
+- `uuid.pyx` — Declares char (~2828 tok)
+
+## silver-travel-risk/backend/.venv/Lib/site-packages/asyncpg/pgproto/codecs/
+
+- `__init__.pxd` — <see AUTHORS file> (~1678 tok)
+- `bits.pyx` — <see AUTHORS file> (~406 tok)
+- `bytea.pyx` — <see AUTHORS file> (~275 tok)
+- `context.pyx` — <see AUTHORS file> (~174 tok)
+- `datetime.pyx` — <see AUTHORS file> (~3541 tok)
+- `float.pyx` — <see AUTHORS file> (~284 tok)
+- `geometry.pyx` — <see AUTHORS file> (~1288 tok)
+- `hstore.pyx` — <see AUTHORS file> (~558 tok)
+- `int.pyx` — <see AUTHORS file> (~1246 tok)
+- `json.pyx` — <see AUTHORS file> (~403 tok)
+- `jsonpath.pyx` — <see AUTHORS file> (~230 tok)
+- `misc.pyx` — <see AUTHORS file> (~134 tok)
+- `network.pyx` — <see AUTHORS file> (~1082 tok)
+- `numeric.pyx` — <see AUTHORS file> (~2862 tok)
+- `pg_snapshot.pyx` — <see AUTHORS file> (~501 tok)
+- `text.pyx` — <see AUTHORS file> (~418 tok)
+- `tid.pyx` — <see AUTHORS file> (~427 tok)
+- `uuid.pyx` — <see AUTHORS file> (~236 tok)
+
+## silver-travel-risk/backend/.venv/Lib/site-packages/asyncpg/protocol/
+
+- `__init__.py` — <see AUTHORS file> (~106 tok)
+- `consts.pxi` — <see AUTHORS file> (~105 tok)
+- `coreproto.pxd` — <see AUTHORS file> (~1709 tok)
+- `coreproto.pyx` — <see AUTHORS file> (~11264 tok)
+- `cpythonx.pxd` — <see AUTHORS file> (~169 tok)
+- `encodings.pyx` — <see AUTHORS file> (~453 tok)
+- `pgtypes.pxi` — <see AUTHORS file> (~1916 tok)
+- `prepared_stmt.pxd` — <see AUTHORS file> (~308 tok)
+- `prepared_stmt.pyx` — <see AUTHORS file> (~3582 tok)
+- `protocol.cp314-win_amd64.pyd` (~191107 tok)
+- `protocol.pxd` — <see AUTHORS file> (~535 tok)
+- `protocol.pyi` — Declares ConnectionSettings (~2504 tok)
+- `protocol.pyx` — <see AUTHORS file> (~9474 tok)
+- `record.cp314-win_amd64.pyd` (~6652 tok)
+- `record.pyi` — Declares Record (~206 tok)
+- `recordcapi.pxd` — <see AUTHORS file> (~100 tok)
+- `scram.pxd` — <see AUTHORS file> (~355 tok)
+- `scram.pyx` — <see AUTHORS file> (~3983 tok)
+- `settings.pxd` — <see AUTHORS file> (~293 tok)
+- `settings.pyx` — <see AUTHORS file> (~1036 tok)
+
+## silver-travel-risk/backend/.venv/Lib/site-packages/asyncpg/protocol/codecs/
+
+- `__init__.py` (~0 tok)
+- `array.pyx` — <see AUTHORS file> (~8097 tok)
+- `base.pxd` — <see AUTHORS file> (~1817 tok)
+- `base.pyx` — <see AUTHORS file> (~9436 tok)
+- `pgproto.pyx` — <see AUTHORS file> (~4710 tok)
+- `range.pyx` — <see AUTHORS file> (~1751 tok)
+- `record.pyx` — <see AUTHORS file> (~649 tok)
+- `textutils.pyx` — <see AUTHORS file> (~563 tok)
+
+## silver-travel-risk/backend/.venv/Lib/site-packages/bcrypt-5.0.0.dist-info/
+
+- `INSTALLER` (~1 tok)
+- `LICENSE` — Project license (~2894 tok)
+- `METADATA` — Declares signature (~2892 tok)
+- `RECORD` (~227 tok)
+- `REQUESTED` (~0 tok)
+- `top_level.txt` (~2 tok)
+- `WHEEL` (~27 tok)
+
+## silver-travel-risk/backend/.venv/Lib/site-packages/bcrypt/
+
+- `__init__.py` — you may not use this file except in compliance with the License. (~286 tok)
+- `__init__.pyi` (~89 tok)
+- `_bcrypt.pyd` (~80556 tok)
+- `py.typed` (~0 tok)
+
+## silver-travel-risk/backend/.venv/Lib/site-packages/certifi-2026.4.22.dist-info/
+
+- `INSTALLER` (~1 tok)
+- `METADATA` (~660 tok)
+- `RECORD` (~257 tok)
+- `REQUESTED` (~0 tok)
+- `top_level.txt` (~2 tok)
+- `WHEEL` (~25 tok)
+
+## silver-travel-risk/backend/.venv/Lib/site-packages/certifi-2026.4.22.dist-info/licenses/
+
+- `LICENSE` — Project license (~264 tok)
+
+## silver-travel-risk/backend/.venv/Lib/site-packages/certifi/
+
+- `__init__.py` (~27 tok)
+- `__main__.py` (~70 tok)
+- `cacert.pem` — Issuer: CN=COMODO ECC Certification Authority O=COMODO CA Limited (~63638 tok)
+- `core.py` — URL patterns: 3 routes (~970 tok)
+- `py.typed` (~0 tok)
+
+## silver-travel-risk/backend/.venv/Lib/site-packages/cffi-2.0.0.dist-info/
+
+- `entry_points.txt` (~19 tok)
+- `INSTALLER` (~1 tok)
+- `METADATA` (~701 tok)
+- `RECORD` (~662 tok)
+- `REQUESTED` (~0 tok)
+- `top_level.txt` (~5 tok)
+- `WHEEL` (~27 tok)
+
+## silver-travel-risk/backend/.venv/Lib/site-packages/cffi-2.0.0.dist-info/licenses/
+
+- `AUTHORS` (~56 tok)
+- `LICENSE` — Project license (~300 tok)
+
+## silver-travel-risk/backend/.venv/Lib/site-packages/cffi/
+
+- `__init__.py` (~146 tok)
+- `_cffi_errors.h` — ifndef CFFI_MESSAGEBOX (~1117 tok)
+- `_cffi_include.h` — *******  CPython-specific section  ********* (~4302 tok)
+- `_embedding.h` — ** Support code for embedding **** (~5368 tok)
+- `_imp_emulation.py` — get_suffixes, find_module, load_dynamic (~846 tok)
+- `_shimmed_dist_utils.py` (~638 tok)
+- `api.py` — FFI: cdef, are, embedding_api, dlopen + 8 more (~12049 tok)
+- `backend_ctypes.py` — CTypesType: cmp, set_ffi, load_library, new_void_type + 1 more (~12130 tok)
+- `cffi_opcode.py` — CffiOp: as_c_expr, as_python_bytes, format_four_bytes (~1638 tok)
+- `commontypes.py` — resolve_common_type, win_common_types (~802 tok)
+- `cparser.py` — specifier: source, replace, replace, replace_keeping_newlines + 2 more (~12798 tok)
+- `error.py` — Declares FFIError (~251 tok)
+- `ffiplatform.py` — URL configuration (~1024 tok)
+- `lock.py` — allocate_lock: acquire (~214 tok)
+- `model.py` — type qualifiers (~6228 tok)
+- `parse_c_type.h` — Declares char (~1708 tok)
+- `pkgconfig.py` — pkg-config, https://www.freedesktop.org/wiki/Software/pkg-config/ integration for cffi (~1250 tok)
+- `recompiler.py` — GlobalExpr: as_c_expr, as_python_expr, as_c_expr, as_python_expr + 12 more (~18717 tok)
+- `setuptools_ext.py` — URL configuration (~2689 tok)
+- `vengine_cpy.py` — DEPRECATED: implementation for ffi.verify() (~12538 tok)
+- `vengine_gen.py` — DEPRECATED: implementation for ffi.verify() (~7697 tok)
+- `verifier.py` — DEPRECATED: implementation for ffi.verify() (~3195 tok)
+
+## silver-travel-risk/backend/.venv/Lib/site-packages/charset_normalizer-3.4.7.dist-info/
+
+- `entry_points.txt` (~17 tok)
+- `INSTALLER` (~1 tok)
+- `METADATA` (~11108 tok)
+- `RECORD` (~602 tok)
+- `REQUESTED` (~0 tok)
+- `top_level.txt` (~12 tok)
+- `WHEEL` (~27 tok)
+
+## silver-travel-risk/backend/.venv/Lib/site-packages/charset_normalizer-3.4.7.dist-info/licenses/
+
+- `LICENSE` — Project license (~292 tok)
+
+## silver-travel-risk/backend/.venv/Lib/site-packages/charset_normalizer/
+
+- `__init__.py` (~444 tok)
+- `__main__.py` (~33 tok)
+- `api.py` — from_bytes (~11380 tok)
+- `cd.cp314-win_amd64.pyd` (~2851 tok)
+- `cd.py` — encoding_unicode_range, unicode_range_languages, encoding_languages, mb_encoding_languages + 5 more (~4463 tok)
+- `constant.py` — Contain for each eligible encoding a list of/item bytes SIG/BOM (~12565 tok)
+- `legacy.py` — ResultDict: detect (~783 tok)
+- `md.cp314-win_amd64.pyd` (~2851 tok)
+- `md.py` — CharInfo: final, update, feed_info, reset + 13 more (~8964 tok)
+- `models.py` — CharsetMatch: multi_byte_usage, add_submatch, encoding, encoding_aliases + 18 more (~3769 tok)
+- `py.typed` (~0 tok)
+- `utils.py` — is_accentuated, remove_accent, unicode_range, is_latin + 24 more (~3630 tok)
+- `version.py` (~36 tok)
+
+## silver-travel-risk/backend/.venv/Lib/site-packages/charset_normalizer/cli/
+
+- `__init__.py` (~42 tok)
+- `__main__.py` — URL configuration (~3515 tok)
+
+## silver-travel-risk/backend/.venv/Lib/site-packages/click/
+
+- `__init__.py` (~1294 tok)
+- `_compat.py` — URL configuration (~5341 tok)
+- `_termui_impl.py` — ProgressBar: render_finish, pct, time_per_iteration, eta + 11 more (~8019 tok)
+- `_textwrap.py` — TextWrapper: extra_indent, indent_only (~400 tok)
+- `_utils.py` — Declares import (~270 tok)
+- `_winconsole.py` — This module is based on the excellent work by Adam Bartoš who (~2419 tok)
+- `core.py` — ParameterSource: batch, augment_usage_errors, iter_params_for_processing, sort_key (~38423 tok)
+- `decorators.py` — to: pass_context, new_func, pass_obj, new_func + 24 more (~5275 tok)
+- `exceptions.py` — ClickException: format_message, show, show, format_message + 4 more (~2844 tok)
+- `formatting.py` — Can force a width.  This is used by the test system (~2780 tok)
+- `globals.py` — get_current_context, get_current_context, get_current_context, push_context + 2 more (~550 tok)
+- `parser.py` — _Option: takes_value, process, process, add_option + 2 more (~5432 tok)
+- `py.typed` (~0 tok)
+- `shell_completion.py` — CompletionItem: shell_complete, func_name, source_vars, source + 9 more (~5999 tok)
+- `termui.py` — hidden_prompt_func, prompt, prompt_func, confirm + 4 more (~8982 tok)
+
+## silver-travel-risk/backend/.venv/include/site/python3.14/greenlet/
+
+- `greenlet.h` — ifndef Py_GREENLETOBJECT_H (~1406 tok)
