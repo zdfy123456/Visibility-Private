@@ -129,3 +129,27 @@ stacking_rules:
       - { field: has_rest_day, op: eq, value: false }
     bonus_score: 15
     description: "持续早起+无休息日 — 体力与体验叠加风险"
+
+# 改进建议映射 (维度 → 候选建议列表)
+# 新增维度或调整建议文案只需编辑此文件
+fix_suggestions:
+  physical:
+    - { suggestion: "减少单日最大步行距离至 3000m 以内", expected_score_reduction: 10 }
+    - { suggestion: "将最长连续活动天数控制在 3 天以内", expected_score_reduction: 8 }
+    - { suggestion: "穿插半日休息或自由活动时段", expected_score_reduction: 5 }
+  medical:
+    - { suggestion: "确保最近医院距离在 10km 以内", expected_score_reduction: 10 }
+    - { suggestion: "配备随团医护人员", expected_score_reduction: 8 }
+    - { suggestion: "要求游客提供近期体检报告", expected_score_reduction: 5 }
+  dignity:
+    - { suggestion: "取消强制拼房安排", expected_score_reduction: 10 }
+    - { suggestion: "提供适老餐食选择", expected_score_reduction: 8 }
+    - { suggestion: "确认为单人间的私密性和独立卫浴", expected_score_reduction: 5 }
+  liability:
+    - { suggestion: "确保旅游保险覆盖全部行程", expected_score_reduction: 10 }
+    - { suggestion: "建立应急预案 (含急救联系人)", expected_score_reduction: 8 }
+    - { suggestion: "签署知情同意书", expected_score_reduction: 5 }
+  experience:
+    - { suggestion: "减少日均景点数量至 3 个以内", expected_score_reduction: 5 }
+    - { suggestion: "推迟最早出发时间至 8:00 后", expected_score_reduction: 5 }
+    - { suggestion: "增加自由活动时间", expected_score_reduction: 3 }

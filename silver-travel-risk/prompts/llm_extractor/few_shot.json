@@ -1,0 +1,35 @@
+{
+  "description": "LLM 提取器的 Few-shot 示例",
+  "examples": [
+    {
+      "input": "云南丽江五日游，第一天抵达丽江入住酒店自由活动。第二天玉龙雪山海拔4506m步行5000米。第三天丽江古城束河古镇步行3000米。第四天虎跳峡徒步步行8000米。第五天返程。服务标准：含旅游意外险，24小时管家服务，随团医生。最近医院约10公里。不强制购物，不强制拼房。提供清淡餐食选择。",
+      "output": {
+        "trip_name": "云南丽江五日游",
+        "total_days": 5,
+        "max_altitude": 4506,
+        "max_daily_walking_meters": 8000,
+        "max_consecutive_active_days": 4,
+        "avg_free_time_hours": null,
+        "daily_avg_sites": null,
+        "earliest_departure_time": null,
+        "has_rest_day": false,
+        "nearest_hospital_km": 10,
+        "medical_access_guaranteed": true,
+        "has_emergency_procedure": null,
+        "has_forced_shopping": false,
+        "room_sharing_forced": false,
+        "has_senior_meal_option": true,
+        "insurance_included": true,
+        "has_24h_service": true,
+        "extraction_confidence": 0.92,
+        "daily_schedules": [
+          {"day": 1, "date": null, "activities": "抵达丽江，入住酒店，自由活动", "altitude": null, "walking_meters": null},
+          {"day": 2, "date": null, "activities": "玉龙雪山", "altitude": 4506, "walking_meters": 5000},
+          {"day": 3, "date": null, "activities": "丽江古城-束河古镇", "altitude": null, "walking_meters": 3000},
+          {"day": 4, "date": null, "activities": "虎跳峡徒步", "altitude": null, "walking_meters": 8000},
+          {"day": 5, "date": null, "activities": "返程", "altitude": null, "walking_meters": null}
+        ]
+      }
+    }
+  ]
+}
