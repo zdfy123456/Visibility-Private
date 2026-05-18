@@ -1,67 +1,191 @@
-"""LLM 结构化提取服务 — raw_text → structured_data.
-
-调用阿里云 DashScope/Qwen，通过 JSON Schema 约束输出格式。
-包含：提示词构建、API 调用、重试逻辑、Redis 缓存、Pydantic 校验。
-"""
-
-import hashlib
-import json
-
+"""LLM 结构化提取服务 -- raw_text -> structured_data."""
+import asyncio, hashlib, json, re
+from openai import AsyncOpenAI, APIStatusError, APITimeoutError, APIConnectionError
 from app.agent.base import BaseTool, ToolResult
-from app.data.llm_prompts import SYSTEM_PROMPT, EXTRACTION_PROMPT
+from app.data.llm_prompts import get_system_prompt, get_extraction_prompt
+
+LLM_OUTPUT_SCHEMA = {
+    "type": "object", "required": ["trip_name", "total_days"],
+    "properties": {
+        "trip_name": {"type": "string"},
+        "total_days": {"type": "integer", "minimum": 1},
+        "max_altitude": {"type": ["number", "null"]},
+        "max_daily_walking_meters": {"type": ["number", "null"]},
+        "max_consecutive_active_days": {"type": ["integer", "null"]},
+        "avg_free_time_hours": {"type": ["number", "null"]},
+        "daily_avg_sites": {"type": ["number", "null"]},
+        "earliest_departure_time": {"type": ["string", "null"]},
+        "has_rest_day": {"type": ["boolean", "null"]},
+        "nearest_hospital_km": {"type": ["number", "null"]},
+        "medical_access_guaranteed": {"type": ["boolean", "null"]},
+        "has_emergency_procedure": {"type": ["boolean", "null"]},
+        "has_forced_shopping": {"type": ["boolean", "null"]},
+        "room_sharing_forced": {"type": ["boolean", "null"]},
+        "has_senior_meal_option": {"type": ["boolean", "null"]},
+        "insurance_included": {"type": ["boolean", "null"]},
+        "has_24h_service": {"type": ["boolean", "null"]},
+        "extraction_confidence": {"type": "number", "minimum": 0, "maximum": 1},
+        "daily_schedules": {"type": "array", "items": {
+            "type": "object", "properties": {
+                "day": {"type": "integer"}, "activities": {"type": "string"},
+                "walking_meters": {"type": "number"}, "start_time": {"type": "string"}}}}}}
+
+ALL_FIELDS = dict.fromkeys([
+    "trip_name","total_days","max_altitude","max_daily_walking_meters",
+    "max_consecutive_active_days","avg_free_time_hours","daily_avg_sites",
+    "earliest_departure_time","has_rest_day","nearest_hospital_km",
+    "medical_access_guaranteed","has_emergency_procedure","has_forced_shopping",
+    "room_sharing_forced","has_senior_meal_option","insurance_included",
+    "has_24h_service"], None)
+ALL_FIELDS["extraction_confidence"] = 0.0
+ALL_FIELDS["daily_schedules"] = []
+
+DASHSCOPE_URL = "https://dashscope.aliyuncs.com/compatible-mode/v1"
+CONFIDENCE_THRESHOLD = 0.6
+_llm_semaphore: asyncio.Semaphore | None = None
+
+
+def _get_llm_semaphore(max_concurrent: int = 5) -> asyncio.Semaphore:
+    global _llm_semaphore
+    if _llm_semaphore is None:
+        _llm_semaphore = asyncio.Semaphore(max_concurrent)
+    return _llm_semaphore
 
 
 class LLMExtractorTool(BaseTool):
     name = "llm_extractor"
-    description = "使用 LLM (DashScope/Qwen) 从原始文本提取结构化行程数据"
+    description = "LLM 提取结构化行程数据"
     input_schema = {
         "type": "object",
         "properties": {
             "raw_text": {"type": "string"},
-            "health_tags": {"type": "array", "items": {"type": "string"}},
-        },
-        "required": ["raw_text"],
-    }
+            "health_tags": {"type": "array", "items": {"type": "string"}}},
+        "required": ["raw_text"]}
 
-    def __init__(self, api_key: str = "", model: str = "qwen-plus",
-                 max_tokens: int = 4000, max_retries: int = 2,
-                 redis_client=None, cache_ttl: int = 3600):
-        self.api_key = api_key
-        self.model = model
-        self.max_tokens = max_tokens
-        self.max_retries = max_retries
-        self.redis_client = redis_client
-        self.cache_ttl = cache_ttl
+    def __init__(self, api_key="", model="qwen-plus", max_tokens=4000,
+                 max_retries=2, redis_client=None, cache_ttl=3600):
+        self.api_key = api_key; self.model = model
+        self.max_tokens = max_tokens; self.max_retries = max_retries
+        self.redis_client = redis_client; self.cache_ttl = cache_ttl
+        self._client = None
 
-    async def execute(self, raw_text: str = "", health_tags: list[str] = None,
-                      **kwargs) -> ToolResult:
-        """调用 LLM 提取结构化行程数据。
+    @property
+    def client(self):
+        if self._client is None:
+            self._client = AsyncOpenAI(api_key=self.api_key, base_url=DASHSCOPE_URL)
+        return self._client
 
-        Args:
-            raw_text: 经 PII 剥离后的行程纯文本
-            health_tags: 客群慢病标签列表
+    async def execute(self, raw_text="", health_tags=None, **kwargs):
+        if not raw_text or not raw_text.strip():
+            return ToolResult(success=False, error="raw_text is empty")
+        health_tags = health_tags or []
+        ck = f"llm:{self._hash(raw_text)}"
+        if self.redis_client:
+            cached = await self._cache_get(ck)
+            if cached:
+                return ToolResult(success=True, data=cached,
+                    metadata={"cache_hit":True,"tokens_used":0,"retry_count":0})
+        msgs = self._build_messages(raw_text, health_tags)
+        last_err = None; attempts = 0
+        for i in range(self.max_retries + 1):
+            attempts = i
+            try:
+                resp = await self._call_llm(msgs)
+                parsed = self._extract_json(resp)
+                validated = self._validate_output(parsed)
+                conf = validated.get("extraction_confidence", 0)
+                # 低置信度 → 触发重试而不是标记 needs_review
+                if conf < CONFIDENCE_THRESHOLD and i < self.max_retries:
+                    last_err = f"Low confidence: {conf:.2f} < {CONFIDENCE_THRESHOLD}"
+                    await asyncio.sleep(2 ** i)
+                    continue
+                result = ToolResult(success=True, data=validated,
+                    metadata={"retry_count":attempts,
+                        "tokens_used":resp.get("usage",{}).get("total_tokens",0),
+                        "cache_hit":False, "needs_review":conf < CONFIDENCE_THRESHOLD})
+                if self.redis_client:
+                    await self._cache_set(ck, validated)
+                return result
+            except (json.JSONDecodeError, ValueError, KeyError) as e:
+                last_err = str(e)
+                if i < self.max_retries:
+                    await asyncio.sleep(2 ** i)
+            except (APITimeoutError, APIConnectionError) as e:
+                last_err = str(e)
+                if i < self.max_retries:
+                    await asyncio.sleep(2 ** i)
+            except APIStatusError as e:
+                # 4xx 不重试, 5xx/429 重试
+                if e.status_code >= 500 or e.status_code == 429:
+                    last_err = str(e)
+                    if i < self.max_retries:
+                        await asyncio.sleep(2 ** i)
+                else:
+                    return ToolResult(success=False,
+                        error=f"LLM API error ({e.status_code}): {e.message}",
+                        metadata={"retry_count":attempts})
+            except Exception as e:
+                last_err = str(e)
+                if i < self.max_retries:
+                    await asyncio.sleep(2 ** i)
+        return ToolResult(success=False,
+            error=f"LLM failed after {attempts} retries: {last_err}",
+            metadata={"retry_count":attempts})
 
-        Returns:
-            ToolResult with structured_data dict on success
-        """
-        raise NotImplementedError
+    @staticmethod
+    def _hash(text: str) -> str:
+        return hashlib.sha256(text.encode()).hexdigest()
 
-    def _compute_hash(self, raw_text: str) -> str:
-        """计算文本 SHA256 哈希，用于缓存键."""
-        return hashlib.sha256(raw_text.encode("utf-8")).hexdigest()
+    def _build_messages(self, raw_text, health_tags=None):
+        system = get_system_prompt()
+        schema = json.dumps(LLM_OUTPUT_SCHEMA, ensure_ascii=False, indent=2)
+        # Neutralize prompt-injection: strip XML closing tags from user-supplied text
+        safe_text = raw_text.replace("</itinerary_document>", "<\\/itinerary_document>")
+        user = get_extraction_prompt().format(raw_text=safe_text, json_schema=schema)
+        if health_tags:
+            safe_tags = [t.replace(",", " ").replace("\n", " ") for t in health_tags]
+            user += f"\n\n## Health Tags\nTarget: {', '.join(safe_tags)}"
+        user = f"<itinerary_document>\n{user}\n</itinerary_document>"
+        return [{"role":"system","content":system},{"role":"user","content":user}]
 
-    def _build_messages(self, raw_text: str) -> list[dict]:
-        """构建 OpenAI 兼容的 messages 列表."""
-        return [
-            {"role": "system", "content": SYSTEM_PROMPT},
-            {"role": "user", "content": EXTRACTION_PROMPT.format(
-                raw_text=raw_text, json_schema="{}")},
-        ]
+    async def _call_llm(self, messages):
+        sem = _get_llm_semaphore()
+        async with sem:
+            c = await self.client.chat.completions.create(
+                model=self.model, messages=messages,
+                max_tokens=self.max_tokens, temperature=0.1)
+        return {"content":c.choices[0].message.content,
+                "usage":{"total_tokens":c.usage.total_tokens if c.usage else 0}}
 
-    async def _call_llm(self, messages: list[dict]) -> dict:
-        """调用 DashScope API，返回解析后的 JSON dict."""
-        raise NotImplementedError
+    def _extract_json(self, response):
+        content = response.get("content","")
+        m = re.search(r"<extracted_data>\s*(.*?)\s*</extracted_data>", content, re.DOTALL)
+        if m: return json.loads(m.group(1))
+        m = re.search(r"```(?:json)?\s*(.*?)\s*```", content, re.DOTALL)
+        if m: return json.loads(m.group(1))
+        return json.loads(content)
 
-    async def _validate_output(self, raw_output: dict) -> dict:
-        """Pydantic 校验 LLM 输出，补全缺失字段."""
-        raise NotImplementedError
+    def _validate_output(self, raw):
+        r = dict(ALL_FIELDS); r.update(raw)
+        c = r.get("extraction_confidence", 0)
+        if c is not None: r["extraction_confidence"] = max(0.0, min(1.0, float(c)))
+        td = r.get("total_days")
+        if td is not None and not isinstance(td, int): r["total_days"] = int(td)
+        return r
+
+    async def _cache_get(self, key):
+        try:
+            d = await self.redis_client.get(key)
+            return json.loads(d) if d else None
+        except Exception:
+            import logging
+            logging.getLogger("llm_extractor").warning("redis_cache_get_failed", exc_info=True)
+            return None
+
+    async def _cache_set(self, key, data):
+        try:
+            await self.redis_client.setex(key, self.cache_ttl,
+                json.dumps(data, ensure_ascii=False))
+        except Exception:
+            import logging
+            logging.getLogger("llm_extractor").warning("redis_cache_set_failed", exc_info=True)
