@@ -122,7 +122,7 @@ class TravelAgent:
         }
 
         # ==== Gate 0: 安全门禁 ====
-        gate = self._safety_gates(request)
+        gate = await self._safety_gates(request)
         if not gate.success:
             return self._fail("安全门禁未通过", gate.error, trace)
 
@@ -186,7 +186,7 @@ class TravelAgent:
 
     # ---- 安全门禁 ----
 
-    def _safety_gates(self, request: TravelAssessRequest) -> ToolResult:
+    async def _safety_gates(self, request: TravelAssessRequest) -> ToolResult:
         """执行安全门禁。
 
         agent_pipeline.json safety_gates:
@@ -195,7 +195,7 @@ class TravelAgent:
         """
         if not validate_file(request.file_path):
             return ToolResult(success=False, error="文件类型不支持或大小超限 (上限 10MB)")
-        if self.redis and not check_rate_limit(request.client_ip, self.redis):
+        if self.redis and not await check_rate_limit(request.client_ip, self.redis):
             return ToolResult(success=False, error="请求过于频繁，请稍后重试")
         return ToolResult(success=True)
 

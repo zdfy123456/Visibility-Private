@@ -29,14 +29,18 @@ def strip_pii(text: str) -> str:
     return text
 
 
-def check_rate_limit(client_ip: str, redis_client) -> bool:
+async def check_rate_limit(client_ip: str, redis_client) -> bool:
     limit = settings.RATE_LIMIT_PER_MINUTE
     key = f"rate_limit:{client_ip}"
-    current = redis_client.get(key)
-    if current and int(current) >= limit:
-        return False
-    pipe = redis_client.pipeline()
-    pipe.incr(key)
-    pipe.expire(key, 60)
-    pipe.execute()
-    return True
+    try:
+        current = await redis_client.get(key)
+        if current and int(current) >= limit:
+            return False
+        pipe = redis_client.pipeline()
+        pipe.incr(key)
+        pipe.expire(key, 60)
+        await pipe.execute()
+        return True
+    except Exception:
+        # Redis 不可用时放行，避免限流器成为单点故障
+        return True
