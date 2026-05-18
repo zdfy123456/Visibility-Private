@@ -1,0 +1,332 @@
+{
+  "$schema": "../schemas/mock_data_schema.json",
+  "description": "银发行程风险裁判系统 — Mock 数据 (全部合成数据, 无真实 PII)",
+  "generated_at": "2026-05-13",
+  "generated_from": "specs/*.json",
+
+  "itineraries": {
+    "low_risk": {
+      "id": "550e8400-e29b-41d4-a716-446655440001",
+      "title": "昆明市区休闲三日游",
+      "original_filename": "昆明休闲三日游.docx",
+      "status": "completed",
+      "age_group": "65-70",
+      "health_tags": [],
+      "created_at": "2026-05-10T09:00:00+08:00"
+    },
+    "medium_risk": {
+      "id": "550e8400-e29b-41d4-a716-446655440002",
+      "title": "云南丽江五日游",
+      "original_filename": "云南五日游行程.docx",
+      "status": "completed",
+      "age_group": "65-70",
+      "health_tags": ["高血压"],
+      "created_at": "2026-05-11T10:30:00+08:00"
+    },
+    "high_risk": {
+      "id": "550e8400-e29b-41d4-a716-446655440003",
+      "title": "青藏高原探险七日游",
+      "original_filename": "青藏高原探险七天.docx",
+      "status": "completed",
+      "age_group": "70-75",
+      "health_tags": ["高血压", "关节炎", "糖尿病"],
+      "created_at": "2026-05-12T14:00:00+08:00"
+    },
+    "unsellable": {
+      "id": "550e8400-e29b-41d4-a716-446655440004",
+      "title": "玉龙雪山登顶挑战",
+      "original_filename": "玉龙雪山登顶行程.pdf",
+      "status": "completed",
+      "age_group": "75-80",
+      "health_tags": ["心脏病", "高血压"],
+      "created_at": "2026-05-13T08:00:00+08:00"
+    },
+    "processing": {
+      "id": "550e8400-e29b-41d4-a716-446655440005",
+      "title": "大理洱海环湖游",
+      "original_filename": "大理洱海环湖三日.docx",
+      "status": "processing",
+      "age_group": "60-65",
+      "health_tags": [],
+      "created_at": "2026-05-13T11:00:00+08:00"
+    }
+  },
+
+  "structured_data": {
+    "low_risk": {
+      "trip_name": "昆明市区休闲三日游",
+      "total_days": 3,
+      "max_altitude": 1900,
+      "max_daily_walking_meters": 2000,
+      "max_consecutive_active_days": 2,
+      "avg_free_time_hours": 5,
+      "daily_avg_sites": 2,
+      "earliest_departure_time": "09:00",
+      "has_rest_day": true,
+      "nearest_hospital_km": 2,
+      "medical_access_guaranteed": true,
+      "has_emergency_procedure": true,
+      "has_forced_shopping": false,
+      "room_sharing_forced": false,
+      "has_senior_meal_option": true,
+      "insurance_included": true,
+      "has_24h_service": true,
+      "extraction_confidence": 0.98,
+      "daily_schedules": [
+        { "day": 1, "activities": "抵达昆明，翠湖公园散步", "walking_meters": 1500, "start_time": "09:00" },
+        { "day": 2, "activities": "石林一日游", "walking_meters": 2000, "start_time": "09:30" },
+        { "day": 3, "activities": "自由活动，返程", "walking_meters": 500, "start_time": "10:00" }
+      ]
+    },
+    "medium_risk": {
+      "trip_name": "云南丽江五日游",
+      "total_days": 5,
+      "max_altitude": 2400,
+      "max_daily_walking_meters": 3500,
+      "max_consecutive_active_days": 3,
+      "avg_free_time_hours": 2.5,
+      "daily_avg_sites": 3,
+      "earliest_departure_time": "07:30",
+      "has_rest_day": true,
+      "nearest_hospital_km": 5,
+      "medical_access_guaranteed": true,
+      "has_emergency_procedure": true,
+      "has_forced_shopping": false,
+      "room_sharing_forced": false,
+      "has_senior_meal_option": true,
+      "insurance_included": true,
+      "has_24h_service": true,
+      "extraction_confidence": 0.95,
+      "daily_schedules": [
+        { "day": 1, "activities": "抵达丽江，入住酒店", "walking_meters": 1000, "start_time": "09:00" },
+        { "day": 2, "activities": "玉龙雪山（云杉坪）+ 蓝月谷", "walking_meters": 3500, "start_time": "07:30" },
+        { "day": 3, "activities": "虎跳峡徒步 + 长江第一湾", "walking_meters": 3000, "start_time": "07:30" },
+        { "day": 4, "activities": "束河古镇 + 白沙壁画", "walking_meters": 2500, "start_time": "09:00" },
+        { "day": 5, "activities": "自由活动，返程", "walking_meters": 500, "start_time": "10:00" }
+      ]
+    },
+    "high_risk": {
+      "trip_name": "青藏高原探险七日游",
+      "total_days": 7,
+      "max_altitude": 4500,
+      "max_daily_walking_meters": 5000,
+      "max_consecutive_active_days": 5,
+      "avg_free_time_hours": 1,
+      "daily_avg_sites": 4,
+      "earliest_departure_time": "06:00",
+      "has_rest_day": false,
+      "nearest_hospital_km": 25,
+      "medical_access_guaranteed": false,
+      "has_emergency_procedure": false,
+      "has_forced_shopping": false,
+      "room_sharing_forced": true,
+      "has_senior_meal_option": false,
+      "insurance_included": false,
+      "has_24h_service": false,
+      "extraction_confidence": 0.85,
+      "daily_schedules": [
+        { "day": 1, "activities": "抵达西宁，适应高原", "walking_meters": 2000, "start_time": "08:00" },
+        { "day": 2, "activities": "青海湖骑行", "walking_meters": 5000, "start_time": "06:00" },
+        { "day": 3, "activities": "茶卡盐湖 + 翡翠湖", "walking_meters": 4000, "start_time": "06:00" },
+        { "day": 4, "activities": "昆仑山口（海拔 4768m）", "walking_meters": 3000, "start_time": "07:00" },
+        { "day": 5, "activities": "可可西里边缘", "walking_meters": 4500, "start_time": "06:30" },
+        { "day": 6, "activities": "塔尔寺 + 返程西宁", "walking_meters": 3000, "start_time": "07:00" },
+        { "day": 7, "activities": "返程", "walking_meters": 1000, "start_time": "10:00" }
+      ]
+    },
+    "unsellable": {
+      "trip_name": "玉龙雪山登顶挑战",
+      "total_days": 3,
+      "max_altitude": 4506,
+      "max_daily_walking_meters": 4000,
+      "max_consecutive_active_days": 3,
+      "avg_free_time_hours": 0.5,
+      "daily_avg_sites": 3,
+      "earliest_departure_time": "06:00",
+      "has_rest_day": false,
+      "nearest_hospital_km": 15,
+      "medical_access_guaranteed": false,
+      "has_emergency_procedure": false,
+      "has_forced_shopping": true,
+      "room_sharing_forced": true,
+      "has_senior_meal_option": false,
+      "insurance_included": false,
+      "has_24h_service": false,
+      "extraction_confidence": 0.92,
+      "daily_schedules": [
+        { "day": 1, "activities": "抵达丽江，下午强制购物", "walking_meters": 2000, "start_time": "09:00" },
+        { "day": 2, "activities": "玉龙雪山大索道登顶 4506m", "walking_meters": 4000, "start_time": "06:00" },
+        { "day": 3, "activities": "蓝月谷 + 返程", "walking_meters": 3000, "start_time": "07:00" }
+      ]
+    }
+  },
+
+  "risk_results": {
+    "low_risk": {
+      "risk_level": "可售",
+      "overall_score": 10,
+      "dimension_scores": { "physical": 10, "medical": 5, "dignity": 0, "liability": 0, "experience": 0 },
+      "triggered_kill_rules": [],
+      "triggered_dimension_rules": [],
+      "stacking_risks": [],
+      "risk_threshold_map": { "可售": "0-20", "风险可控": "21-45", "高风险": "46-70", "不可售": "71-100" }
+    },
+    "medium_risk": {
+      "risk_level": "风险可控",
+      "overall_score": 35,
+      "dimension_scores": { "physical": 25, "medical": 10, "dignity": 0, "liability": 0, "experience": 0 },
+      "triggered_kill_rules": [],
+      "triggered_dimension_rules": [
+        { "rule_id": "P001", "dimension": "physical", "score": 15, "chronic_bonus_applied": false },
+        { "rule_id": "P003", "dimension": "physical", "score": 10, "chronic_bonus_applied": false },
+        { "rule_id": "M004", "dimension": "medical", "score": 10, "chronic_bonus_applied": true }
+      ],
+      "stacking_risks": [
+        { "bonus_score": 5, "description": "高海拔 + 长步行 — 叠加体力与医疗保障风险" }
+      ],
+      "risk_threshold_map": { "可售": "0-20", "风险可控": "21-45", "高风险": "46-70", "不可售": "71-100" }
+    },
+    "high_risk": {
+      "risk_level": "高风险",
+      "overall_score": 68,
+      "dimension_scores": { "physical": 35, "medical": 20, "dignity": 5, "liability": 5, "experience": 3 },
+      "triggered_kill_rules": [],
+      "triggered_dimension_rules": [
+        { "rule_id": "P001", "dimension": "physical", "score": 20, "chronic_bonus_applied": true },
+        { "rule_id": "P003", "dimension": "physical", "score": 15, "chronic_bonus_applied": false },
+        { "rule_id": "M004", "dimension": "medical", "score": 15, "chronic_bonus_applied": true }
+      ],
+      "stacking_risks": [
+        { "bonus_score": 10, "description": "高海拔 + 长步行 + 连续5天无休 → 多重叠加风险" },
+        { "bonus_score": 5, "description": "医院距离远 + 无可达保障 → 紧急情况救援困难" }
+      ],
+      "risk_threshold_map": { "可售": "0-20", "风险可控": "21-45", "高风险": "46-70", "不可售": "71-100" }
+    },
+    "unsellable": {
+      "risk_level": "不可售",
+      "overall_score": 85,
+      "dimension_scores": { "physical": 40, "medical": 30, "dignity": 10, "liability": 10, "experience": 5 },
+      "triggered_kill_rules": [
+        { "rule_id": "K001", "reason": "行程最高海拔 4506m 超过 80 岁老人 3500m 安全上限" },
+        { "rule_id": "K002", "reason": "行程包含强制购物安排" },
+        { "rule_id": "K003", "reason": "无医疗可达保障，且客群包含心脏病史" }
+      ],
+      "triggered_dimension_rules": [],
+      "stacking_risks": [],
+      "risk_threshold_map": { "可售": "0-20", "风险可控": "21-45", "高风险": "46-70", "不可售": "71-100" }
+    }
+  },
+
+  "reports": {
+    "medium_risk": {
+      "itinerary_id": "550e8400-e29b-41d4-a716-446655440002",
+      "trip_name": "云南丽江五日游",
+      "total_days": 5,
+      "risk_level": "风险可控",
+      "overall_score": 35,
+      "dimension_scores": { "physical": 25, "medical": 10, "dignity": 0, "liability": 0, "experience": 0 },
+      "triggered_kill_rules": [],
+      "stacking_risks": [
+        { "bonus_score": 5, "description": "高海拔（2400m）+ 长步行（3500m/天）— 叠加体力与医疗保障风险" }
+      ],
+      "worst_case_warnings": [
+        "第三天玉龙雪山段海拔升高至 3200m，若天气恶劣可能引发高原反应",
+        "连续 3 天高强度活动可能加重高血压病情"
+      ],
+      "unsellable_segments": [],
+      "fix_suggestions": [
+        { "target": "physical", "suggestion": "将单日最大步行距离从 3500m 降至 2500m 以下，拆分虎跳峡段", "expected_score_reduction": 15 },
+        { "target": "medical", "suggestion": "在玉龙雪山段配备随行急救人员和便携氧气瓶", "expected_score_reduction": 10 },
+        { "target": "itinerary", "suggestion": "增加第四天为半日休息", "expected_score_reduction": 5 }
+      ],
+      "summary_text": "该行程整体风险可控。体力维度存在中等风险（单日步行 3500m 超过 3000m 建议值），医疗维度低风险（海拔 2400m 在可接受范围）。",
+      "generated_at": "2026-05-13T10:30:00+08:00"
+    }
+  },
+
+  "api_responses": {
+    "upload_success": {
+      "success": true,
+      "data": { "itinerary_id": "550e8400-e29b-41d4-a716-446655440002", "status": "uploaded" }
+    },
+    "list_itineraries": {
+      "success": true,
+      "data": { "items": [] },
+      "meta": { "page": 1, "limit": 20, "total": 5 }
+    },
+    "assess_success": {
+      "success": true,
+      "data": {
+        "itinerary_id": "550e8400-e29b-41d4-a716-446655440002",
+        "risk_level": "风险可控",
+        "overall_score": 35,
+        "dimension_scores": { "physical": 25, "medical": 10, "dignity": 0, "liability": 0, "experience": 0 },
+        "triggered_kill_rules": [],
+        "triggered_dimension_rules": [],
+        "stacking_risks": [],
+        "risk_threshold_map": { "可售": "0-20", "风险可控": "21-45", "高风险": "46-70", "不可售": "71-100" },
+        "fix_suggestions": [{ "target": "physical", "suggestion": "减少单日步行距离至 3000m 以下" }],
+        "summary_text": "该行程整体风险可控。"
+      }
+    },
+    "assess_not_found": {
+      "success": false,
+      "error": "行程不存在或尚未完成 LLM 提取"
+    },
+    "upload_invalid_type": {
+      "success": false,
+      "error": "不支持的文件类型。仅接受 .docx 和 .pdf 文件"
+    },
+    "report_success": {
+      "success": true,
+      "data": {
+        "itinerary_id": "550e8400-e29b-41d4-a716-446655440002",
+        "trip_name": "云南丽江五日游",
+        "total_days": 5,
+        "risk_level": "风险可控",
+        "overall_score": 35,
+        "generated_at": "2026-05-13T10:30:00+08:00"
+      }
+    }
+  },
+
+  "tool_results": {
+    "document_parser_success": {
+      "success": true,
+      "data": { "raw_text": "第一天：抵达昆明，入住酒店...", "parse_duration_ms": 45.2 },
+      "metadata": {}
+    },
+    "llm_extractor_low_confidence": {
+      "success": false,
+      "error": "提取置信度 0.32 低于阈值 0.6，需人工审核",
+      "metadata": { "retry_count": 2, "tokens_used": 800, "cache_hit": false }
+    }
+  },
+
+  "edge_cases": {
+    "all_nulls": {
+      "description": "所有可选字段为 null (最简输入)",
+      "structured_data": {
+        "trip_name": "最简行程",
+        "total_days": 1,
+        "max_altitude": null,
+        "max_daily_walking_meters": null,
+        "max_consecutive_active_days": null,
+        "avg_free_time_hours": null,
+        "daily_avg_sites": null,
+        "earliest_departure_time": null,
+        "has_rest_day": null,
+        "nearest_hospital_km": null,
+        "medical_access_guaranteed": null,
+        "has_emergency_procedure": null,
+        "has_forced_shopping": null,
+        "room_sharing_forced": null,
+        "has_senior_meal_option": null,
+        "insurance_included": null,
+        "has_24h_service": null,
+        "extraction_confidence": 0.5,
+        "daily_schedules": []
+      }
+    }
+  }
+}

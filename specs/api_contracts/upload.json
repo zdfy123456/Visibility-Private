@@ -1,0 +1,52 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Upload API Contract",
+  "description": "上传 API 请求/响应 JSON Schema. 与 api/upload.py 路由签名对齐.",
+  "routes": ["POST /api/upload", "GET /api/itineraries", "GET /api/itineraries/{id}", "DELETE /api/itineraries/{id}"],
+
+  "upload": {
+    "method": "POST",
+    "path": "/api/upload",
+    "request": {
+      "content_type": "multipart/form-data",
+      "type": "object",
+      "required": ["file"],
+      "properties": {
+        "file": { "type": "string", "format": "binary", "description": ".docx/.pdf", "max_size_mb": 10 },
+        "age_group": { "type": "string", "enum": ["", "60-65", "65-70", "70-75", "75-80", "80+"] },
+        "health_tags": { "type": "string", "description": "JSON 数组字符串", "default": "[]" }
+      }
+    },
+    "response_200": { "success": true, "data": { "itinerary_id": "uuid", "status": "uploaded|processing|completed|failed" } },
+    "response_400": { "success": false, "error": "不支持的文件类型 | 文件大小超过限制" }
+  },
+
+  "list_itineraries": {
+    "method": "GET",
+    "path": "/api/itineraries?page=1&limit=20",
+    "response_200": {
+      "success": true,
+      "data": { "items": ["ItineraryResponse[]"], "meta": { "page": 1, "limit": 20, "total": "integer" } }
+    }
+  },
+
+  "get_itinerary": {
+    "method": "GET",
+    "path": "/api/itineraries/{itinerary_id}",
+    "response_200": {
+      "success": true,
+      "data": {
+        "id": "uuid", "title": "string", "original_filename": "string",
+        "status": "string", "age_group": "string|null",
+        "health_tags": ["string[]"], "created_at": "datetime"
+      }
+    }
+  },
+
+  "delete_itinerary": {
+    "method": "DELETE",
+    "path": "/api/itineraries/{itinerary_id}",
+    "response_200": { "success": true, "data": { "deleted": true } },
+    "response_404": { "success": false, "error": "行程不存在" }
+  }
+}

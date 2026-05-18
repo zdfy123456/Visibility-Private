@@ -1,0 +1,176 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "RiskEngine Interface Spec",
+  "description": "规则引擎主编排器 — 5 阶段流水线评估行程风险。规则引擎为权威，LLM 仅作建议。Agent 工具链第 3 步。所有条件字段与 rules.yaml 一一对应。",
+  "module": "engine/assessor.py",
+  "tool_name": "risk_engine",
+  "phase": 2,
+
+  "input": {
+    "title": "RiskEngineInput",
+    "type": "object",
+    "required": ["structured_data"],
+    "properties": {
+      "structured_data": {
+        "description": "LLM 提取的结构化行程数据 (来自 LLMExtractor.output.data)",
+        "$ref": "llm_extractor.json#/output"
+      },
+      "health_tags": {
+        "type": "array",
+        "description": "客群慢病标签 (用于 chronic_bonus 慢病加成计算)",
+        "items": { "type": "string" },
+        "default": []
+      }
+    }
+  },
+
+  "output": {
+    "title": "RiskEngineOutput",
+    "description": "完整风险评估结果 — 5 阶段流水线产物",
+    "type": "object",
+    "required": ["risk_level", "overall_score", "dimension_scores"],
+    "properties": {
+      "risk_level": {
+        "type": "string",
+        "enum": ["可售", "风险可控", "高风险", "不可售"],
+        "description": "风险等级。Kill Rule 触发 → 直接 '不可售'，跳过后续评分"
+      },
+      "overall_score": {
+        "type": "number",
+        "description": "总风险分数 (0-100)。= 加权维度分 + 叠加bonus，上限 100",
+        "minimum": 0,
+        "maximum": 100
+      },
+      "dimension_scores": {
+        "type": "object",
+        "description": "5 维风险评分 (每维 0-100，含慢病加成)",
+        "required": ["physical", "medical", "dignity", "liability", "experience"],
+        "properties": {
+          "physical": {
+            "type": "number", "minimum": 0, "maximum": 100,
+            "description": "体力风险分 (权重 25%) — 步行距离、连续天数、休息日"
+          },
+          "medical": {
+            "type": "number", "minimum": 0, "maximum": 100,
+            "description": "医疗风险分 (权重 30%) — 医院距离、海拔、医疗保障"
+          },
+          "dignity": {
+            "type": "number", "minimum": 0, "maximum": 100,
+            "description": "尊严风险分 (权重 20%) — 强制拼房、餐食、服务"
+          },
+          "liability": {
+            "type": "number", "minimum": 0, "maximum": 100,
+            "description": "责任风险分 (权重 15%) — 保险、应急、服务保障"
+          },
+          "experience": {
+            "type": "number", "minimum": 0, "maximum": 100,
+            "description": "体验风险分 (权重 10%) — 景点密度、出发时间、自由时间"
+          }
+        }
+      },
+      "triggered_kill_rules": {
+        "type": "array",
+        "description": "触发的一票否决规则列表。非空时 risk_level='不可售'",
+        "items": {
+          "type": "object",
+          "required": ["rule_id", "reason"],
+          "properties": {
+            "rule_id": { "type": "string" },
+            "reason": { "type": "string" }
+          }
+        }
+      },
+      "triggered_dimension_rules": {
+        "type": "array",
+        "description": "触发的维度评分规则明细",
+        "items": {
+          "type": "object",
+          "properties": {
+            "rule_id": { "type": "string" },
+            "dimension": { "type": "string", "enum": ["physical","medical","dignity","liability","experience"] },
+            "score": { "type": "number" },
+            "chronic_bonus_applied": { "type": "boolean" }
+          }
+        }
+      },
+      "stacking_risks": {
+        "type": "array",
+        "description": "触发的风险叠加规则及额外加分",
+        "items": {
+          "type": "object",
+          "required": ["bonus_score", "description"],
+          "properties": {
+            "bonus_score": { "type": "number", "description": "叠加额外分数" },
+            "description": { "type": "string", "description": "叠加风险描述" }
+          }
+        }
+      },
+      "risk_threshold_map": {
+        "type": "object",
+        "description": "分数→等级映射表 (固定值)",
+        "properties": {
+          "可售": { "const": "0-20" },
+          "风险可控": { "const": "21-45" },
+          "高风险": { "const": "46-70" },
+          "不可售": { "const": "71-100" }
+        }
+      }
+    }
+  },
+
+  "pipeline_stages": [
+    { "phase": 0, "name": "数据加载", "module": "rule_loader.py", "output": "rules_dict" },
+    { "phase": 1, "name": "Kill Rules 一票否决", "module": "kill_rules.py", "output": "triggered_kill_rules[]", "early_exit": true },
+    { "phase": 2, "name": "5维评分 + 慢病加成", "module": "dimension_scorer.py", "output": "dimension_scores{}" },
+    { "phase": 3, "name": "风险叠加检测", "module": "stacking_engine.py", "output": "stacking_risks[]" },
+    { "phase": 4, "name": "总分+等级映射", "module": "assessor.py", "output": "overall_score + risk_level" }
+  ],
+
+  "error_output": {
+    "title": "RiskEngineError",
+    "type": "object",
+    "properties": {
+      "success": { "const": false },
+      "error": {
+        "type": "string",
+        "examples": [
+          "规则文件加载失败: rules.yaml 格式错误",
+          "structured_data 缺少必需字段: total_days"
+        ]
+      }
+    }
+  },
+
+  "example": {
+    "input": {
+      "structured_data": {
+        "trip_name": "云南丽江五日游",
+        "total_days": 5,
+        "max_altitude": 2400,
+        "max_daily_walking_meters": 3500,
+        "max_consecutive_active_days": 3,
+        "has_rest_day": true,
+        "nearest_hospital_km": 5,
+        "medical_access_guaranteed": true,
+        "has_emergency_procedure": true,
+        "has_forced_shopping": false
+      },
+      "health_tags": ["高血压"]
+    },
+    "output": {
+      "success": true,
+      "data": {
+        "risk_level": "风险可控",
+        "overall_score": 35,
+        "dimension_scores": { "physical": 25, "medical": 10, "dignity": 0, "liability": 0, "experience": 0 },
+        "triggered_kill_rules": [],
+        "stacking_risks": [],
+        "triggered_dimension_rules": [
+          { "rule_id": "P001", "dimension": "physical", "score": 15, "chronic_bonus_applied": false },
+          { "rule_id": "M001", "dimension": "medical", "score": 15, "chronic_bonus_applied": true }
+        ]
+      },
+      "error": null
+    }
+  }
+}

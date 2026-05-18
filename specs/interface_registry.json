@@ -1,0 +1,108 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Interface Registry",
+  "description": "所有模块接口规约的统一索引。供 Agent 工具链、Prompt 构建、契约测试自动发现。",
+  "version": "0.1.0",
+  "generated_from": ".claude/plan/silver-risk-mvp.md",
+
+  "specs": {
+    "interfaces": {
+      "document_parser": {
+        "file": "interfaces/document_parser.json",
+        "module": "services/document_parser.py",
+        "tool_name": "document_parser",
+        "phase": 3, "step": 1,
+        "input_fields": ["file_path", "original_filename"],
+        "output_fields": ["raw_text"]
+      },
+      "llm_extractor": {
+        "file": "interfaces/llm_extractor.json",
+        "module": "services/llm_extractor.py",
+        "tool_name": "llm_extractor",
+        "phase": 3, "step": 2,
+        "input_fields": ["raw_text", "health_tags"],
+        "output_fields": [
+          "trip_name", "total_days", "max_altitude", "max_daily_walking_meters",
+          "max_consecutive_active_days", "avg_free_time_hours", "daily_avg_sites",
+          "earliest_departure_time", "has_rest_day", "nearest_hospital_km",
+          "medical_access_guaranteed", "has_emergency_procedure", "has_forced_shopping",
+          "room_sharing_forced", "has_senior_meal_option", "insurance_included",
+          "has_24h_service", "extraction_confidence", "daily_schedules"
+        ],
+        "output_schema_file": "llm_output_schema.json",
+        "prompt_file": "data/llm_prompts.py"
+      },
+      "risk_engine": {
+        "file": "interfaces/risk_engine.json",
+        "module": "engine/assessor.py",
+        "tool_name": "risk_engine",
+        "phase": 2, "step": 3,
+        "input_fields": ["structured_data", "health_tags"],
+        "output_fields": [
+          "risk_level", "overall_score", "dimension_scores",
+          "triggered_kill_rules", "triggered_dimension_rules", "stacking_risks"
+        ],
+        "rules_file": "data/rules.yaml"
+      },
+      "report_generator": {
+        "file": "interfaces/report_generator.json",
+        "module": "services/report_generator.py",
+        "tool_name": "report_generator",
+        "phase": 4, "step": 4,
+        "input_fields": ["risk_result", "structured_data", "itinerary_id"],
+        "output_fields": ["report_json", "report_html"]
+      },
+      "agent_pipeline": {
+        "file": "interfaces/agent_pipeline.json",
+        "module": "agent/runner.py",
+        "description": "全链路 4 步流水线规约"
+      }
+    },
+
+    "api_contracts": {
+      "upload": {
+        "file": "api_contracts/upload.json",
+        "routes": ["POST /api/upload", "GET /api/itineraries", "GET /api/itineraries/{id}", "DELETE /api/itineraries/{id}"],
+        "module": "api/upload.py"
+      },
+      "assess": {
+        "file": "api_contracts/assess.json",
+        "routes": ["POST /api/assess/{id}", "POST /api/assess/upload-and-assess", "GET /api/assess/{id}"],
+        "module": "api/assess.py"
+      },
+      "report": {
+        "file": "api_contracts/report.json",
+        "routes": ["GET /api/report/{id}", "GET /api/report/{id}/html"],
+        "module": "api/report.py"
+      }
+    },
+
+    "schemas": {
+      "llm_output": { "file": "llm_output_schema.json", "description": "LLM 输出 JSON Schema (注入提示词)" },
+      "rules": { "file": "rules_schema.yaml", "description": "rules.yaml 的 JSON Schema 定义" },
+      "openapi": { "file": "openapi.yaml", "description": "API 规约 (OpenAPI 3.0.3)" },
+      "acceptance_criteria": { "file": "acceptance_criteria.yaml", "description": "MVP 验收标准清单" }
+    }
+  },
+
+  "field_cross_reference": {
+    "description": "确保字段名在 LLM输出 → rules.yaml → 前端组件之间一致",
+    "critical_fields": {
+      "max_altitude": { "used_by": ["K001", "K005", "M004", "M005", "S001", "S002"], "type": "number|null" },
+      "max_daily_walking_meters": { "used_by": ["P001", "P002", "S001", "S002"], "type": "number|null" },
+      "nearest_hospital_km": { "used_by": ["K005", "M001", "M002", "S002"], "type": "number|null" },
+      "medical_access_guaranteed": { "used_by": ["K003", "M003"], "type": "boolean|null" },
+      "has_emergency_procedure": { "used_by": ["K004", "L002"], "type": "boolean|null" },
+      "has_forced_shopping": { "used_by": ["K002"], "type": "boolean|null" },
+      "max_consecutive_active_days": { "used_by": ["P003", "P004", "S001", "S003"], "type": "integer|null" },
+      "has_rest_day": { "used_by": ["P005", "E004", "S003"], "type": "boolean|null" }
+    }
+  },
+
+  "usage": {
+    "agent_call_validation": "AgentRunner 每步调用前用 input_schema 校验输入",
+    "prompt_construction": "llm_output_schema.json 注入 EXTRACTION_PROMPT 的 json_schema 占位符",
+    "contract_testing": "pytest fixtures 使用 example 字段作为 expected 值",
+    "frontend_types": "api_contracts 的 response_200 结构映射到 frontend/src/lib/types.ts"
+  }
+}

@@ -1,0 +1,190 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "LLMExtractor Interface Spec",
+  "description": "LLM 结构化提取工具 — 调用 DashScope/Qwen 从原始文本提取结构化行程数据。Agent 工具链第 2 步。输出字段与 CLAUDE.md 和 llm_output_schema.json 完全一致。",
+  "module": "services/llm_extractor.py",
+  "tool_name": "llm_extractor",
+  "phase": 3,
+
+  "input": {
+    "title": "LLMExtractorInput",
+    "type": "object",
+    "required": ["raw_text"],
+    "properties": {
+      "raw_text": {
+        "type": "string",
+        "description": "经 PII 剥离后的行程纯文本 (来自 DocumentParser.output.raw_text)",
+        "minLength": 1
+      },
+      "health_tags": {
+        "type": "array",
+        "description": "客群慢病标签列表 (用于 LLM 上下文增强)",
+        "items": { "type": "string" },
+        "default": []
+      }
+    }
+  },
+
+  "output": {
+    "title": "LLMExtractorOutput",
+    "description": "LLM 提取的结构化行程数据 — 每个字段名与 CLAUDE.md 和 rules.yaml 条件字段一一对应",
+    "type": "object",
+    "required": ["trip_name", "total_days"],
+    "properties": {
+      "trip_name": {
+        "type": "string",
+        "description": "行程名称"
+      },
+      "total_days": {
+        "type": "integer",
+        "description": "总天数",
+        "minimum": 1,
+        "maximum": 90
+      },
+      "max_altitude": {
+        "type": ["number", "null"],
+        "description": "行程中的最高海拔 (米)。Kill Rule K001/K005 及 Dimension M004/M005 依赖"
+      },
+      "max_daily_walking_meters": {
+        "type": ["number", "null"],
+        "description": "单日最大步行距离 (米)。Dimension P001/P002 及 Stacking S001/S002/S003 依赖"
+      },
+      "max_consecutive_active_days": {
+        "type": ["integer", "null"],
+        "description": "最长连续无休活动天数。Dimension P003/P004 及 Stacking S001/S003 依赖"
+      },
+      "avg_free_time_hours": {
+        "type": ["number", "null"],
+        "description": "日均自由活动时间 (小时)。Dimension E003 依赖"
+      },
+      "daily_avg_sites": {
+        "type": ["number", "null"],
+        "description": "日均景点数。Dimension D004/E001 依赖"
+      },
+      "earliest_departure_time": {
+        "type": ["string", "null"],
+        "description": "行程中最早出发时间 (HH:MM 格式)。Dimension E002 及 Stacking S003 依赖",
+        "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+      },
+      "has_rest_day": {
+        "type": ["boolean", "null"],
+        "description": "行程中是否安排休息日。Dimension P005/E004 及 Stacking S003 依赖"
+      },
+      "nearest_hospital_km": {
+        "type": ["number", "null"],
+        "description": "行程中距最近医院的距离 (公里)。Kill Rule K005 及 Dimension M001/M002 依赖"
+      },
+      "medical_access_guaranteed": {
+        "type": ["boolean", "null"],
+        "description": "全程是否有医疗可达保障 (紧急送医能力)。Kill Rule K003 及 Dimension M003 依赖"
+      },
+      "has_emergency_procedure": {
+        "type": ["boolean", "null"],
+        "description": "是否有明确的应急处理流程。Kill Rule K004 及 Dimension L002 依赖"
+      },
+      "has_forced_shopping": {
+        "type": ["boolean", "null"],
+        "description": "行程是否包含强制购物安排。Kill Rule K002 依赖"
+      },
+      "room_sharing_forced": {
+        "type": ["boolean", "null"],
+        "description": "是否强制拼房 (非自愿同性拼房)。Dimension D001 依赖"
+      },
+      "has_senior_meal_option": {
+        "type": ["boolean", "null"],
+        "description": "是否提供老年餐选项 (低盐/低糖/软食)。Dimension D002 依赖"
+      },
+      "insurance_included": {
+        "type": ["boolean", "null"],
+        "description": "行程费用是否包含旅游保险。Dimension L001 依赖"
+      },
+      "has_24h_service": {
+        "type": ["boolean", "null"],
+        "description": "是否有 24 小时客服/导游服务。Dimension D003/L003 依赖"
+      },
+      "extraction_confidence": {
+        "type": "number",
+        "description": "LLM 提取置信度 (0-1)。低于 0.6 阈值时标记人工审核",
+        "minimum": 0,
+        "maximum": 1
+      },
+      "daily_schedules": {
+        "type": "array",
+        "description": "每日行程明细 (可选，用于深度分析)",
+        "items": {
+          "type": "object",
+          "properties": {
+            "day": { "type": "integer" },
+            "activities": { "type": "string" },
+            "walking_meters": { "type": "number" },
+            "start_time": { "type": "string" }
+          }
+        }
+      }
+    }
+  },
+
+  "error_output": {
+    "title": "LLMExtractorError",
+    "type": "object",
+    "properties": {
+      "success": { "const": false },
+      "data": { "type": "null" },
+      "error": {
+        "type": "string",
+        "examples": [
+          "LLM API 调用超时 (30s)",
+          "LLM 返回无效 JSON",
+          "提取置信度 0.32 低于阈值 0.6，需人工审核"
+        ]
+      },
+      "metadata": {
+        "type": "object",
+        "properties": {
+          "retry_count": { "type": "integer" },
+          "tokens_used": { "type": "integer" },
+          "cache_hit": { "type": "boolean" }
+        }
+      }
+    }
+  },
+
+  "validation_rules": {
+    "extraction_confidence_threshold": 0.6,
+    "max_retries": 2,
+    "max_tokens_per_request": 4000,
+    "cache_ttl_seconds": 3600
+  },
+
+  "example": {
+    "input": {
+      "raw_text": "第一天：抵达昆明，入住酒店。第二天：前往大理，游览洱海...",
+      "health_tags": ["高血压", "关节炎"]
+    },
+    "output": {
+      "success": true,
+      "data": {
+        "trip_name": "云南丽江五日游",
+        "total_days": 5,
+        "max_altitude": 2400,
+        "max_daily_walking_meters": 3500,
+        "max_consecutive_active_days": 3,
+        "avg_free_time_hours": 2.5,
+        "daily_avg_sites": 3,
+        "earliest_departure_time": "07:30",
+        "has_rest_day": true,
+        "nearest_hospital_km": 5,
+        "medical_access_guaranteed": true,
+        "has_emergency_procedure": true,
+        "has_forced_shopping": false,
+        "room_sharing_forced": false,
+        "has_senior_meal_option": true,
+        "insurance_included": true,
+        "has_24h_service": true,
+        "extraction_confidence": 0.95
+      },
+      "error": null,
+      "metadata": { "retry_count": 0, "tokens_used": 1250, "cache_hit": false }
+    }
+  }
+}
