@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-05-19T04:14:05.085Z
-> Files: 624 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-05-19T07:26:47.989Z
+> Files: 643 tracked | Anatomy hits: 0 | Misses: 0
 
 ## ./
 
@@ -834,13 +834,15 @@
 
 ## silver-travel-risk/backend/app/
 
-- `main.py` — 银发行程风险裁判系统 — FastAPI 入口. (~2010 tok)
+- `main.py` — 银发行程风险裁判系统 — FastAPI 入口. (~2024 tok)
 
 ## silver-travel-risk/backend/app/agent/
 
 - `__init__.py` — Agent + MCP 导出 (~480 tok)
 - `agent_state.py` — AgentState — LangGraph StateGraph 共享状态定义. (~646 tok)
 - `langgraph_orchestrator.py` — LangGraph StateGraph 编排器 — 6 节点 + 条件边. (~7475 tok)
+- `recommend_agent.py` — AI 行程改进建议 Agent — 规则驱动 + 可选 LLM 增强. (~1548 tok)
+- `risk_engine_agent.py` — 风险引擎 Agent — 5 阶段流水线 (Phase 0-4), 调试接口. (~648 tok)
 - `risk_engine_tool.py` — RiskEngine BaseTool 包装器 — 将 RiskAssessor 适配为工具接口. (~936 tok)
 - `supervisor_agent.py` — Supervisor Agent — 多 Agent 编排 + ReAct 循环 + 动态决策. (~10175 tok)
 - `supervisor_topology.py` — Supervisor 拓扑可视化 — Agent 拓扑图 + 路由决策图 + 失败恢复策略. (~2997 tok)
@@ -852,30 +854,27 @@
 ## silver-travel-risk/backend/app/cache/
 
 - `__init__.py` — L1/L2/L3 多层缓存体系入口, 导出 CacheManager/CachePolicy/CacheTier/CacheNamespace (~195 tok)
-- `policy.py` — CacheEntry, CachePolicy, CacheTier, CacheNamespace 数据模型 (~380 tok)
-- `config.py` — 各命名空间 TTL 策略 + MCP 工具级 TTL 覆盖 (~280 tok)
-- `l1_memory.py` — L1MemoryCache — TTL + LRU 淘汰 + zlib 压缩 (~520 tok)
-- `l2_redis.py` — L2RedisCache — Redis HASH 存储 + SCAN 清空 (~430 tok)
-- `l3_postgres.py` — L3PostgresCache — cache_store 表 + UPSERT + 过期清理 (~550 tok)
-- `manager.py` — CacheManager — L1→L2→L3 级联 + SWR + async refresh (~590 tok)
-- `metrics.py` — Prometheus Counter/Gauge — hit/miss/stale/refresh/invalidation + L1/L2/L3 条目数 (~700 tok)
-- `bootstrap.py` — 全局 CacheManager 单例 + init_cache/get_cache/close_cache (~220 tok)
-
-## silver-travel-risk/backend/app/cache/
-
 - `__init__.py` — L1/L2/L3 多层缓存体系. (~207 tok)
+- `bootstrap.py` — 全局 CacheManager 单例 + init_cache/get_cache/close_cache (~220 tok)
 - `bootstrap.py` — 缓存系统 bootstrap — 创建全局 CacheManager 单例. (~235 tok)
+- `config.py` — 各命名空间 TTL 策略 + MCP 工具级 TTL 覆盖 (~280 tok)
 - `config.py` — 缓存配置 — 每个 CacheNamespace 的 TTL 策略. (~459 tok)
+- `l1_memory.py` — L1MemoryCache — TTL + LRU 淘汰 + zlib 压缩 (~520 tok)
 - `l1_memory.py` — L1 进程内存缓存 — TTL + LRU 淘汰, 支持压缩. (~1162 tok)
+- `l2_redis.py` — L2RedisCache — Redis HASH 存储 + SCAN 清空 (~430 tok)
 - `l2_redis.py` — L2 Redis 缓存 — 带 SWR 标记的分布层. (~1254 tok)
+- `l3_postgres.py` — L3PostgresCache — cache_store 表 + UPSERT + 过期清理 (~550 tok)
 - `l3_postgres.py` — L3 PostgreSQL 持久化缓存 — 用于报告和长生命周期数据. (~1837 tok)
+- `manager.py` — CacheManager — L1→L2→L3 级联 + SWR + async refresh (~590 tok)
 - `manager.py` — 多层 CacheManager — L1→L2→L3 级联 + SWR + 异步刷新. (~2048 tok)
+- `metrics.py` — 缓存指标 — Prometheus Counter/Gauge. (~1349 tok)
 - `metrics.py` — 缓存指标 — Prometheus Counter/Gauge. (~1123 tok)
+- `policy.py` — CacheEntry, CachePolicy, CacheTier, CacheNamespace 数据模型 (~380 tok)
 - `policy.py` — 缓存策略 — CachePolicy, CacheTier, CacheNamespace. (~448 tok)
 
 ## silver-travel-risk/backend/app/core/
 
-- `logging.py` — 结构化日志 — structlog JSON 格式输出 (含 OTel Trace 关联). (~571 tok)
+- `logging.py` — 结构化日志 — structlog JSON 格式输出 (含 OTel Trace 关联). (~591 tok)
 
 ## silver-travel-risk/backend/app/data/
 
@@ -959,7 +958,7 @@
 
 ## silver-travel-risk/backend/app/services/
 
-- `llm_extractor.py` — LLM 结构化提取服务 -- raw_text -> structured_data. (~3013 tok)
+- `llm_extractor.py` — LLM 结构化提取服务 -- raw_text -> structured_data. (~3106 tok)
 
 ## silver-travel-risk/backend/data/
 
@@ -979,6 +978,7 @@
 
 ## silver-travel-risk/backend/migrations/versions/
 
+- `001_initial_schema.py` — Initial schema — itineraries + risk_reports (AES-256-GCM 加密) (~766 tok)
 - `002_rag_tables.py` — RAG 知识库表 — 文档分块 + 向量存储 + 案例向量 (~1013 tok)
 
 ## silver-travel-risk/backend/observability/
@@ -1004,15 +1004,21 @@
 ## silver-travel-risk/backend/tests/
 
 - `conftest.py` — pytest 全局配置和共享 fixtures. (~688 tok)
-- `test_cache.py` — 多层缓存体系 — 单元测试. (~3425 tok)
+- `test_agent_state.py` — AgentState 状态机单元测试. (~1353 tok)
+- `test_cache.py` — 多层缓存体系 — 单元测试. (~3449 tok)
+- `test_events.py` — Events 事件系统单元测试 — schemas + publisher. (~3374 tok)
+- `test_integration.py` — 前后端联调集成测试 — Schema 一致性 + 全流水线 + Mock 场景. (~5024 tok)
 - `test_langgraph_orchestrator.py` — LangGraph Orchestrator 单元测试 — 6 节点 StateGraph + 条件边 (~3719 tok)
+- `test_mcp.py` — MCP 工具系统单元测试 — altitude fallback, registry, config. (~2428 tok)
 - `test_prompt_regression.py` — Prompt 回归测试 — v2 prompt 升级验收. (~2954 tok)
+- `test_supervisor_agent.py` — SupervisorAgent 决策逻辑单元测试. (~4187 tok)
 
 ## silver-travel-risk/backend/tests/test_rag/
 
 - `__init__.py` (~0 tok)
 - `test_chunker.py` — 规则分块器单元测试 — 纯 Python，无 DB 依赖. (~1391 tok)
 - `test_pipeline.py` — RAG 流水线测试 — 纯逻辑，无 DB 依赖. (~1242 tok)
+- `test_retriever_embedder.py` — RAG 检索器/嵌入器单元测试 — 测试纯 Python 逻辑 (不依赖数据库). (~1698 tok)
 
 ## silver-travel-risk/frontend/src/components/
 
@@ -1020,5 +1026,6 @@
 
 ## silver-travel-risk/frontend/src/lib/
 
-- `types.ts` — Exports RiskLevel, ProcessingStatus, UploadStatus, Itinerary + 29 more (~1748 tok)
-- `useAgentEvents.ts` — 流水线步骤定义 (~2136 tok)
+- `api.ts` — POST /api/upload (~1409 tok)
+- `types.ts` — Exports RiskLevel, ProcessingStatus, UploadStatus, Itinerary + 29 more (~1751 tok)
+- `useAgentEvents.ts` — 流水线步骤定义 (~2083 tok)

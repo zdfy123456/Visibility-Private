@@ -400,6 +400,102 @@
       "related_bugs": [],
       "occurrences": 1,
       "last_seen": "2026-05-19T04:14:05.097Z"
+    },
+    {
+      "id": "bug-026",
+      "timestamp": "2026-05-19T05:21:30.055Z",
+      "error_message": "Significant refactor of ",
+      "file": "silver-travel-risk/backend/app/services/llm_extractor.py",
+      "root_cause": "5 lines replaced/restructured",
+      "fix": "Rewrote 11→24 lines (5 removed)",
+      "tags": [
+        "auto-detected",
+        "refactor",
+        "py"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-05-19T05:21:30.055Z"
+    },
+    {
+      "id": "bug-027",
+      "timestamp": "2026-05-19T05:21:43.062Z",
+      "error_message": "Incorrect value in code",
+      "file": "silver-travel-risk/backend/tests/test_integration.py",
+      "root_cause": "Had \"data\"",
+      "fix": "Changed to \"code\"",
+      "tags": [
+        "auto-detected",
+        "wrong-value",
+        "py"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-05-19T05:21:43.062Z"
+    },
+    {
+      "id": "bug-028",
+      "timestamp": "2026-05-19T05:23:35.663Z",
+      "error_message": "Significant refactor of ",
+      "file": "silver-travel-risk/backend/app/cache/metrics.py",
+      "root_cause": "8 lines replaced/restructured",
+      "fix": "Rewrote 17→30 lines (8 removed)",
+      "tags": [
+        "auto-detected",
+        "refactor",
+        "py"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-05-19T05:23:35.663Z"
+    },
+    {
+      "id": "bug-029",
+      "timestamp": "2026-05-19T06:31:29.643Z",
+      "error_message": "Wrong reference: app should be debug",
+      "file": "silver-travel-risk/backend/app/main.py",
+      "root_cause": "Used \"app\" instead of \"debug\"",
+      "fix": "Changed app → debug",
+      "tags": [
+        "auto-detected",
+        "wrong-reference",
+        "py"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-05-19T06:31:29.643Z"
+    },
+    {
+      "id": "bug-030",
+      "timestamp": "2026-05-19T06:33:03.193Z",
+      "error_message": "Incorrect value in code",
+      "file": "silver-travel-risk/backend/app/cache/metrics.py",
+      "root_cause": "Had \"_otel_probe\"",
+      "fix": "Changed to \"cache_otel_probe\"",
+      "tags": [
+        "auto-detected",
+        "wrong-value",
+        "py"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-05-19T06:33:03.193Z"
+    },
+    {
+      "id": "bug-031",
+      "timestamp": "2026-05-19T07:25:56.505Z",
+      "error_message": "Incorrect value in code",
+      "file": "silver-travel-risk/backend/migrations/versions/001_initial_schema.py",
+      "root_cause": "Had \"001_initial\"",
+      "fix": "Changed to \"001\"",
+      "tags": [
+        "auto-detected",
+        "wrong-value",
+        "py"
+      ],
+      "related_bugs": [],
+      "occurrences": 2,
+      "last_seen": "2026-05-19T07:26:48.000Z"
     }
   ]
 }
