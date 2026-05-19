@@ -323,6 +323,23 @@ export interface LiveStatus {
   trend: Array<{ day: number; score: number; level: string }>;
 }
 
+/** Supervisor 决策记录 */
+export interface SupervisorDecision {
+  action: string;       // PROCEED | RETRY | RAG_ENHANCE | SKIP_TO_REPORT | FALLBACK | ABORT | DONE
+  reason: string;
+  from: string;         // agent role
+  to: string | null;
+  metadata?: Record<string, unknown>;
+}
+
+/** Supervisor ReAct 状态 */
+export interface SupervisorState {
+  current_agent: string;
+  retry_count: number;
+  error_count: number;
+  decisions: SupervisorDecision[];
+}
+
 /** 年龄组选项 */
 export const AGE_GROUP_OPTIONS = [
   { value: "60-65", label: "60-65 岁" },
