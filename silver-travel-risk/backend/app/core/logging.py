@@ -32,8 +32,8 @@ class RequestIDMiddleware(BaseHTTPMiddleware):
         return response
 
 
-def setup_logging(app: FastAPI, debug: bool = False) -> None:
-    """配置 structlog + OTel Trace 注入 + request_id 中间件."""
+def setup_logging(debug: bool = False) -> None:
+    """配置 structlog + OTel Trace 注入."""
 
     structlog.configure(
         processors=[
@@ -51,6 +51,9 @@ def setup_logging(app: FastAPI, debug: bool = False) -> None:
         cache_logger_on_first_use=True,
     )
 
+
+def setup_middleware(app: FastAPI) -> None:
+    """注入 RequestIDMiddleware (必须在 app start 前调用)."""
     app.add_middleware(RequestIDMiddleware)
 
 

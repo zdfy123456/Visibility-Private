@@ -88,7 +88,7 @@ def _get_testable_meter() -> _MockMeter:
 
         m = get_meter("silver-travel-risk")
         # Verify meter creates usable instruments: create a test counter
-        test_counter = m.create_counter("_otel_probe", description="probe", unit="1")
+        test_counter = m.create_counter("cache_otel_probe", description="probe", unit="1")
         if not hasattr(test_counter, "_points"):
             # Not a MockCollector — check if it's a proxy
             try:

@@ -16,7 +16,7 @@ from app.cache.manager import CacheManager
 from app.config import settings
 from app.core.error_codes import ErrorCode
 from app.core.errors import AppError
-from app.core.logging import get_logger, setup_logging
+from app.core.logging import get_logger, setup_logging, setup_middleware
 from app.db.database import engine, async_session
 from app.events.bootstrap import init_events, shutdown_events
 from app.events.router import ws_router
@@ -31,14 +31,11 @@ redis_client: Redis | None = None
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     global redis_client
-    setup_logging(app)
+    setup_logging(debug=settings.DEBUG)
 
     # ── OpenTelemetry + Prometheus instrumentation ──
     init_observability()
     setup_instrumentation()
-
-    # Prometheus /metrics 暴露 (自动添加 HTTP 指标中间件)
-    Instrumentator().instrument(app).expose(app, endpoint="/metrics", include_in_schema=True)
 
     # 初始化 Redis
     redis_client = Redis.from_url(settings.REDIS_URL, decode_responses=False)
@@ -79,6 +76,10 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+setup_middleware(app)
+
+# Prometheus /metrics 暴露 (必须在 app start 前调用)
+Instrumentator().instrument(app).expose(app, endpoint="/metrics", include_in_schema=True)
 
 # 注册 API 路由
 app.include_router(upload_router)
