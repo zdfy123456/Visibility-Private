@@ -1,4 +1,4 @@
-"""结构化日志 — structlog JSON 格式输出."""
+"""结构化日志 — structlog JSON 格式输出 (含 OTel Trace 关联)."""
 
 import uuid
 
@@ -7,8 +7,21 @@ from fastapi import FastAPI, Request
 from starlette.middleware.base import BaseHTTPMiddleware
 
 
+def _otel_trace_context(_, __, event_dict: dict) -> dict:
+    """注入当前 OTel trace_id + span_id 到 structlog 事件中."""
+    try:
+        from opentelemetry import trace
+        span_context = trace.get_current_span().get_span_context()
+        if span_context.is_valid:
+            event_dict["otel_trace_id"] = format(span_context.trace_id, "032x")
+            event_dict["otel_span_id"] = format(span_context.span_id, "016x")
+    except Exception:
+        pass
+    return event_dict
+
+
 class RequestIDMiddleware(BaseHTTPMiddleware):
-    """为每个请求注入唯一 request_id."""
+    """为每个请求注入唯一 request_id + OTel Trace Context."""
 
     async def dispatch(self, request: Request, call_next):
         req_id = request.headers.get("X-Request-ID", str(uuid.uuid4())[:8])
@@ -20,13 +33,14 @@ class RequestIDMiddleware(BaseHTTPMiddleware):
 
 
 def setup_logging(app: FastAPI, debug: bool = False) -> None:
-    """配置 structlog + 注入 request_id 中间件."""
+    """配置 structlog + OTel Trace 注入 + request_id 中间件."""
 
     structlog.configure(
         processors=[
             structlog.contextvars.merge_contextvars,
             structlog.processors.add_log_level,
             structlog.processors.TimeStamper(fmt="iso"),
+            _otel_trace_context,
             structlog.dev.ConsoleRenderer()
             if debug
             else structlog.processors.JSONRenderer(),

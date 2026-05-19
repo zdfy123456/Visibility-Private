@@ -1,7 +1,12 @@
-"""LLM 结构化提取服务 -- raw_text -> structured_data."""
+"""LLM 结构化提取服务 -- raw_text -> structured_data.
+
+缓存策略: L1(in-memory) + L2(Redis) 24h TTL, 1h SWR.
+"""
 import asyncio, hashlib, json, re
 from openai import AsyncOpenAI, APIStatusError, APITimeoutError, APIConnectionError
 from app.agent.base import BaseTool, ToolResult
+from app.cache.config import CACHE_POLICIES
+from app.cache.policy import CacheNamespace
 from app.data.llm_prompts import get_system_prompt, get_extraction_prompt
 
 LLM_OUTPUT_SCHEMA = {
@@ -63,10 +68,12 @@ class LLMExtractorTool(BaseTool):
         "required": ["raw_text"]}
 
     def __init__(self, api_key="", model="qwen-plus", max_tokens=4000,
-                 max_retries=2, redis_client=None, cache_ttl=3600):
+                 max_retries=2, redis_client=None, cache_ttl=3600,
+                 cache_manager=None):
         self.api_key = api_key; self.model = model
         self.max_tokens = max_tokens; self.max_retries = max_retries
         self.redis_client = redis_client; self.cache_ttl = cache_ttl
+        self._cache_manager = cache_manager  # CacheManager (L1+L2+L3)
         self._client = None
 
     @property
@@ -79,58 +86,38 @@ class LLMExtractorTool(BaseTool):
         if not raw_text or not raw_text.strip():
             return ToolResult(success=False, error="raw_text is empty")
         health_tags = health_tags or []
-        ck = f"llm:{self._hash(raw_text)}"
+        content_hash = self._hash(raw_text)
+
+        # ── 三层缓存 L1→L2→L3 ──
+        if self._cache_manager is not None:
+            policy = CACHE_POLICIES[CacheNamespace.LLM_EXTRACTION]
+            cached_value = await self._cache_manager.get_or_compute(
+                content_hash,
+                policy,
+                self._do_extract,
+                raw_text,
+                health_tags,
+            )
+            if isinstance(cached_value, ToolResult):
+                return cached_value
+            return ToolResult(
+                success=True,
+                data=cached_value,
+                metadata={"cache_hit": True, "tokens_used": 0, "retry_count": 0},
+            )
+
+        # ── 向后兼容: 旧版 Redis 缓存路径 ──
+        ck = f"llm:{content_hash}"
         if self.redis_client:
             cached = await self._cache_get(ck)
             if cached:
                 return ToolResult(success=True, data=cached,
                     metadata={"cache_hit":True,"tokens_used":0,"retry_count":0})
-        msgs = self._build_messages(raw_text, health_tags)
-        last_err = None; attempts = 0
-        for i in range(self.max_retries + 1):
-            attempts = i
-            try:
-                resp = await self._call_llm(msgs)
-                parsed = self._extract_json(resp)
-                validated = self._validate_output(parsed)
-                conf = validated.get("extraction_confidence", 0)
-                # 低置信度 → 触发重试而不是标记 needs_review
-                if conf < CONFIDENCE_THRESHOLD and i < self.max_retries:
-                    last_err = f"Low confidence: {conf:.2f} < {CONFIDENCE_THRESHOLD}"
-                    await asyncio.sleep(2 ** i)
-                    continue
-                result = ToolResult(success=True, data=validated,
-                    metadata={"retry_count":attempts,
-                        "tokens_used":resp.get("usage",{}).get("total_tokens",0),
-                        "cache_hit":False, "needs_review":conf < CONFIDENCE_THRESHOLD})
-                if self.redis_client:
-                    await self._cache_set(ck, validated)
-                return result
-            except (json.JSONDecodeError, ValueError, KeyError) as e:
-                last_err = str(e)
-                if i < self.max_retries:
-                    await asyncio.sleep(2 ** i)
-            except (APITimeoutError, APIConnectionError) as e:
-                last_err = str(e)
-                if i < self.max_retries:
-                    await asyncio.sleep(2 ** i)
-            except APIStatusError as e:
-                # 4xx 不重试, 5xx/429 重试
-                if e.status_code >= 500 or e.status_code == 429:
-                    last_err = str(e)
-                    if i < self.max_retries:
-                        await asyncio.sleep(2 ** i)
-                else:
-                    return ToolResult(success=False,
-                        error=f"LLM API error ({e.status_code}): {e.message}",
-                        metadata={"retry_count":attempts})
-            except Exception as e:
-                last_err = str(e)
-                if i < self.max_retries:
-                    await asyncio.sleep(2 ** i)
-        return ToolResult(success=False,
-            error=f"LLM failed after {attempts} retries: {last_err}",
-            metadata={"retry_count":attempts})
+
+        result = await self._do_extract(raw_text, health_tags)
+        if result.success and self.redis_client:
+            await self._cache_set(ck, result.data)
+        return result
 
     @staticmethod
     def _hash(text: str) -> str:
@@ -164,6 +151,62 @@ class LLMExtractorTool(BaseTool):
         m = re.search(r"```(?:json)?\s*(.*?)\s*```", content, re.DOTALL)
         if m: return json.loads(m.group(1))
         return json.loads(content)
+
+    async def _do_extract(self, raw_text: str, health_tags: list | None = None) -> ToolResult:
+        """实际执行 LLM 提取 (供 CacheManager 回调和向后兼容)."""
+        health_tags = health_tags or []
+        msgs = self._build_messages(raw_text, health_tags)
+        last_err = None
+        attempts = 0
+        for i in range(self.max_retries + 1):
+            attempts = i
+            try:
+                resp = await self._call_llm(msgs)
+                parsed = self._extract_json(resp)
+                validated = self._validate_output(parsed)
+                conf = validated.get("extraction_confidence", 0)
+                if conf < CONFIDENCE_THRESHOLD and i < self.max_retries:
+                    last_err = f"Low confidence: {conf:.2f} < {CONFIDENCE_THRESHOLD}"
+                    await asyncio.sleep(2 ** i)
+                    continue
+                return ToolResult(
+                    success=True,
+                    data=validated,
+                    metadata={
+                        "retry_count": attempts,
+                        "tokens_used": resp.get("usage", {}).get("total_tokens", 0),
+                        "cache_hit": False,
+                        "needs_review": conf < CONFIDENCE_THRESHOLD,
+                    },
+                )
+            except (json.JSONDecodeError, ValueError, KeyError) as e:
+                last_err = str(e)
+                if i < self.max_retries:
+                    await asyncio.sleep(2 ** i)
+            except (APITimeoutError, APIConnectionError) as e:
+                last_err = str(e)
+                if i < self.max_retries:
+                    await asyncio.sleep(2 ** i)
+            except APIStatusError as e:
+                if e.status_code >= 500 or e.status_code == 429:
+                    last_err = str(e)
+                    if i < self.max_retries:
+                        await asyncio.sleep(2 ** i)
+                else:
+                    return ToolResult(
+                        success=False,
+                        error=f"LLM API error ({e.status_code}): {e.message}",
+                        metadata={"retry_count": attempts},
+                    )
+            except Exception as e:
+                last_err = str(e)
+                if i < self.max_retries:
+                    await asyncio.sleep(2 ** i)
+        return ToolResult(
+            success=False,
+            error=f"LLM failed after {attempts} retries: {last_err}",
+            metadata={"retry_count": attempts},
+        )
 
     def _validate_output(self, raw):
         r = dict(ALL_FIELDS); r.update(raw)
