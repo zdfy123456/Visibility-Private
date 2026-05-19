@@ -1,0 +1,108 @@
+# ── 可观测性栈 ─────────────────────────────────────────────
+# 独立运行, 与 docker-compose.yml 共享网络.
+#
+# 启动:
+#   docker compose -f docker-compose.yml -f docker-compose.observability.yml up -d
+#
+# 访问:
+#   Grafana:    http://localhost:3000 (admin/admin)
+#   Jaeger:     http://localhost:16686
+#   Prometheus: http://localhost:9090
+#   Loki:       http://localhost:3100
+#   OTel Collector: localhost:4317 (gRPC) / localhost:4318 (HTTP)
+
+services:
+  # ── OTel Collector ──────────────────────────────────────
+  otel-collector:
+    image: otel/opentelemetry-collector-contrib:0.119.0
+    container_name: str-otel-collector
+    command: ["--config=/etc/otel-collector-config.yaml"]
+    ports:
+      - "4317:4317"   # OTLP gRPC
+      - "4318:4318"   # OTLP HTTP
+      - "8888:8888"   # Prometheus metrics (collector自身)
+      - "13133:13133" # health_check
+    volumes:
+      - ./backend/observability/collector/otel-collector-config.yaml:/etc/otel-collector-config.yaml:ro
+    depends_on:
+      - jaeger
+      - prometheus
+
+  # ── Jaeger — 分布式追踪 UI ──────────────────────────────
+  jaeger:
+    image: jaegertracing/all-in-one:1.65.0
+    container_name: str-jaeger
+    ports:
+      - "16686:16686"  # UI
+      - "16685:16685"  # gRPC query
+    environment:
+      - COLLECTOR_OTLP_ENABLED=true
+      - SPAN_STORAGE_TYPE=badger
+      - BADGER_EPHEMERAL=false
+      - BADGER_DIRECTORY_KEY=/badger/data
+      - BADGER_DIRECTORY_VALUE=/badger/data
+    volumes:
+      - jaeger_data:/badger
+
+  # ── Prometheus — 指标抓取 ───────────────────────────────
+  prometheus:
+    image: prom/prometheus:v3.2.0
+    container_name: str-prometheus
+    command:
+      - "--config.file=/etc/prometheus/prometheus.yml"
+      - "--storage.tsdb.path=/prometheus"
+      - "--web.enable-lifecycle"
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./backend/observability/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus_data:/prometheus
+
+  # ── Grafana — 统一仪表板 ────────────────────────────────
+  grafana:
+    image: grafana/grafana:11.5.2
+    container_name: str-grafana
+    ports:
+      - "3000:3000"
+    environment:
+      - GF_SECURITY_ADMIN_USER=admin
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+      - GF_INSTALL_PLUGINS=grafana-piechart-panel
+      - GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH=/etc/grafana/dashboards/agent-execution-timeline.json
+    volumes:
+      - ./backend/observability/dashboards:/etc/grafana/dashboards:ro
+      - ./backend/observability/grafana-datasources.yml:/etc/grafana/provisioning/datasources/datasources.yml:ro
+      - ./backend/observability/grafana-dashboards.yml:/etc/grafana/provisioning/dashboards/dashboards.yml:ro
+      - grafana_data:/var/lib/grafana
+    depends_on:
+      - prometheus
+      - jaeger
+
+  # ── Loki — 日志聚合 ─────────────────────────────────────
+  loki:
+    image: grafana/loki:3.3.2
+    container_name: str-loki
+    ports:
+      - "3100:3100"
+    command: -config.file=/etc/loki/loki-config.yaml
+    volumes:
+      - ./backend/observability/loki-config.yaml:/etc/loki/loki-config.yaml:ro
+      - loki_data:/loki
+
+  # ── Promtail — 日志采集 (抓取 Docker 日志) ─────────────
+  promtail:
+    image: grafana/promtail:3.3.2
+    container_name: str-promtail
+    volumes:
+      - ./backend/observability/promtail-config.yaml:/etc/promtail/config.yml:ro
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - /var/lib/docker/containers:/var/lib/docker/containers:ro
+    command: -config.file=/etc/promtail/config.yml
+    depends_on:
+      - loki
+
+volumes:
+  jaeger_data:
+  prometheus_data:
+  grafana_data:
+  loki_data:

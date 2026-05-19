@@ -1,0 +1,48 @@
+{
+  "scenario": "温泉",
+  "description": "日本箱根-热海 4 日温泉疗养之旅 — 慢节奏、康养主题银发行程",
+  "trip_type": "hot_spring",
+  "example": {
+    "trip_name": "日本箱根热海温泉疗养四日游",
+    "total_days": 4,
+    "max_altitude": 1043,
+    "max_daily_walking_meters": 3200,
+    "max_consecutive_active_days": 2,
+    "avg_free_time_hours": 5.0,
+    "daily_avg_sites": 1.25,
+    "earliest_departure_time": "09:00",
+    "has_rest_day": true,
+    "nearest_hospital_km": 8,
+    "medical_access_guaranteed": true,
+    "has_emergency_procedure": true,
+    "has_forced_shopping": false,
+    "room_sharing_forced": false,
+    "has_senior_meal_option": true,
+    "insurance_included": true,
+    "has_24h_service": true,
+    "extraction_confidence": 0.93,
+    "daily_schedules": [
+      {"day": 1, "activities": "抵达东京→专车送箱根，入住温泉酒店，自由泡汤", "walking_meters": 800, "start_time": null},
+      {"day": 2, "activities": "大涌谷、芦之湖游览，下午温泉馆自由体验", "walking_meters": 3200, "start_time": "09:30"},
+      {"day": 3, "activities": "箱根→热海，MOA美术馆，温泉酒店休息", "walking_meters": 2000, "start_time": "09:00"},
+      {"day": 4, "activities": "热海温泉朝市，专车送东京返程", "walking_meters": 1500, "start_time": "09:00"}
+    ],
+    "health_notes": "温泉酒店配备无障碍浴室。日式会席料理可调整为低盐版本。温泉入浴请遵守15分钟原则。"
+  },
+  "semantic_check_expected": {
+    "passed": true,
+    "warnings": [
+      {"field": "max_daily_walking_meters", "severity": "low", "message": "Day2 大涌谷步行 3200m，银发游客需注意火山地带路面不平"}
+    ],
+    "consistency_score": 0.92
+  },
+  "contradiction_expected": {
+    "contradictions": [],
+    "needs_manual_review": false
+  },
+  "field_notes": {
+    "max_altitude": "温泉地区海拔一般不高，但需注意箱根火山地区可达 1000m+",
+    "health_notes": "温泉行程应特别标注：入浴禁忌(心脏病/高血压)、无障碍浴室、餐饮调整选项",
+    "daily_schedules": "温泉行程节奏慢，日均景点 1–2 个，自由泡汤时间应算入自由活动"
+  }
+}

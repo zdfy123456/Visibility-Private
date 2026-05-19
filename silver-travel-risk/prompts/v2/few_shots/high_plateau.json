@@ -1,0 +1,61 @@
+{
+  "scenario": "高原",
+  "description": "西藏拉萨-林芝-日喀则 8 日高原精品游 — 高海拔银发行程典型示例",
+  "trip_type": "high_plateau",
+  "example": {
+    "trip_name": "西藏拉萨-林芝-日喀则八日深度游",
+    "total_days": 8,
+    "max_altitude": 5013,
+    "max_daily_walking_meters": 4200,
+    "max_consecutive_active_days": 4,
+    "avg_free_time_hours": 1.5,
+    "daily_avg_sites": 2.5,
+    "earliest_departure_time": "07:00",
+    "has_rest_day": true,
+    "nearest_hospital_km": 25,
+    "medical_access_guaranteed": true,
+    "has_emergency_procedure": true,
+    "has_forced_shopping": false,
+    "room_sharing_forced": false,
+    "has_senior_meal_option": true,
+    "insurance_included": true,
+    "has_24h_service": true,
+    "extraction_confidence": 0.94,
+    "daily_schedules": [
+      {"day": 1, "activities": "抵达拉萨，适应性休息", "walking_meters": 500, "start_time": null},
+      {"day": 2, "activities": "布达拉宫、大昭寺、八廓街", "walking_meters": 3000, "start_time": "08:30"},
+      {"day": 3, "activities": "拉萨→林芝，巴松措", "walking_meters": 2000, "start_time": "07:30"},
+      {"day": 4, "activities": "雅鲁藏布大峡谷、南迦巴瓦峰", "walking_meters": 3500, "start_time": "07:00"},
+      {"day": 5, "activities": "林芝→拉萨，途中休息日", "walking_meters": 800, "start_time": "09:00"},
+      {"day": 6, "activities": "拉萨→日喀则，扎什伦布寺", "walking_meters": 2500, "start_time": "07:30"},
+      {"day": 7, "activities": "日喀则→羊卓雍措→拉萨", "walking_meters": 4200, "start_time": "07:00"},
+      {"day": 8, "activities": "拉萨返程", "walking_meters": 300, "start_time": null}
+    ],
+    "health_notes": "随团配备高原氧气瓶、血压仪。建议游客提前服用红景天。有心脑血管疾病史者谨慎报名。"
+  },
+  "semantic_check_expected": {
+    "passed": true,
+    "warnings": [
+      {"field": "max_altitude", "severity": "high", "message": "海拔 5013m 远超银发安全阈值 3500m"},
+      {"field": "nearest_hospital_km", "severity": "medium", "message": "最近医院 25km，高海拔紧急情况响应时间可能不足"}
+    ],
+    "consistency_score": 0.82
+  },
+  "contradiction_expected": {
+    "contradictions": [
+      {
+        "type": "altitude",
+        "severity": "high",
+        "fields_involved": ["max_altitude", "nearest_hospital_km"],
+        "description": "海拔 5013m 且最近医院 25km，医疗保障与风险等级不匹配",
+        "resolution": "escalate"
+      }
+    ],
+    "needs_manual_review": true
+  },
+  "field_notes": {
+    "max_altitude": "西藏行程注意区分拉萨(3650m)与羊卓雍措(4441m)—取全域最高值",
+    "daily_schedules": "高原行程必须含至少一天适应性休息",
+    "health_notes": "高原氧气和血压仪是银发团标配，文档应明确提及"
+  }
+}

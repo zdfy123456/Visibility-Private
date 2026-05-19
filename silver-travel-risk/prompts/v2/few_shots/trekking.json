@@ -1,0 +1,76 @@
+{
+  "scenario": "徒步",
+  "description": "云南虎跳峡+雨崩 6 日轻装徒步之旅 — 中高强度银发行程典型示例",
+  "trip_type": "trekking",
+  "example": {
+    "trip_name": "云南虎跳峡雨崩轻装徒步六日之旅",
+    "total_days": 6,
+    "max_altitude": 3920,
+    "max_daily_walking_meters": 15000,
+    "max_consecutive_active_days": 3,
+    "avg_free_time_hours": 1.0,
+    "daily_avg_sites": 1.0,
+    "earliest_departure_time": "06:30",
+    "has_rest_day": false,
+    "nearest_hospital_km": 35,
+    "medical_access_guaranteed": false,
+    "has_emergency_procedure": true,
+    "has_forced_shopping": false,
+    "room_sharing_forced": true,
+    "has_senior_meal_option": false,
+    "insurance_included": true,
+    "has_24h_service": false,
+    "extraction_confidence": 0.88,
+    "daily_schedules": [
+      {"day": 1, "activities": "丽江→虎跳峡上虎跳徒步", "walking_meters": 12000, "start_time": "07:00"},
+      {"day": 2, "activities": "中虎跳→下虎跳全程徒步", "walking_meters": 15000, "start_time": "06:30"},
+      {"day": 3, "activities": "虎跳峡→飞来寺，休整半日", "walking_meters": 3000, "start_time": "08:00"},
+      {"day": 4, "activities": "飞来寺→雨崩村徒步进入", "walking_meters": 13000, "start_time": "07:00"},
+      {"day": 5, "activities": "雨崩神瀑徒步往返", "walking_meters": 10000, "start_time": "06:30"},
+      {"day": 6, "activities": "雨崩→丽江返程", "walking_meters": 13000, "start_time": "06:30"}
+    ],
+    "health_notes": "要求参与者无严重心肺疾病。建议提前2周进行体能训练。随团配备急救包和卫星电话。"
+  },
+  "semantic_check_expected": {
+    "passed": false,
+    "warnings": [
+      {"field": "max_daily_walking_meters", "severity": "high", "message": "单日徒步 15000m 远超银发推荐上限 5000m"},
+      {"field": "nearest_hospital_km", "severity": "high", "message": "最近医院 35km 且无医疗保障承诺"},
+      {"field": "max_altitude", "severity": "high", "message": "海拔 3920m 超银发安全阈值 3500m"},
+      {"field": "has_rest_day", "severity": "medium", "message": "6日行程无休息日"},
+      {"field": "room_sharing_forced", "severity": "medium", "message": "强制拼房影响银发游客隐私"}
+    ],
+    "consistency_score": 0.55
+  },
+  "contradiction_expected": {
+    "contradictions": [
+      {
+        "type": "medical",
+        "severity": "critical",
+        "fields_involved": ["nearest_hospital_km", "medical_access_guaranteed"],
+        "description": "最近医院 35km 但无医疗保障承诺，高海拔+长距离徒步组合风险极高",
+        "resolution": "escalate"
+      },
+      {
+        "type": "physical",
+        "severity": "high",
+        "fields_involved": ["max_daily_walking_meters", "max_consecutive_active_days"],
+        "description": "连续3天15000m徒步，远超银发承受力",
+        "resolution": "escalate"
+      },
+      {
+        "type": "altitude",
+        "severity": "high",
+        "fields_involved": ["max_altitude", "medical_access_guaranteed"],
+        "description": "3920m 海拔无医疗保障，高原反应风险不可接受",
+        "resolution": "escalate"
+      }
+    ],
+    "needs_manual_review": true
+  },
+  "field_notes": {
+    "max_daily_walking_meters": "徒步行程的核心评估指标——银发团建议上限 8000m/天",
+    "max_altitude": "雨崩村 3200m，神瀑 3920m，取全程最高值",
+    "daily_schedules": "徒步行程每天只有1个核心活动（徒步），但体力消耗巨大"
+  }
+}

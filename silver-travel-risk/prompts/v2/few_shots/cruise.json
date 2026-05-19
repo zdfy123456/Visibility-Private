@@ -1,0 +1,48 @@
+{
+  "scenario": "邮轮",
+  "description": "长江三峡五星游轮 5 日之旅 — 低体力、高服务标准银发行程",
+  "trip_type": "cruise",
+  "example": {
+    "trip_name": "长江三峡五星游轮五日之旅",
+    "total_days": 5,
+    "max_altitude": 185,
+    "max_daily_walking_meters": 2500,
+    "max_consecutive_active_days": 2,
+    "avg_free_time_hours": 4.0,
+    "daily_avg_sites": 1.5,
+    "earliest_departure_time": "08:30",
+    "has_rest_day": true,
+    "nearest_hospital_km": 3,
+    "medical_access_guaranteed": true,
+    "has_emergency_procedure": true,
+    "has_forced_shopping": false,
+    "room_sharing_forced": false,
+    "has_senior_meal_option": true,
+    "insurance_included": true,
+    "has_24h_service": true,
+    "extraction_confidence": 0.97,
+    "daily_schedules": [
+      {"day": 1, "activities": "重庆朝天门码头登船，欢迎晚宴", "walking_meters": 800, "start_time": null},
+      {"day": 2, "activities": "丰都鬼城岸上观光，下午航行", "walking_meters": 2500, "start_time": "09:00"},
+      {"day": 3, "activities": "巫山小三峡换小船游览，瞿塘峡", "walking_meters": 1800, "start_time": "08:30"},
+      {"day": 4, "activities": "三峡大坝参观", "walking_meters": 2000, "start_time": "09:00"},
+      {"day": 5, "activities": "宜昌码头离船返程", "walking_meters": 500, "start_time": null}
+    ],
+    "health_notes": "游轮配备医务室和随船医生。岸上观光均有轮椅通道。餐饮提供低盐低糖选项。"
+  },
+  "semantic_check_expected": {
+    "passed": true,
+    "warnings": [],
+    "consistency_score": 0.96
+  },
+  "contradiction_expected": {
+    "contradictions": [],
+    "needs_manual_review": false
+  },
+  "field_notes": {
+    "max_altitude": "邮轮行程海拔通常 <500m，使用实际港口城市海拔",
+    "nearest_hospital_km": "邮轮有随船医务室，岸上景点应标注最近医院距离",
+    "daily_schedules": "邮轮行程的「岸上观光日」和「航行日」应区分标记",
+    "health_notes": "邮轮行程应特别关注：轮椅通道、饮食选项、晕船药物"
+  }
+}

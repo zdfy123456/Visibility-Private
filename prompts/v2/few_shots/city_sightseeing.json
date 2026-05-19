@@ -1,0 +1,49 @@
+{
+  "scenario": "城市观光",
+  "description": "北京-天津 5 日城市文化观光之旅 — 低风险标准银发行程",
+  "trip_type": "city_sightseeing",
+  "example": {
+    "trip_name": "北京天津双城文化五日游",
+    "total_days": 5,
+    "max_altitude": 88,
+    "max_daily_walking_meters": 5000,
+    "max_consecutive_active_days": 3,
+    "avg_free_time_hours": 3.0,
+    "daily_avg_sites": 3,
+    "earliest_departure_time": "08:00",
+    "has_rest_day": false,
+    "nearest_hospital_km": 2,
+    "medical_access_guaranteed": true,
+    "has_emergency_procedure": true,
+    "has_forced_shopping": false,
+    "room_sharing_forced": false,
+    "has_senior_meal_option": true,
+    "insurance_included": true,
+    "has_24h_service": true,
+    "extraction_confidence": 0.91,
+    "daily_schedules": [
+      {"day": 1, "activities": "抵达北京，天坛公园", "walking_meters": 3000, "start_time": null},
+      {"day": 2, "activities": "故宫博物院、景山公园、王府井", "walking_meters": 5000, "start_time": "08:30"},
+      {"day": 3, "activities": "颐和园、圆明园、鸟巢水立方外观", "walking_meters": 4500, "start_time": "08:00"},
+      {"day": 4, "activities": "北京→天津，意大利风情区、古文化街", "walking_meters": 3500, "start_time": "08:30"},
+      {"day": 5, "activities": "天津五大道、瓷房子，返程", "walking_meters": 3000, "start_time": "09:00"}
+    ],
+    "health_notes": "全程配备无障碍巴士。故宫和颐和园可安排轮椅通道。餐饮以中式桌餐为主，可调整为低油低盐。"
+  },
+  "semantic_check_expected": {
+    "passed": true,
+    "warnings": [
+      {"field": "max_consecutive_active_days", "severity": "low", "message": "连续3天活动，建议Day3后增加半天自由时间"}
+    ],
+    "consistency_score": 0.90
+  },
+  "contradiction_expected": {
+    "contradictions": [],
+    "needs_manual_review": false
+  },
+  "field_notes": {
+    "max_altitude": "京津地区海拔 <100m，城市观光类最低风险",
+    "daily_schedules": "城市观光日均 3 景点，步行 3000-5000m 为标准强度",
+    "health_notes": "城市观光关注点：无障碍通道、餐饮适配、室内外温差"
+  }
+}

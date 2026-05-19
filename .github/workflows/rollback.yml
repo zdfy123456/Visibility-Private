@@ -1,0 +1,180 @@
+name: Rollback
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: "Target environment"
+        required: true
+        type: choice
+        options:
+          - staging
+          - production
+      rollback_tag:
+        description: "Docker image tag to roll back to (e.g. v0.2.0)"
+        required: false
+        type: string
+        default: ""
+      rollback_commit:
+        description: "Git commit SHA to roll back to (overrides tag if set)"
+        required: false
+        type: string
+        default: ""
+      confirm:
+        description: "Type 'ROLLBACK' to confirm"
+        required: true
+        type: string
+
+env:
+  REGISTRY: ghcr.io
+  IMAGE_BACKEND: ${{ github.repository }}/silver-risk-backend
+  IMAGE_FRONTEND: ${{ github.repository }}/silver-risk-frontend
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Confirm rollback
+        if: inputs.confirm != 'ROLLBACK'
+        run: |
+          echo "::error::You must type 'ROLLBACK' in the confirm field to proceed."
+          exit 1
+
+      - name: Rollback confirmed
+        run: |
+          echo "## Rollback Initiated" >> $GITHUB_STEP_SUMMARY
+          echo "- **Environment**: ${{ inputs.environment }}" >> $GITHUB_STEP_SUMMARY
+          echo "- **Requested by**: ${{ github.actor }}" >> $GITHUB_STEP_SUMMARY
+          echo "- **Timestamp**: $(date -u +'%Y-%m-%dT%H:%M:%SZ')" >> $GITHUB_STEP_SUMMARY
+
+  identify-target:
+    needs: validate
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    outputs:
+      target_tag: ${{ steps.resolve.outputs.tag }}
+      target_sha: ${{ steps.resolve.outputs.sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Resolve rollback target
+        id: resolve
+        run: |
+          COMMIT="${{ inputs.rollback_commit }}"
+          TAG="${{ inputs.rollback_tag }}"
+
+          if [ -z "$COMMIT" ]; then
+            if [ -z "$TAG" ]; then
+              # Default: roll back to the previous tag on the branch
+              TAG=$(git describe --tags --abbrev=0 HEAD~ 2>/dev/null || echo "")
+              if [ -z "$TAG" ]; then
+                # No tags: use the parent commit of the current HEAD
+                COMMIT=$(git rev-parse HEAD~1)
+              fi
+            fi
+            if [ -n "$TAG" ]; then
+              COMMIT=$(git rev-list -n 1 "$TAG" 2>/dev/null || echo "")
+            fi
+          fi
+
+          if [ -z "$COMMIT" ]; then
+            echo "::error::Could not resolve a rollback target. Provide rollback_tag or rollback_commit."
+            exit 1
+          fi
+
+          echo "tag=${TAG:-rollback-$COMMIT}" >> "$GITHUB_OUTPUT"
+          echo "sha=$COMMIT" >> "$GITHUB_OUTPUT"
+
+          echo "- **Target commit**: $COMMIT" >> $GITHUB_STEP_SUMMARY
+          echo "- **Tag**: ${TAG:-rollback-$COMMIT}" >> $GITHUB_STEP_SUMMARY
+
+  database-rollback:
+    needs: identify-target
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: ${{ inputs.environment }}
+    services:
+      postgres:
+        image: pgvector/pgvector:pg15
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: silver_risk
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.identify-target.outputs.target_sha }}
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: silver-travel-risk/backend/requirements.txt
+
+      - name: Install dependencies
+        working-directory: silver-travel-risk/backend
+        run: pip install -r requirements.txt
+
+      - name: Run Alembic downgrade (revert one migration)
+        working-directory: silver-travel-risk/backend
+        run: |
+          echo "::warning::Downgrading by 1 migration. Verify with alembic history before proceeding."
+          alembic downgrade -1
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+
+  deploy-rollback:
+    needs: [identify-target, database-rollback]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: ${{ inputs.environment }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.identify-target.outputs.target_sha }}
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Login to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push backend image (rollback)
+        uses: docker/build-push-action@v6
+        with:
+          context: silver-travel-risk/backend
+          push: true
+          tags: ${{ env.REGISTRY }}/${{ env.IMAGE_BACKEND }}:rollback-${{ needs.identify-target.outputs.target_sha }}
+          build-args: |
+            COMMIT_SHA=${{ needs.identify-target.outputs.target_sha }}
+
+      - name: Build and push frontend image (rollback)
+        uses: docker/build-push-action@v6
+        with:
+          context: silver-travel-risk/frontend
+          push: true
+          tags: ${{ env.REGISTRY }}/${{ env.IMAGE_FRONTEND }}:rollback-${{ needs.identify-target.outputs.target_sha }}
+
+      - name: Rollback Summary
+        run: |
+          echo "## Rollback Complete" >> $GITHUB_STEP_SUMMARY
+          echo "- **Environment**: ${{ inputs.environment }}" >> $GITHUB_STEP_SUMMARY
+          echo "- **Target commit**: ${{ needs.identify-target.outputs.target_sha }}" >> $GITHUB_STEP_SUMMARY
+          echo "- **Backend image**: ${{ env.REGISTRY }}/${{ env.IMAGE_BACKEND }}:rollback-${{ needs.identify-target.outputs.target_sha }}" >> $GITHUB_STEP_SUMMARY
+          echo "- **Frontend image**: ${{ env.REGISTRY }}/${{ env.IMAGE_FRONTEND }}:rollback-${{ needs.identify-target.outputs.target_sha }}" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "> ⚠️ Update your deployment to use the rollback image tags above." >> $GITHUB_STEP_SUMMARY
