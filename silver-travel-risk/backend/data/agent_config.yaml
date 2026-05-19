@@ -12,14 +12,24 @@ agent:
 prompt_version: v2
 
 # ── 编排器选择 ──────────────────────────────────────────────
-# orchestrator: "langgraph" → StateGraph 编排 (6 节点 + 条件边)
-# orchestrator: "legacy"    → 原始 _run_pipeline 顺序执行
+# orchestrator: "langgraph"  → StateGraph 编排 (6 节点 + 条件边)
+# orchestrator: "supervisor" → SupervisorAgent ReAct 循环 (OBSERVE→THINK→ACT, 审计决策历史)
+# orchestrator: "legacy"     → 原始 _run_pipeline 顺序执行
 orchestrator:
-  engine: langgraph          # langgraph | legacy
+  engine: langgraph          # langgraph | supervisor | legacy
   graph_debug: false         # 启用 LangGraph debug 模式
   rag_enabled: false         # RAG 知识库增强 (需 pgvector + embedding 数据)
   confidence_threshold: 0.6  # LLM 提取置信度阈值 (低于此值触发重试)
   enable_tracing: true       # 启用 agent traces (events + errors 流)
+
+# ── Supervisor (ReAct) 专用配置 ─────────────────────────────
+# 仅当 engine=supervisor 时生效
+supervisor:
+  max_retries: 2             # 单步骤最大重试次数
+  timeout_seconds: 60.0      # 步骤超时 (秒)
+  max_errors: 3              # 累计最大错误数 (超过触发 ABORT)
+  kill_rule_early_exit: true # 一票否决 → 跳过评分直达报告
+  graceful_degrade_on_failure: true  # 失败优雅降级 (用部分数据继续)
 
 tools:
   - document_parser
