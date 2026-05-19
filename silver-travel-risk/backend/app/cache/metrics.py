@@ -76,13 +76,34 @@ class _MockMeter:
 
 # ── 获取 meter (优先 OTel, 不可用时降级 mock) ──────────────────────
 
-try:
-    from app.observability.otel import get_meter
-    meter = get_meter("silver-travel-risk")
+def _get_testable_meter() -> _MockMeter:
+    """获取可测试的 meter — 当 OTel SDK 只返回代理时降级到 mock。
+
+    OTel ProxyMeterProvider 在 SDK 未初始化时返回 _ProxyCounter,
+    其 .add() 操作被静默丢弃且 .collect() 不可用, 导致测试无法读取指标。
+    检测 proxy 对象后自动切换到 mock。
+    """
+    try:
+        from app.observability.otel import get_meter
+
+        m = get_meter("silver-travel-risk")
+        # Verify meter creates usable instruments: create a test counter
+        test_counter = m.create_counter("_otel_probe", description="probe", unit="1")
+        if not hasattr(test_counter, "_points"):
+            # Not a MockCollector — check if it's a proxy
+            try:
+                test_counter.collect()
+            except (AttributeError, TypeError):
+                raise RuntimeError("OTel proxy detected — falling back to mock")
+        return m
+    except Exception:
+        return _MockMeter()
+
+
+_otel_available = False
+meter = _get_testable_meter()
+if not isinstance(meter, _MockMeter):
     _otel_available = True
-except Exception:
-    meter = _MockMeter()
-    _otel_available = False
 
 CACHE_HITS = meter.create_counter(
     "cache_hits_total",

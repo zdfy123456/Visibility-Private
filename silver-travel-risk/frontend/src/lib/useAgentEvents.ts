@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { AgentPipelineStep, AgentTrace, EventEnvelope } from "./types";
+import type { AgentPipelineStep, AgentTrace, DimensionScores, EventEnvelope, KillRule } from "./types";
 
 const WS_BASE = process.env.NEXT_PUBLIC_WS_URL || "ws://localhost:8000";
 
@@ -53,7 +53,7 @@ export function useAgentEvents({
   const [events, setEvents] = useState<EventEnvelope[]>([]);
   const [error, setError] = useState<string | null>(null);
   const wsRef = useRef<WebSocket | null>(null);
-  const reconnectTimer = useRef<ReturnType<typeof setTimeout>>();
+  const reconnectTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
   const updateStep = useCallback(
     (stepKey: string, status: AgentPipelineStep["status"], errMsg?: string) => {
@@ -176,12 +176,8 @@ export function useAgentEvents({
                     : never,
                   // eslint-disable-next-line @typescript-eslint/no-explicit-any
                   overall_score: ap.overall_score,
-                  dimension_scores: ap.dimension_scores as AgentTrace["result"] extends infer R
-                    ? R extends { dimension_scores: infer D } ? D : never
-                    : never,
-                  triggered_kill_rules: ap.triggered_kill_rules as AgentTrace["result"] extends infer R
-                    ? R extends { triggered_kill_rules: infer K } ? K : never
-                    : never,
+                  dimension_scores: ap.dimension_scores as unknown as DimensionScores,
+                  triggered_kill_rules: ap.triggered_kill_rules as unknown as KillRule[],
                   stacking_risks: [],
                   fix_suggestions: [],
                   summary_text: null,

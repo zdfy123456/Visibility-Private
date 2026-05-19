@@ -10,7 +10,7 @@ import type {
 
 const BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
 
-class RiskApiClient {
+export class RiskApiClient {
   readonly baseUrl: string;
 
   constructor(baseUrl?: string) {

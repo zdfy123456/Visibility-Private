@@ -81,11 +81,12 @@ class TestSchemaConsistency:
     def test_api_response_envelope_consistent(self):
         """前端 APIResponse 信封与后端一致。"""
         from app.schemas.common import APIResponse
-        resp = APIResponse(success=True, data={"key": "val"}, error=None, meta=None)
+        resp = APIResponse(success=True, data={"key": "val"}, meta=None)
         d = resp.model_dump(mode="json")
         assert "success" in d
         assert "data" in d
-        assert "error" in d
+        assert "code" in d
+        assert "message" in d
         assert "meta" in d
         # success 必须是 bool（前端 APIResponse< T > 的 success 也是 boolean）
         assert isinstance(d["success"], bool)
@@ -361,9 +362,9 @@ class TestNamingConsistency:
         """所有 API 端点都应包裹在 APIResponse 信封中。"""
         # 通过 APIResponse model 验证
         from app.schemas.common import APIResponse
-        resp = APIResponse(success=True, data=None, error=None, meta=None)
+        resp = APIResponse(success=True, data=None, meta=None)
         d = resp.model_dump()
-        assert d == {"success": True, "data": None, "error": None, "meta": None}
+        assert d == {"success": True, "code": "OK", "message": "", "data": None, "meta": None}
 
     def test_frontend_type_imports_are_valid(self):
         """前端 types.ts 中所有导出的类型在文件末尾都有正确的常量导出。"""

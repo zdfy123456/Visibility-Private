@@ -329,21 +329,23 @@ class TestCacheMetrics:
 
 
 def _counter_val(counter) -> float:
-    """提取 Counter 累计值 (兼容 OTel Metric + MockCollector)."""
+    """提取 Counter 累计值 (兼容 OTel Metric + MockCollector + Proxy)."""
     if hasattr(counter, '_points'):
-        # MockCollector — sum of all added values
         return sum(p.value for p in counter._points)
-    # OTel Counter — iterate MetricData points
-    total = 0.0
-    for point in counter.collect():
-        if hasattr(point, 'value'):
-            total += float(point.value)
-        elif hasattr(point, 'samples'):
-            total += sum(
-                s.value for s in point.samples
-                if s.name.endswith("_total")
-            )
-    return total
+    try:
+        total = 0.0
+        for point in counter.collect():
+            if hasattr(point, 'value'):
+                total += float(point.value)
+            elif hasattr(point, 'samples'):
+                total += sum(
+                    s.value for s in point.samples
+                    if s.name.endswith("_total")
+                )
+        return total
+    except (AttributeError, TypeError):
+        # _ProxyCounter before SDK init — no collect(), return 0
+        return 0.0
 
 
 def asyncio_run(coro):

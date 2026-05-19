@@ -124,14 +124,27 @@ class LLMExtractorTool(BaseTool):
         return hashlib.sha256(text.encode()).hexdigest()
 
     def _build_messages(self, raw_text, health_tags=None):
+        from app.data.llm_prompts import get_all_few_shots
+
         system = get_system_prompt()
         schema = json.dumps(LLM_OUTPUT_SCHEMA, ensure_ascii=False, indent=2)
-        # Neutralize prompt-injection: strip XML closing tags from user-supplied text
         safe_text = raw_text.replace("</itinerary_document>", "<\\/itinerary_document>")
-        user = get_extraction_prompt().format(raw_text=safe_text, json_schema=schema)
-        if health_tags:
-            safe_tags = [t.replace(",", " ").replace("\n", " ") for t in health_tags]
-            user += f"\n\n## Health Tags\nTarget: {', '.join(safe_tags)}"
+
+        # Format health_tags
+        tags = health_tags or []
+        safe_tags = ", ".join(t.replace(",", " ").replace("\n", " ") for t in tags)
+        health_tags_str = f"Target: {safe_tags}" if safe_tags else "(none)"
+
+        # Format few_shot examples
+        few_shots = get_all_few_shots()
+        few_shot_str = json.dumps(few_shots, ensure_ascii=False, indent=2) if few_shots else "(none)"
+
+        user = get_extraction_prompt().format(
+            raw_text=safe_text,
+            json_schema=schema,
+            health_tags=health_tags_str,
+            few_shot_examples=few_shot_str,
+        )
         user = f"<itinerary_document>\n{user}\n</itinerary_document>"
         return [{"role":"system","content":system},{"role":"user","content":user}]
 

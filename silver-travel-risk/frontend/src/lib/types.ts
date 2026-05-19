@@ -213,7 +213,8 @@ export type EventType =
   | "feedback.collected"
   | "agent.step"
   | "agent.error"
-  | "agent.trace";
+  | "agent.trace"
+  | "ping";
 
 /** WebSocket 事件信封 */
 export interface EventEnvelope {
