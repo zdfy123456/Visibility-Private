@@ -205,6 +205,58 @@ export const HEALTH_TAG_OPTIONS = [
   { value: "骨质疏松", label: "骨质疏松" },
 ];
 
+/** 事件类型 */
+export type EventType =
+  | "assessment.completed"
+  | "report.ready"
+  | "kill_rule.triggered"
+  | "feedback.collected"
+  | "agent.step"
+  | "agent.error"
+  | "agent.trace";
+
+/** WebSocket 事件信封 */
+export interface EventEnvelope {
+  event_id: string;
+  event_type: EventType;
+  trace_id: string;
+  itinerary_id: string;
+  timestamp: string;
+  payload: Record<string, unknown>;
+  retry_count: number;
+}
+
+/** agent.trace 载荷 */
+export interface AgentTracePayload {
+  current_step: string;
+  status: "running" | "done" | "error" | "fallback";
+  progress_pct: number;
+  elapsed_ms: number;
+  events: Array<{ agent?: string; step?: string; status: string; timestamp?: number; retry?: number }>;
+  errors: Array<{ step: string; error: string; timestamp?: number }>;
+  decisions?: Array<{ action: string; reason: string; from: string; to: string | null }>;
+}
+
+/** agent.step 载荷 */
+export interface AgentStepPayload {
+  step: string;
+  status: string;
+  duration_ms?: number;
+  retry_count?: number;
+  metadata?: Record<string, unknown>;
+}
+
+/** assessment.completed 载荷 */
+export interface AssessmentCompletedPayload {
+  itinerary_id: string;
+  risk_level: string;
+  overall_score: number;
+  dimension_scores: Record<string, number>;
+  triggered_kill_rules: Array<Record<string, unknown>>;
+  pipeline_duration_ms: number;
+  orchestrator: string;
+}
+
 /** 年龄组选项 */
 export const AGE_GROUP_OPTIONS = [
   { value: "60-65", label: "60-65 岁" },
