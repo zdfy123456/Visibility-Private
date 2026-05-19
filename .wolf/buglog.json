@@ -96,6 +96,310 @@
       "related_bugs": [],
       "occurrences": 1,
       "last_seen": "2026-05-14T03:48:06.420Z"
+    },
+    {
+      "id": "bug-007",
+      "timestamp": "2026-05-18T03:22:58.298Z",
+      "error_message": "Missing await",
+      "file": "silver-travel-risk/backend/tests/conftest.py",
+      "root_cause": "Async call without await — returned Promise instead of value",
+      "fix": "Added await to async call",
+      "tags": [
+        "auto-detected",
+        "async-fix",
+        "py"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-05-18T03:22:58.298Z"
+    },
+    {
+      "id": "bug-008",
+      "timestamp": "2026-05-19T01:29:14.112Z",
+      "error_message": "Significant refactor of ",
+      "file": "silver-travel-risk/backend/app/api/assess.py",
+      "root_cause": "2 lines replaced/restructured",
+      "fix": "Rewrote 18→30 lines (2 removed)",
+      "tags": [
+        "auto-detected",
+        "refactor",
+        "py"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-05-19T01:29:14.112Z"
+    },
+    {
+      "id": "bug-009",
+      "timestamp": "2026-05-19T01:51:04.630Z",
+      "error_message": "Significant refactor of ",
+      "file": "silver-travel-risk/backend/app/agent/agent_state.py",
+      "root_cause": "2 lines replaced/restructured",
+      "fix": "Rewrote 11→16 lines (2 removed)",
+      "tags": [
+        "auto-detected",
+        "refactor",
+        "py"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-05-19T01:51:04.630Z"
+    },
+    {
+      "id": "bug-010",
+      "timestamp": "2026-05-19T01:51:35.728Z",
+      "error_message": "Significant refactor of ",
+      "file": "silver-travel-risk/backend/tests/test_langgraph_orchestrator.py",
+      "root_cause": "2 lines replaced/restructured",
+      "fix": "Rewrote 6→12 lines (2 removed)",
+      "tags": [
+        "auto-detected",
+        "refactor",
+        "py"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-05-19T01:51:35.728Z"
+    },
+    {
+      "id": "bug-011",
+      "timestamp": "2026-05-19T02:07:17.530Z",
+      "error_message": "Significant refactor of ",
+      "file": "silver-travel-risk/backend/app/data/llm_prompts.py",
+      "root_cause": "12 lines replaced/restructured",
+      "fix": "Rewrote 127→272 lines (12 removed)",
+      "tags": [
+        "auto-detected",
+        "refactor",
+        "py"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-05-19T02:07:17.530Z"
+    },
+    {
+      "id": "bug-012",
+      "timestamp": "2026-05-19T02:10:35.396Z",
+      "error_message": "Incorrect value in code",
+      "file": "prompts/v2/few_shots/cruise.json",
+      "root_cause": "Had \"邮轮行程的 \"",
+      "fix": "Changed to \"邮轮行程的「岸上观光日」和「航行日」应区分标记\"",
+      "tags": [
+        "auto-detected",
+        "wrong-value",
+        "json"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-05-19T02:10:35.396Z"
+    },
+    {
+      "id": "bug-013",
+      "timestamp": "2026-05-19T02:55:01.582Z",
+      "error_message": "Function not marked async",
+      "file": "silver-travel-risk/backend/app/main.py",
+      "root_cause": "Function uses await but wasn't declared async",
+      "fix": "Added async modifier",
+      "tags": [
+        "auto-detected",
+        "async-fix",
+        "py"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-05-19T02:55:01.582Z"
+    },
+    {
+      "id": "bug-014",
+      "timestamp": "2026-05-19T02:56:32.735Z",
+      "error_message": "Missing await",
+      "file": "silver-travel-risk/backend/app/api/assess.py",
+      "root_cause": "Async call without await — returned Promise instead of value",
+      "fix": "Added await to async call",
+      "tags": [
+        "auto-detected",
+        "async-fix",
+        "py"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-05-19T02:56:32.735Z"
+    },
+    {
+      "id": "bug-015",
+      "timestamp": "2026-05-19T02:58:04.988Z",
+      "error_message": "Significant refactor of ",
+      "file": "silver-travel-risk/backend/app/api/assess.py",
+      "root_cause": "12 lines replaced/restructured",
+      "fix": "Rewrote 95→171 lines (12 removed)",
+      "tags": [
+        "auto-detected",
+        "refactor",
+        "py"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-05-19T02:58:04.988Z"
+    },
+    {
+      "id": "bug-016",
+      "timestamp": "2026-05-19T03:00:25.091Z",
+      "error_message": "Type error",
+      "file": "silver-travel-risk/frontend/src/lib/types.ts",
+      "root_cause": "Missing or incorrect type annotation",
+      "fix": "Added type assertion/annotation",
+      "tags": [
+        "auto-detected",
+        "type-fix",
+        "ts"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-05-19T03:00:25.091Z"
+    },
+    {
+      "id": "bug-017",
+      "timestamp": "2026-05-19T03:34:48.665Z",
+      "error_message": "Missing await",
+      "file": "silver-travel-risk/backend/app/main.py",
+      "root_cause": "Async call without await — returned Promise instead of value",
+      "fix": "Added await to async call",
+      "tags": [
+        "auto-detected",
+        "async-fix",
+        "py"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-05-19T03:34:48.665Z"
+    },
+    {
+      "id": "bug-018",
+      "timestamp": "2026-05-19T03:35:30.261Z",
+      "error_message": "Significant refactor of ",
+      "file": "silver-travel-risk/backend/app/core/logging.py",
+      "root_cause": "3 lines replaced/restructured",
+      "fix": "Rewrote 45→59 lines (3 removed)",
+      "tags": [
+        "auto-detected",
+        "refactor",
+        "py"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-05-19T03:35:30.261Z"
+    },
+    {
+      "id": "bug-019",
+      "timestamp": "2026-05-19T03:36:33.258Z",
+      "error_message": "Missing await",
+      "file": "silver-travel-risk/backend/app/agent/langgraph_orchestrator.py",
+      "root_cause": "Async call without await — returned Promise instead of value",
+      "fix": "Added await to async call",
+      "tags": [
+        "auto-detected",
+        "async-fix",
+        "py"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-05-19T03:36:33.258Z"
+    },
+    {
+      "id": "bug-020",
+      "timestamp": "2026-05-19T04:03:16.359Z",
+      "error_message": "Significant refactor of ",
+      "file": "silver-travel-risk/backend/app/services/llm_extractor.py",
+      "root_cause": "45 lines replaced/restructured",
+      "fix": "Rewrote 56→36 lines (45 removed)",
+      "tags": [
+        "auto-detected",
+        "refactor",
+        "py"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-05-19T04:03:16.359Z"
+    },
+    {
+      "id": "bug-021",
+      "timestamp": "2026-05-19T04:03:40.683Z",
+      "error_message": "Missing await",
+      "file": "silver-travel-risk/backend/app/services/llm_extractor.py",
+      "root_cause": "Async call without await — returned Promise instead of value",
+      "fix": "Added await to async call",
+      "tags": [
+        "auto-detected",
+        "async-fix",
+        "py"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-05-19T04:03:40.683Z"
+    },
+    {
+      "id": "bug-022",
+      "timestamp": "2026-05-19T04:04:28.208Z",
+      "error_message": "Missing await",
+      "file": "silver-travel-risk/backend/app/rag/retrieval_pipeline.py",
+      "root_cause": "Async call without await — returned Promise instead of value",
+      "fix": "Added await to async call",
+      "tags": [
+        "auto-detected",
+        "async-fix",
+        "py"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-05-19T04:04:28.208Z"
+    },
+    {
+      "id": "bug-023",
+      "timestamp": "2026-05-19T04:05:52.754Z",
+      "error_message": "Significant refactor of ",
+      "file": "silver-travel-risk/backend/app/mcp/router.py",
+      "root_cause": "2 lines replaced/restructured",
+      "fix": "Rewrote 14→30 lines (2 removed) | Also: # 3. 成功 → 缓存 + 结构化输出; if self._cache:",
+      "tags": [
+        "auto-detected",
+        "refactor",
+        "py"
+      ],
+      "related_bugs": [],
+      "occurrences": 2,
+      "last_seen": "2026-05-19T04:06:08.661Z"
+    },
+    {
+      "id": "bug-024",
+      "timestamp": "2026-05-19T04:07:30.207Z",
+      "error_message": "Missing await",
+      "file": "silver-travel-risk/backend/app/main.py",
+      "root_cause": "Async call without await — returned Promise instead of value",
+      "fix": "Added await to async call",
+      "tags": [
+        "auto-detected",
+        "async-fix",
+        "py"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-05-19T04:07:30.207Z"
+    },
+    {
+      "id": "bug-025",
+      "timestamp": "2026-05-19T04:14:05.097Z",
+      "error_message": "Significant refactor of ",
+      "file": "silver-travel-risk/backend/tests/test_cache.py",
+      "root_cause": "13 lines replaced/restructured",
+      "fix": "Rewrote 43→54 lines (13 removed)",
+      "tags": [
+        "auto-detected",
+        "refactor",
+        "py"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-05-19T04:14:05.097Z"
     }
   ]
 }
