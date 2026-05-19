@@ -1,0 +1,98 @@
+{
+  "annotations": {"list": []},
+  "editable": true,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 0,
+  "id": null,
+  "links": [],
+  "panels": [
+    {
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "fieldConfig": {
+        "defaults": {
+          "color": {"mode": "thresholds"},
+          "mappings": [],
+          "thresholds": {"mode": "absolute", "steps": [{"color": "green", "value": null}, {"color": "yellow", "value": 100000}, {"color": "red", "value": 500000}]},
+          "unit": "short"
+        }
+      },
+      "gridPos": {"h": 8, "w": 8, "x": 0, "y": 0},
+      "id": 1,
+      "options": {"orientation": "auto", "reduceOptions": {"calcs": ["lastNotNull"], "values": false}},
+      "targets": [{"expr": "sum(rate(llm_tokens_total{type=\"input\"}[5m]))", "legendFormat": "input tokens/s"}, {"expr": "sum(rate(llm_tokens_total{type=\"output\"}[5m]))", "legendFormat": "output tokens/s"}],
+      "title": "Token 吞吐量 (input/output)",
+      "type": "gauge"
+    },
+    {
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "fieldConfig": {
+        "defaults": {"custom": {"drawStyle": "bars", "fillOpacity": 80, "stacking": {"mode": "normal"}}, "unit": "short"},
+        "overrides": [{"matcher": {"id": "byName", "options": "input"}, "properties": [{"id": "color", "value": {"fixedColor": "#1677FF", "mode": "fixed"}}]}, {"matcher": {"id": "byName", "options": "output"}, "properties": [{"id": "color", "value": {"fixedColor": "#FF5701", "mode": "fixed"}}]}]
+      },
+      "gridPos": {"h": 10, "w": 16, "x": 8, "y": 0},
+      "id": 2,
+      "options": {"legend": {"displayMode": "list", "placement": "bottom"}, "tooltip": {"mode": "multi"}},
+      "targets": [{"expr": "sum(rate(llm_tokens_total{type=\"input\"}[5m])) by (model)", "legendFormat": "{{model}} (input)"}, {"expr": "sum(rate(llm_tokens_total{type=\"output\"}[5m])) by (model)", "legendFormat": "{{model}} (output)"}],
+      "title": "Token 消耗趋势 (按模型, stacked)",
+      "type": "timeseries"
+    },
+        {
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "fieldConfig": {
+        "defaults": {"custom": {"drawStyle": "line", "lineInterpolation": "smooth", "fillOpacity": 10}, "unit": "s"},
+        "overrides": []
+      },
+      "gridPos": {"h": 8, "w": 12, "x": 0, "y": 8},
+      "id": 3,
+      "options": {"legend": {"displayMode": "table", "placement": "bottom"}, "tooltip": {"mode": "multi"}},
+      "targets": [{"expr": "rate(llm_duration_seconds_sum[5m]) / rate(llm_duration_seconds_count[5m])", "legendFormat": "{{model}}"}],
+      "title": "LLM 调用延迟 (平均, 按模型)",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "fieldConfig": {
+        "defaults": {"custom": {"drawStyle": "bars", "fillOpacity": 80}, "unit": "cps"},
+        "overrides": [{"matcher": {"id": "byRegexp", "options": "success"}, "properties": [{"id": "color", "value": {"fixedColor": "#16A34A", "mode": "fixed"}}]}, {"matcher": {"id": "byRegexp", "options": "error"}, "properties": [{"id": "color", "value": {"fixedColor": "#DC2626", "mode": "fixed"}}]}]
+      },
+      "gridPos": {"h": 8, "w": 12, "x": 12, "y": 8},
+      "id": 4,
+      "options": {"legend": {"displayMode": "list", "placement": "bottom"}},
+      "targets": [{"expr": "sum(rate(llm_calls_total{status=\"success\"}[5m])) by (model)", "legendFormat": "{{model}} (success)"}, {"expr": "sum(rate(llm_calls_total{status=\"error\"}[5m])) by (model)", "legendFormat": "{{model}} (error)"}],
+      "title": "LLM 调用速率 (成功/失败, 按模型)",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "fieldConfig": {
+        "defaults": {"custom": {"displayMode": "gradient-gauge", "min": 0, "max": 1}, "unit": "short", "color": {"mode": "thresholds"}, "thresholds": {"mode": "absolute", "steps": [{"color": "green", "value": null}, {"color": "yellow", "value": 1}, {"color": "red", "value": 5}]}},
+        "overrides": []
+      },
+      "gridPos": {"h": 8, "w": 12, "x": 0, "y": 16},
+      "id": 5,
+      "options": {"orientation": "horizontal", "reduceOptions": {"calcs": ["lastNotNull"], "values": false}},
+      "targets": [{"expr": "sum(rate(llm_calls_total[5m])) by (model)", "legendFormat": "{{model}}"}],
+      "title": "各模型调用占比 (5m QPS)",
+      "type": "bargauge"
+    },
+    {
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "gridPos": {"h": 8, "w": 12, "x": 12, "y": 16},
+      "id": 6,
+      "options": {},
+      "targets": [{"expr": "sum(rate(llm_tokens_total[5m])) by (model, type)", "legendFormat": "{{model}}/{{type}}", "format": "table", "refId": "A"}],
+      "title": "Token 详细统计 (按模型/类型)",
+      "type": "table"
+    }
+  ],
+  "refresh": "30s",
+  "schemaVersion": 39,
+  "tags": ["otel", "llm", "token"],
+  "templating": {"list": []},
+  "time": {"from": "now-6h", "to": "now"},
+  "timepicker": {},
+  "timezone": "browser",
+  "title": "Token Usage Dashboard",
+  "uid": "str-token-usage",
+  "version": 1
+}

@@ -1,0 +1,164 @@
+{
+  "annotations": {"list": []},
+  "editable": true,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 0,
+  "id": null,
+  "links": [],
+  "panels": [
+    {
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "gridPos": {"h": 3, "w": 24, "x": 0, "y": 0},
+      "id": 100,
+      "options": {
+        "content": "# Silver Travel Risk — FastAPI 全景\n\n**Service:** `silver-travel-risk` · **Environment:** `${DEPLOY_ENV}` · **Version:** `0.2.0`",
+        "mode": "markdown"
+      },
+      "type": "text"
+    },
+    {
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "fieldConfig": {
+        "defaults": {"color": {"mode": "thresholds"}, "mappings": [], "min": 0, "thresholds": {"mode": "absolute", "steps": [{"color": "green", "value": null}, {"color": "red", "value": 5}]}, "unit": "reqps"}
+      },
+      "gridPos": {"h": 5, "w": 4, "x": 0, "y": 3},
+      "id": 1,
+      "options": {"reduceOptions": {"calcs": ["lastNotNull"], "values": false}},
+      "targets": [{"expr": "sum(rate(http_server_requests_total[1m]))", "refId": "A"}],
+      "title": "QPS (1m avg)",
+      "type": "stat"
+    },
+    {
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "fieldConfig": {
+        "defaults": {"color": {"mode": "thresholds"}, "mappings": [], "min": 0, "thresholds": {"mode": "absolute", "steps": [{"color": "green", "value": null}, {"color": "yellow", "value": 0.01}, {"color": "red", "value": 0.05}]}, "unit": "percentunit"}
+      },
+      "gridPos": {"h": 5, "w": 4, "x": 4, "y": 3},
+      "id": 2,
+      "options": {"reduceOptions": {"calcs": ["lastNotNull"], "values": false}},
+      "targets": [{"expr": "sum(rate(http_server_requests_total{http_status_code=~\"5..\"}[5m])) / sum(rate(http_server_requests_total[5m]))", "refId": "A"}],
+      "title": "5xx 错误率",
+      "type": "stat"
+    },
+    {
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "fieldConfig": {
+        "defaults": {"color": {"mode": "thresholds"}, "mappings": [], "thresholds": {"mode": "absolute", "steps": [{"color": "green", "value": null}, {"color": "red", "value": 1}]}, "unit": "s"}
+      },
+      "gridPos": {"h": 5, "w": 4, "x": 8, "y": 3},
+      "id": 3,
+      "options": {"reduceOptions": {"calcs": ["lastNotNull"], "values": false}},
+      "targets": [{"expr": "histogram_quantile(0.95, rate(http_server_duration_seconds_bucket[5m]))", "refId": "A"}],
+      "title": "P95 延迟",
+      "type": "stat"
+    },
+    {
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "fieldConfig": {
+        "defaults": {"color": {"mode": "thresholds"}, "mappings": [], "thresholds": {"mode": "absolute", "steps": [{"color": "green", "value": null}, {"color": "red", "value": 10}]}},
+        "unit": "short"
+      },
+      "gridPos": {"h": 5, "w": 4, "x": 12, "y": 3},
+      "id": 4,
+      "options": {"reduceOptions": {"calcs": ["lastNotNull"], "values": false}},
+      "targets": [{"expr": "sum(rate(agent_executions_total[5m]))", "refId": "A"}],
+      "title": "Agent 执行数/秒",
+      "type": "stat"
+    },
+    {
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "fieldConfig": {
+        "defaults": {"color": {"mode": "thresholds"}, "mappings": [], "thresholds": {"mode": "absolute", "steps": [{"color": "green", "value": null}, {"color": "red", "value": 100000}]}, "unit": "short"}
+      },
+      "gridPos": {"h": 5, "w": 4, "x": 16, "y": 3},
+      "id": 5,
+      "options": {"reduceOptions": {"calcs": ["lastNotNull"], "values": false}},
+      "targets": [{"expr": "sum(rate(llm_tokens_total[5m]))", "refId": "A"}],
+      "title": "LLM Tokens/s",
+      "type": "stat"
+    },
+    {
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "fieldConfig": {
+        "defaults": {"color": {"mode": "thresholds"}, "mappings": [], "thresholds": {"mode": "absolute", "steps": [{"color": "green", "value": null}, {"color": "yellow", "value": 0.01}, {"color": "red", "value": 0.05}]}, "unit": "percentunit"}
+      },
+      "gridPos": {"h": 5, "w": 4, "x": 20, "y": 3},
+      "id": 6,
+      "options": {"reduceOptions": {"calcs": ["lastNotNull"], "values": false}},
+      "targets": [{"expr": "sum(rate(agent_executions_total{outcome=\"error\"}[5m])) / sum(rate(agent_executions_total[5m]))", "refId": "A"}],
+      "title": "Agent 错误率",
+      "type": "stat"
+    },
+    {
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "fieldConfig": {
+        "defaults": {"custom": {"drawStyle": "line", "lineInterpolation": "smooth", "fillOpacity": 5}, "unit": "reqps"},
+        "overrides": [{"matcher": {"id": "byRegexp", "options": "upload"}, "properties": [{"id": "color", "value": {"fixedColor": "#1677FF", "mode": "fixed"}}]}, {"matcher": {"id": "byRegexp", "options": "assess"}, "properties": [{"id": "color", "value": {"fixedColor": "#FF5701", "mode": "fixed"}}]}, {"matcher": {"id": "byRegexp", "options": "report"}, "properties": [{"id": "color", "value": {"fixedColor": "#16A34A", "mode": "fixed"}}]}]
+      },
+      "gridPos": {"h": 9, "w": 12, "x": 0, "y": 8},
+      "id": 7,
+      "options": {"legend": {"displayMode": "table", "placement": "bottom"}},
+      "targets": [
+        {"expr": "sum(rate(http_server_requests_total{http_target=~\"/api/upload.*\"}[5m]))", "legendFormat": "upload", "refId": "A"},
+        {"expr": "sum(rate(http_server_requests_total{http_target=~\"/api/assess.*\"}[5m]))", "legendFormat": "assess", "refId": "B"},
+        {"expr": "sum(rate(http_server_requests_total{http_target=~\"/api/report.*\"}[5m]))", "legendFormat": "report", "refId": "C"},
+        {"expr": "sum(rate(http_server_requests_total{http_target=~\"/api/recommend.*\"}[5m]))", "legendFormat": "recommend", "refId": "D"}
+      ],
+      "title": "API 端点 QPS",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "fieldConfig": {
+        "defaults": {"custom": {"drawStyle": "line", "lineInterpolation": "smooth", "fillOpacity": 10}, "unit": "s"},
+        "overrides": [{"matcher": {"id": "byName", "options": "P50"}, "properties": [{"id": "color", "value": {"fixedColor": "#16A34A", "mode": "fixed"}}]}, {"matcher": {"id": "byName", "options": "P95"}, "properties": [{"id": "color", "value": {"fixedColor": "#D97706", "mode": "fixed"}}]}, {"matcher": {"id": "byName", "options": "P99"}, "properties": [{"id": "color", "value": {"fixedColor": "#DC2626", "mode": "fixed"}}]}]
+      },
+      "gridPos": {"h": 9, "w": 12, "x": 12, "y": 8},
+      "id": 8,
+      "options": {"legend": {"displayMode": "list", "placement": "bottom"}},
+      "targets": [
+        {"expr": "histogram_quantile(0.50, rate(http_server_duration_seconds_bucket[5m]))", "legendFormat": "P50", "refId": "A"},
+        {"expr": "histogram_quantile(0.95, rate(http_server_duration_seconds_bucket[5m]))", "legendFormat": "P95", "refId": "B"},
+        {"expr": "histogram_quantile(0.99, rate(http_server_duration_seconds_bucket[5m]))", "legendFormat": "P99", "refId": "C"}
+      ],
+      "title": "HTTP 延迟分位数 (P50/P95/P99)",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "fieldConfig": {
+        "defaults": {"custom": {"drawStyle": "bars", "fillOpacity": 80, "stacking": {"mode": "normal"}}, "unit": "short"},
+        "overrides": [{"matcher": {"id": "byRegexp", "options": "2.."}, "properties": [{"id": "color", "value": {"fixedColor": "#16A34A", "mode": "fixed"}}]}, {"matcher": {"id": "byRegexp", "options": "4.."}, "properties": [{"id": "color", "value": {"fixedColor": "#D97706", "mode": "fixed"}}]}, {"matcher": {"id": "byRegexp", "options": "5.."}, "properties": [{"id": "color", "value": {"fixedColor": "#DC2626", "mode": "fixed"}}]}]
+      },
+      "gridPos": {"h": 8, "w": 12, "x": 0, "y": 17},
+      "id": 9,
+      "options": {"legend": {"displayMode": "list", "placement": "bottom"}},
+      "targets": [
+        {"expr": "sum(rate(http_server_requests_total{http_status_code=~\"2..\"}[5m])) by (http_target)", "legendFormat": "{{http_target}} (2xx)"},
+        {"expr": "sum(rate(http_server_requests_total{http_status_code=~\"4..\"}[5m])) by (http_target)", "legendFormat": "{{http_target}} (4xx)"},
+        {"expr": "sum(rate(http_server_requests_total{http_status_code=~\"5..\"}[5m])) by (http_target)", "legendFormat": "{{http_target}} (5xx)"}
+      ],
+      "title": "HTTP 状态码分布 (Stacked, 5m)",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "gridPos": {"h": 8, "w": 12, "x": 12, "y": 17},
+      "id": 10,
+      "options": {},
+      "targets": [{"expr": "histogram_quantile(0.99, rate(http_server_duration_seconds_bucket[5m])) by (http_target)", "legendFormat": "{{http_target}}", "format": "table", "refId": "A"}],
+      "title": "P99 延迟排行 (按端点)",
+      "type": "table"
+    }
+  ],
+  "refresh": "10s",
+  "schemaVersion": 39,
+  "tags": ["otel", "fastapi", "overview"],
+  "templating": {"list": []},
+  "time": {"from": "now-1h", "to": "now"},
+  "timepicker": {},
+  "timezone": "browser",
+  "title": "FastAPI Overview",
+  "uid": "str-fastapi-overview",
+  "version": 1
+}

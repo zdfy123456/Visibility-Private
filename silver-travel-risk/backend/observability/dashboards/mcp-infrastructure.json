@@ -1,0 +1,143 @@
+{
+  "annotations": {"list": []},
+  "editable": true,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 0,
+  "id": null,
+  "links": [],
+  "panels": [
+    {
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "fieldConfig": {
+        "defaults": {"custom": {"drawStyle": "line", "lineInterpolation": "smooth", "fillOpacity": 10}, "unit": "s"},
+        "overrides": []
+      },
+      "gridPos": {"h": 8, "w": 12, "x": 0, "y": 0},
+      "id": 1,
+      "options": {"legend": {"displayMode": "table", "placement": "bottom"}, "tooltip": {"mode": "multi"}},
+      "targets": [{"expr": "rate(mcp_tool_duration_seconds_sum[5m]) / rate(mcp_tool_duration_seconds_count[5m])", "legendFormat": "{{tool_name}}"}],
+      "title": "MCP 工具平均延迟 (按工具)",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "fieldConfig": {
+        "defaults": {"custom": {"drawStyle": "bars", "fillOpacity": 80}, "unit": "short"},
+        "overrides": [{"matcher": {"id": "byRegexp", "options": "success"}, "properties": [{"id": "color", "value": {"fixedColor": "#16A34A", "mode": "fixed"}}]}, {"matcher": {"id": "byRegexp", "options": "error"}, "properties": [{"id": "color", "value": {"fixedColor": "#DC2626", "mode": "fixed"}}]}]
+      },
+      "gridPos": {"h": 8, "w": 12, "x": 12, "y": 0},
+      "id": 2,
+      "options": {"legend": {"displayMode": "list", "placement": "bottom"}},
+      "targets": [{"expr": "sum(rate(mcp_tool_calls_total{status=\"success\"}[5m])) by (tool_name)", "legendFormat": "{{tool_name}} (success)"}, {"expr": "sum(rate(mcp_tool_calls_total{status=\"error\"}[5m])) by (tool_name)", "legendFormat": "{{tool_name}} (error)"}],
+      "title": "MCP 工具调用速率",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "fieldConfig": {
+        "defaults": {"custom": {"drawStyle": "line", "lineInterpolation": "smooth", "fillOpacity": 10}, "unit": "s"},
+        "overrides": []
+      },
+      "gridPos": {"h": 8, "w": 12, "x": 0, "y": 8},
+      "id": 3,
+      "options": {"legend": {"displayMode": "list", "placement": "bottom"}},
+      "targets": [{"expr": "rate(rag_duration_seconds_sum[5m]) / rate(rag_duration_seconds_count[5m])", "legendFormat": "RAG 平均延迟"}],
+      "title": "RAG 检索延迟",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "fieldConfig": {
+        "defaults": {"custom": {"drawStyle": "bars", "fillOpacity": 80}, "unit": "short"},
+        "overrides": [{"matcher": {"id": "byRegexp", "options": "error"}, "properties": [{"id": "color", "value": {"fixedColor": "#DC2626", "mode": "fixed"}}]}]
+      },
+      "gridPos": {"h": 8, "w": 12, "x": 12, "y": 8},
+      "id": 4,
+      "options": {"legend": {"displayMode": "table", "placement": "bottom"}},
+      "targets": [{"expr": "sum(rate(mcp_tool_errors_total[5m])) by (tool_name, error_code)", "legendFormat": "{{tool_name}}/{{error_code}}"}],
+      "title": "MCP 工具错误分布",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "gridPos": {"h": 8, "w": 12, "x": 0, "y": 16},
+      "id": 5,
+      "options": {},
+      "targets": [
+        {"expr": "sum(rate(mcp_tool_calls_total[5m])) by (tool_name, status)", "legendFormat": "{{tool_name}}/{{status}}", "format": "table", "refId": "A"}
+      ],
+      "title": "MCP 工具调用统计表",
+      "type": "table"
+    },
+    {
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "gridPos": {"h": 8, "w": 12, "x": 12, "y": 16},
+      "id": 6,
+      "options": {},
+      "targets": [{"expr": "sum(rate(mcp_tool_errors_total[5m])) by (tool_name, error_code)", "legendFormat": "{{tool_name}}/{{error_code}}", "format": "table", "refId": "A"}],
+      "title": "MCP 工具错误统计表",
+      "type": "table"
+    },
+    {
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "fieldConfig": {
+        "defaults": {"custom": {"drawStyle": "line", "lineInterpolation": "smooth", "fillOpacity": 5}, "unit": "short"},
+        "overrides": []
+      },
+      "gridPos": {"h": 8, "w": 12, "x": 0, "y": 24},
+      "id": 7,
+      "options": {"legend": {"displayMode": "list", "placement": "bottom"}},
+      "targets": [{"expr": "sum(rate(rag_searches_total[5m])) by (result_count)", "legendFormat": "results={{result_count}}"}],
+      "title": "RAG 检索频率 (按结果数)",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "fieldConfig": {
+        "defaults": {"color": {"mode": "thresholds"}, "mappings": [], "thresholds": {"mode": "absolute", "steps": [{"color": "green", "value": null}, {"color": "yellow", "value": 0.01}, {"color": "red", "value": 0.05}]}, "unit": "percentunit"}
+      },
+      "gridPos": {"h": 8, "w": 4, "x": 12, "y": 24},
+      "id": 8,
+      "options": {"reduceOptions": {"calcs": ["lastNotNull"], "values": false}},
+      "targets": [{"expr": "sum(rate(mcp_tool_calls_total{status=\"error\"}[5m])) / clamp_min(sum(rate(mcp_tool_calls_total[5m])), 0.001)", "refId": "A"}],
+      "title": "MCP 错误率",
+      "type": "stat"
+    },
+    {
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "fieldConfig": {
+        "defaults": {"color": {"mode": "thresholds"}, "mappings": [], "thresholds": {"mode": "absolute", "steps": [{"color": "green", "value": null}]}},
+        "unit": "s"
+      },
+      "gridPos": {"h": 8, "w": 4, "x": 16, "y": 24},
+      "id": 9,
+      "options": {"reduceOptions": {"calcs": ["lastNotNull"], "values": false}},
+      "targets": [{"expr": "rate(mcp_tool_duration_seconds_sum[5m]) / rate(mcp_tool_duration_seconds_count[5m])", "refId": "A"}],
+      "title": "MCP 平均延迟",
+      "type": "stat"
+    },
+    {
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "fieldConfig": {
+        "defaults": {"color": {"mode": "thresholds"}, "thresholds": {"mode": "absolute", "steps": [{"color": "green", "value": null}]}},
+        "unit": "short"
+      },
+      "gridPos": {"h": 8, "w": 4, "x": 20, "y": 24},
+      "id": 10,
+      "options": {"reduceOptions": {"calcs": ["lastNotNull"], "values": false}},
+      "targets": [{"expr": "sum(rate(mcp_tool_calls_total[5m]))", "refId": "A"}],
+      "title": "MCP 调用量/秒",
+      "type": "stat"
+    }
+  ],
+  "refresh": "15s",
+  "schemaVersion": 39,
+  "tags": ["otel", "mcp", "rag", "infrastructure"],
+  "templating": {"list": []},
+  "time": {"from": "now-1h", "to": "now"},
+  "timepicker": {},
+  "timezone": "browser",
+  "title": "MCP Tools & Infrastructure",
+  "uid": "str-mcp-infrastructure",
+  "version": 1
+}
