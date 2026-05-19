@@ -258,6 +258,71 @@ export interface AssessmentCompletedPayload {
   orchestrator: string;
 }
 
+/** 行中打卡请求 */
+export interface LiveCheckinRequest {
+  itinerary_id: string;
+  day: number;
+  lat: number;
+  lon: number;
+  activity: string;
+  health_status: string;
+  notes: string;
+}
+
+/** 行中打卡结果 */
+export interface LiveCheckinResult {
+  snapshot_id: string;
+  itinerary_id: string;
+  timestamp: string;
+  day: number;
+  location: { lat: number; lon: number; altitude: number };
+  activity: string;
+  dynamic_risk_level: RiskLevel;
+  dynamic_overall_score: number;
+  dimension_scores: DimensionScores;
+  triggered_kill_rules: KillRule[];
+  triggered_stacking_risks: StackingRisk[];
+  realtime_data: {
+    altitude: { elevation_meters: number; source: string };
+    weather: { temperature: number; humidity: number; condition: string; source: string };
+    hospital: { hospitals: Array<{ name: string; distance_km: number; level: string }>; source: string };
+  };
+  fix_suggestions: FixSuggestion[];
+  alert_triggered: boolean;
+  alert_message: string;
+}
+
+/** 风险快照 */
+export interface RiskSnapshot {
+  snapshot_id: string;
+  itinerary_id: string;
+  day: number;
+  lat: number;
+  lon: number;
+  altitude: number;
+  activity: string;
+  health_status: string;
+  risk_level: RiskLevel;
+  overall_score: number;
+  dimension_scores: DimensionScores;
+  triggered_kill_rules: KillRule[];
+  triggered_stacking_risks: StackingRisk[];
+  fix_suggestions: FixSuggestion[];
+  weather: Record<string, unknown>;
+  nearest_hospital: Record<string, unknown>;
+  notes: string;
+  created_at: string;
+}
+
+/** 行中评估状态 */
+export interface LiveStatus {
+  itinerary_id: string;
+  snapshots: RiskSnapshot[];
+  checkin_count: number;
+  latest: RiskSnapshot | null;
+  trend: Array<{ day: number; score: number; level: string }>;
+}
+
 /** 年龄组选项 */
 export const AGE_GROUP_OPTIONS = [
   { value: "60-65", label: "60-65 岁" },

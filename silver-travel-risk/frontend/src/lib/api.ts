@@ -6,6 +6,9 @@ import type {
   ReportData,
   ItineraryListItem,
   PaginatedItineraries,
+  LiveCheckinRequest,
+  LiveCheckinResult,
+  LiveStatus,
 } from "./types";
 
 const BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
@@ -117,6 +120,20 @@ export class RiskApiClient {
       method: "DELETE",
     });
   }
+
+  /** POST /api/live/checkin */
+  async submitCheckin(data: LiveCheckinRequest): Promise<APIResponse<LiveCheckinResult>> {
+    return this.request<LiveCheckinResult>("/api/live/checkin", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(data),
+    });
+  }
+
+  /** GET /api/live/status/{itineraryId} */
+  async getLiveStatus(itineraryId: string): Promise<APIResponse<LiveStatus>> {
+    return this.request<LiveStatus>(`/api/live/status/${itineraryId}`);
+  }
 }
 
 export const apiClient = new RiskApiClient();
@@ -157,4 +174,16 @@ export async function deleteItinerary(
   itineraryId: string
 ): Promise<APIResponse<{ deleted: boolean }>> {
   return apiClient.deleteItinerary(itineraryId);
+}
+
+export async function submitCheckin(
+  data: LiveCheckinRequest
+): Promise<APIResponse<LiveCheckinResult>> {
+  return apiClient.submitCheckin(data);
+}
+
+export async function getLiveStatus(
+  itineraryId: string
+): Promise<APIResponse<LiveStatus>> {
+  return apiClient.getLiveStatus(itineraryId);
 }
