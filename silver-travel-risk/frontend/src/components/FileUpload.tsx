@@ -167,7 +167,7 @@ export default function FileUpload() {
                   ) : (
                     <>
                       <Upload className="mx-auto h-8 w-8 mb-2" />
-                      <p className="text-lg">拖拽文件到此处或点击选择</p>
+                      <p className="text-base sm:text-lg">点击选择文件（或拖拽到此处）</p>
                       <p className="text-sm">支持 .pdf / .docx / .wps / .txt，最大 10MB</p>
                     </>
                   )}
@@ -210,7 +210,7 @@ export default function FileUpload() {
                   setTextInput(e.target.value);
                   setValidationError("");
                 }}
-                className="min-h-[280px] font-mono text-sm leading-relaxed"
+                className="min-h-[160px] sm:min-h-[280px] font-mono text-sm leading-relaxed"
               />
               <p className="text-xs text-muted-foreground">
                 提示：支持 Ctrl+V 粘贴。从文档中复制行程内容直接粘贴即可，系统将自动解析。
@@ -251,7 +251,7 @@ export default function FileUpload() {
                 <Badge
                   key={tag.value}
                   variant={healthTags.includes(tag.value) ? "default" : "outline"}
-                  className="cursor-pointer px-3 py-1.5 text-sm"
+                  className="cursor-pointer px-4 py-2.5 text-sm min-h-[44px] flex items-center"
                   onClick={() => toggleTag(tag.value)}
                 >
                   {tag.label}
