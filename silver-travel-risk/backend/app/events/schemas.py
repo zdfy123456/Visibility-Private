@@ -11,14 +11,12 @@ Stream 分区:
 
 from __future__ import annotations
 
-import time
 import uuid
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from enum import Enum
-from typing import Any, Literal
+from typing import Any
 
 from pydantic import BaseModel, Field
-
 
 # ═════════════════════════════════════════════════════════════
 # 事件类型
@@ -32,6 +30,10 @@ class EventType(str, Enum):
     AGENT_STEP = "agent.step"
     AGENT_ERROR = "agent.error"
     AGENT_TRACE = "agent.trace"
+    # 行中动态评估
+    LIVE_CHECKIN = "live.checkin"
+    LIVE_ALERT = "live.alert"
+    LIVE_SNAPSHOT = "live.snapshot"
 
 
 # ═════════════════════════════════════════════════════════════
@@ -42,6 +44,7 @@ STREAM_ASSESSMENT = "events:assessment"
 STREAM_REPORT = "events:report"
 STREAM_AGENT = "events:agent"
 STREAM_FEEDBACK = "events:feedback"
+STREAM_LIVE = "events:live"
 STREAM_RETRY = "retry:events"
 STREAM_DLQ = "dlq:events"
 
@@ -54,6 +57,9 @@ EVENT_STREAM_MAP: dict[EventType, str] = {
     EventType.AGENT_ERROR: STREAM_AGENT,
     EventType.AGENT_TRACE: STREAM_AGENT,
     EventType.FEEDBACK_COLLECTED: STREAM_FEEDBACK,
+    EventType.LIVE_CHECKIN: STREAM_LIVE,
+    EventType.LIVE_ALERT: STREAM_LIVE,
+    EventType.LIVE_SNAPSHOT: STREAM_LIVE,
 }
 
 # Consumer group 名称
@@ -63,6 +69,7 @@ CONSUMER_GROUPS = {
     STREAM_REPORT: CONSUMER_GROUP,
     STREAM_AGENT: CONSUMER_GROUP,
     STREAM_FEEDBACK: CONSUMER_GROUP,
+    STREAM_LIVE: CONSUMER_GROUP,
 }
 
 # 所有 Stream 列表 (初始化用)
@@ -71,6 +78,7 @@ ALL_STREAMS = [
     STREAM_REPORT,
     STREAM_AGENT,
     STREAM_FEEDBACK,
+    STREAM_LIVE,
     STREAM_RETRY,
     STREAM_DLQ,
 ]
@@ -158,24 +166,60 @@ class EventEnvelope(BaseModel):
     event_type: EventType
     trace_id: str = ""
     itinerary_id: str = ""
-    timestamp: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
+    timestamp: str = Field(default_factory=lambda: datetime.now(UTC).isoformat())
     payload: dict[str, Any] = Field(default_factory=dict)
     retry_count: int = 0
     max_retries: int = 3
 
     def to_stream_entry(self) -> dict[str, str]:
         """序列化为 Redis Stream XADD 格式."""
-        import json
         return {"data": self.model_dump_json()}
 
     @classmethod
     def from_stream_entry(cls, entry_data: dict[str, str]) -> EventEnvelope:
         """从 Redis Stream XREAD 结果反序列化."""
-        import json
         raw = entry_data.get("data", "{}")
         if isinstance(raw, bytes):
             raw = raw.decode("utf-8")
         return cls.model_validate_json(raw)
+
+
+# ═════════════════════════════════════════════════════════════
+# 行中动态评估事件载荷
+# ═════════════════════════════════════════════════════════════
+
+class LiveCheckinPayload(BaseModel):
+    """live.checkin — 行中打卡评估完成."""
+    snapshot_id: str
+    itinerary_id: str
+    day: int
+    lat: float
+    lon: float
+    dynamic_risk_level: str
+    dynamic_overall_score: float
+    dimension_scores: dict[str, float] = Field(default_factory=dict)
+    triggered_kill_rules: list[dict[str, Any]] = Field(default_factory=list)
+    realtime_data: dict[str, Any] = Field(default_factory=dict)
+    elapsed_ms: float = 0.0
+
+
+class LiveAlertPayload(BaseModel):
+    """live.alert — 行中告警触发."""
+    snapshot_id: str
+    itinerary_id: str
+    alert_level: str = "warning"    # warning / critical
+    message: str
+    triggered_rules: list[dict[str, Any]] = Field(default_factory=list)
+    location: dict[str, float] = Field(default_factory=dict)
+
+
+class LiveSnapshotPayload(BaseModel):
+    """live.snapshot — 行中快照创建."""
+    snapshot_id: str
+    itinerary_id: str
+    day: int
+    lat: float
+    lon: float
 
 
 # ═════════════════════════════════════════════════════════════
@@ -194,5 +238,5 @@ def event_to_envelope(
         trace_id=trace_id,
         itinerary_id=itinerary_id,
         payload=payload.model_dump(),
-        timestamp=datetime.now(timezone.utc).isoformat(),
+        timestamp=datetime.now(UTC).isoformat(),
     )

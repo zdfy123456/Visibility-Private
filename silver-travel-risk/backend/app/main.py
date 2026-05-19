@@ -10,7 +10,7 @@ from redis.asyncio import Redis
 
 from sqlalchemy import text
 
-from app.api import assess_router, recommend_router, report_router, upload_router
+from app.api import assess_router, live_router, recommend_router, report_router, upload_router
 from app.cache.bootstrap import init_cache, close_cache, get_cache
 from app.cache.manager import CacheManager
 from app.config import settings
@@ -84,6 +84,7 @@ Instrumentator().instrument(app).expose(app, endpoint="/metrics", include_in_sch
 # 注册 API 路由
 app.include_router(upload_router)
 app.include_router(assess_router)
+app.include_router(live_router)
 app.include_router(report_router)
 app.include_router(recommend_router)
 

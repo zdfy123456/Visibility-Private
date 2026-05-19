@@ -54,7 +54,7 @@ class TestEventType:
 
 class TestStreamConstants:
     def test_all_streams_list(self):
-        assert len(ALL_STREAMS) == 6
+        assert len(ALL_STREAMS) == 7  # +events:live for 行中动态评估
         assert STREAM_RETRY in ALL_STREAMS
         assert STREAM_DLQ in ALL_STREAMS
 
