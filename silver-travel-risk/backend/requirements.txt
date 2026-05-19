@@ -26,3 +26,21 @@ tenacity==9.0.0
 pytesseract==0.3.13
 pdf2image==1.17.0
 Pillow==11.1.0
+pgvector==0.3.6
+rank-bm25==0.2.2
+
+# OpenTelemetry — 分布式追踪 + 指标
+opentelemetry-api==1.29.0
+opentelemetry-sdk==1.29.0
+opentelemetry-exporter-otlp==1.29.0
+opentelemetry-exporter-otlp-proto-grpc==1.29.0
+opentelemetry-instrumentation-fastapi==0.50b0
+opentelemetry-instrumentation-sqlalchemy==0.50b0
+opentelemetry-instrumentation-redis==0.50b0
+opentelemetry-instrumentation-httpx==0.50b0
+opentelemetry-instrumentation-asgi==0.50b0
+opentelemetry-instrumentation-logging==0.50b0
+
+# Prometheus — 指标暴露
+prometheus-client==0.21.1
+prometheus-fastapi-instrumentator==7.1.0

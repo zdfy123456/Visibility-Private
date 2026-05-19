@@ -1,0 +1,17 @@
+{
+  "default": {
+    "hospitals": [
+      {
+        "name": "丽江市人民医院",
+        "address": "古城区福慧路526号",
+        "lat": 26.88,
+        "lng": 100.23,
+        "distance_km": 0.5,
+        "phone": "0888-5122337",
+        "emergency": true,
+        "level": "三级甲等"
+      }
+    ],
+    "data_source": "fallback_default"
+  }
+}

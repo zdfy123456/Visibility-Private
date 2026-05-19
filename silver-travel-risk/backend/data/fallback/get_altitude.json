@@ -1,0 +1,7 @@
+{
+  "default": {
+    "elevation_meters": 500,
+    "data_source": "fallback",
+    "resolution": "默认值"
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "default": {
+    "temperature_celsius": 20,
+    "humidity_pct": 60,
+    "wind_speed_kmh": 10,
+    "precipitation_mm": 0,
+    "weather_condition": "晴",
+    "data_source": "fallback"
+  }
+}
