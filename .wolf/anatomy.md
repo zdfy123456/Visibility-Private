@@ -1,11 +1,12 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-05-19T07:26:47.989Z
-> Files: 643 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-05-22T04:14:45.604Z
+> Files: 732 tracked | Anatomy hits: 0 | Misses: 0
 
 ## ./
 
 - `.gitignore` — Git ignore rules (~26 tok)
+- `AGENTS.md` — 中文项目协作说明：项目概览、目录入口、技术栈、架构事实、安全红线、命令、测试策略和 OpenWolf/Git 约定 (~1900 tok)
 - `AIAGENT.md` (~468 tok)
 - `CCE.md` (~787 tok)
 - `CLAUDE.md` — OpenWolf (~2922 tok)
@@ -35,9 +36,11 @@
 
 ## .github/workflows/
 
+- `canary-release.yml` — CI: Canary Release (~2418 tok)
 - `ci.yml` — CI: Lint, test, typecheck, migration, docker build, security scan (~4000 tok)
 - `codeql.yml` — CI: CodeQL static analysis (Python + JS/TS), weekly schedule (~320 tok)
 - `dependency-review.yml` — CI: Dependency license + vulnerability review on PR dep changes (~230 tok)
+- `deploy.yml` — CI: Deploy (~2642 tok)
 - `pr-checks.yml` — CI: PR title lint (Conventional Commits), size label, auto-assign (~1200 tok)
 - `rollback.yml` — CI: Rollback with DB downgrade + Docker rebuild via workflow_dispatch (~1800 tok)
 - `stale.yml` — CI: Auto-close stale PRs (14d) and issues (60d), daily cron (~450 tok)
@@ -63,14 +66,47 @@
 - `16423271847800879707` (~21 tok)
 - `6251797776901389899` (~75 tok)
 
+## C:/Users/Administrator/.claude/
+
+- `settings.json` (~1296 tok)
+
+## C:/Users/Administrator/.claude/plans/
+
+- `nifty-gathering-duckling.md` — Phase C: 灰度上线 — 实施计划 (~861 tok)
+- `robust-tickling-bonbon.md` — P0 质量基座 — 实施计划 (~980 tok)
+- `steady-plotting-giraffe.md` — Phase 6: 行中动态评估 + V2 ReAct Agent + 移动端适配 (~1394 tok)
+
+## C:/Users/Administrator/.claude/projects/g----AI--/memory/
+
+- `project-silver-risk-technical-debt.md` — Silver Risk — 技术债务与下一步任务 (~679 tok)
+
 ## docs/
 
+- `DEPLOY.md` — 银发行程风险裁判系统 — 部署文档 (~1392 tok)
+- `LAUNCH_CHECKLIST.md` — 银发行程风险裁判系统 — 首次用户验证 & 上线清单 (~997 tok)
+- `sri-refactor-blueprint.md` — SRI 重构蓝图：统一数据层、Dashboard、报告和 SaaS 演进顺序 (~1200 tok)
 - `workflow-review-2026-05-11.md` — 工作流程审查报告 — 2026-05-11 (~996 tok)
+
+## docs/architecture/
+
+- `phase3-saas-system.svg` — Phase 3 SaaS 化系统分层架构图：Client、API/Policy、Application、Domain/Rendering、Data 分层和关键流向 (~3000 tok)
+- `phase3-saas-system.png` — 上述 SVG 的 Playwright 截图导出，用于人工审查架构图 (~binary)
+
+## docs/superpowers/
+
+## docs/superpowers/plans/
+
+- `2026-05-28-phase3-saas.md` — Phase 3 SaaS 实施计划：租户配置、模板、角色、套餐、品牌化报告、机构基线、线路画像、整改留痕、报告版本和 PDF 升级任务拆分 (~4800 tok)
 
 ## modules/
 
 - `__init__.py` (~0 tok)
 - `README.md` — Project documentation (~154 tok)
+
+## memory/
+
+- `observations.md` — 项目观察：记录 Phase 2 Dashboard/SRI 数据事实、权限策略和验证债务. (~230 tok)
+- `evolution-log.md` — 自进化记录：记录 Phase 2 触发点、处理、验证和遗留. (~180 tok)
 
 ## modules/input_parser/
 
@@ -95,7 +131,7 @@
 ## prompts/llm_extractor/
 
 - `extraction.md` — LLM 提取器 — 提取提示词模板 (~107 tok)
-- `few_shot.json` (~277 tok)
+- `few_shot.json` — V2 enriched 3-example few-shot (桂林/西藏/港澳) (~280 tok)
 - `system.md` — 角色约束 (~121 tok)
 
 ## prompts/report_generator/
@@ -120,15 +156,25 @@
 ## prompts/v2/few_shots/
 
 - `city_sightseeing.json` (~507 tok)
+- `classic_senior.json` (~709 tok)
 - `cruise.json` (~480 tok)
 - `high_plateau.json` (~674 tok)
 - `hot_spring.json` (~493 tok)
+- `long_drive.json` (~1272 tok)
+- `shopping_heavy.json` (~916 tok)
 - `trekking.json` (~844 tok)
+- `tropical_beach.json` (~812 tok)
+- `winter_ice.json` (~976 tok)
+
+## silver-travel-risk/outputs/
+
+- `real-case-guilin-yangshuo-senior-risk-report.pdf` — 真实案例“桂林阳朔五日休闲游”银发行程风险评估 PDF 报告输出 (~binary)
+- `real-case-guilin-yangshuo-senior-risk-report-premium.pdf` — 8 页高价值版银发行程风险评估 PDF，包含老板结论、证据链、整改前后、基准、审批和附录 (~binary)
 
 ## prompts/v2/llm_extractor/
 
 - `extraction.md` — 行程文档 (~204 tok)
-- `system.md` — 银发旅游行程提取 — 系统角色定义 v2 (~456 tok)
+- `system.md` — 银发旅游行程提取 — 系统角色定义 v2 (含全部扩展字段) (~1780 tok)
 
 ## reviews/
 
@@ -155,8 +201,10 @@
 
 - `.gitignore` — Git ignore rules (~58 tok)
 - `docker-compose.observability.yml` — ── 可观测性栈 ───────────────────────────────────────────── (~1012 tok)
-- `docker-compose.yml` — Docker Compose services (~259 tok)
+- `docker-compose.prod.yml` — ── 银发行程风险裁判系统 — 生产部署 ────────────────────── (~1048 tok)
+- `docker-compose.yml` — Docker Compose services (~345 tok)
 - `nginx.conf` — Nginx configuration (~196 tok)
+- `nginx.prod.conf` — ── 银发行程风险裁判系统 — Nginx 生产配置 ────────────────── (~882 tok)
 
 ## silver-travel-risk/.ruff_cache/
 
@@ -166,9 +214,11 @@
 ## silver-travel-risk/backend/
 
 - `alembic.ini` (~158 tok)
-- `Dockerfile` — Docker container definition (~111 tok)
+- `docker-entrypoint.sh` (~51 tok)
+- `Dockerfile` — Docker container definition (~114 tok)
+- `Dockerfile.prod` — ── 银发行程风险裁判系统 — 后端生产镜像 ────────────────── (~260 tok)
 - `pyproject.toml` — Python project configuration (~179 tok)
-- `requirements.txt` — Python dependencies (~273 tok)
+- `requirements.txt` — Python dependencies (~277 tok)
 - `ruff.toml` (~118 tok)
 
 ## silver-travel-risk/backend/.pytest_cache/
@@ -834,22 +884,53 @@
 
 ## silver-travel-risk/backend/app/
 
-- `main.py` — 银发行程风险裁判系统 — FastAPI 入口. (~2024 tok)
+- `config.py` — 应用配置 — 从环境变量加载. (~581 tok)
+- `main.py` — 银发行程风险裁判系统 — FastAPI 入口. (~2244 tok)
 
 ## silver-travel-risk/backend/app/agent/
 
 - `__init__.py` — Agent + MCP 导出 (~480 tok)
 - `agent_state.py` — AgentState — LangGraph StateGraph 共享状态定义. (~646 tok)
-- `langgraph_orchestrator.py` — LangGraph StateGraph 编排器 — 6 节点 + 条件边. (~7475 tok)
+- `alert_agent.py` — Alert Agent — 行中 Kill Rule 实时告警 + 紧急通知. (~2925 tok)
+- `base.py` — Agent 工具基类 — 所有工具遵循统一接口. (~135 tok)
+- `langgraph_orchestrator.py` — LangGraph StateGraph 编排器 — 6 节点 + 条件边. (~7491 tok)
+- `langgraph_workflow.py` — LangGraph 风险评估工作流 — 4 节点 StateGraph 编排. (~1529 tok)
 - `recommend_agent.py` — AI 行程改进建议 Agent — 规则驱动 + 可选 LLM 增强. (~1548 tok)
-- `risk_engine_agent.py` — 风险引擎 Agent — 5 阶段流水线 (Phase 0-4), 调试接口. (~648 tok)
-- `risk_engine_tool.py` — RiskEngine BaseTool 包装器 — 将 RiskAssessor 适配为工具接口. (~936 tok)
+- `risk_engine_agent.py` — 风险引擎 Agent — 5 阶段流水线 (Phase 0-4), 调试接口. (~691 tok)
+- `risk_engine_tool.py` — RiskEngine BaseTool 包装器 — 将 RiskAssessor 适配为工具接口. (~982 tok)
+- `safety.py` — Agent 安全控制层 — 文件验证、PII 剥离（含审计日志）、速率限制. (~1178 tok)
 - `supervisor_agent.py` — Supervisor Agent — 多 Agent 编排 + ReAct 循环 + 动态决策. (~10175 tok)
 - `supervisor_topology.py` — Supervisor 拓扑可视化 — Agent 拓扑图 + 路由决策图 + 失败恢复策略. (~2997 tok)
+- `travel_agent.py` — TravelAgent — 全链路行程风险评估编排 Agent。 (~2937 tok)
 
 ## silver-travel-risk/backend/app/api/
 
-- `assess.py` — Assess API - trigger and view risk assessments. (~6366 tok)
+- `__init__.py` (~199 tok)
+- `admin.py` — Admin API — Phase C 灰度: 用量监控 + 准确率验证. (~1320 tok)
+- `assess.py` — Assess API - trigger and view risk assessments. (~8739 tok)
+- `auth.py` — Auth API — 登录/注册/Token 刷新. (~920 tok)
+- `dashboard.py` — Dashboard API：机构/个人/管理员范围的 SaaS 风险汇总入口 `GET /api/dashboard/summary`. (~900 tok)
+- `feature_flags.py` — 特性开关 Admin API — 灰度发布运行时控制. (~633 tok)
+- `live.py` — Live API — 行中动态风险评估 + 实时推送. (~5877 tok)
+- `recommend.py` — AI Agent 推荐 API. (~857 tok)
+- `report.py` — Report API. (~2106 tok)
+- `upload_input.py` — Upload Input API — 纯文本 & Word 文件上传. (~1381 tok)
+- `upload.py` — Upload API. (~1287 tok)
+
+## silver-travel-risk/backend/app/application/assessment/
+
+- `service.py` — Assessment pipeline use cases: legacy/LangGraph/Supervisor orchestration and report persistence (~9000 tok)
+- `structured_enrichment.py` — Deterministic enrichment for LLM structured itinerary data before rule-engine scoring (~1800 tok)
+
+## silver-travel-risk/backend/app/application/dashboard/
+
+- `__init__.py` — Dashboard application service entrypoint. (~40 tok)
+- `service.py` — Dashboard SaaS 聚合服务：按 ownership scope 汇总组合指标、风险分布、整改/复测事实、权限策略、模板入口和最近线路. (~3600 tok)
+
+## silver-travel-risk/backend/app/application/reporting/
+
+- `__init__.py` — Reporting application services entrypoint. (~30 tok)
+- `sri.py` — SRI 报告数据层：按天热力图、管理摘要、基线分层、机构维度对比和组合视图。 (~3000 tok)
 
 ## silver-travel-risk/backend/app/cache/
 
@@ -874,7 +955,11 @@
 
 ## silver-travel-risk/backend/app/core/
 
+- `auth.py` — JWT 认证 — Token 签发/验证 + FastAPI 依赖注入. (~689 tok)
+- `feature_flags.py` — 特性开关 (Feature Flag) — 灰度发布与 A/B 测试. (~1456 tok)
+- `ip_whitelist.py` — IP 白名单中间件 — Phase C 灰度上线 内部 IP 限制. (~975 tok)
 - `logging.py` — 结构化日志 — structlog JSON 格式输出 (含 OTel Trace 关联). (~591 tok)
+- `rate_limit.py` — 速率限制 — 全局 Limiter 实例, 供路由级装饰器使用. (~55 tok)
 
 ## silver-travel-risk/backend/app/data/
 
@@ -888,7 +973,7 @@
 - `publisher.py` — EventPublisher — 向 Redis Streams 发布事件. (~1323 tok)
 - `retry.py` — RetryQueue + DeadLetterQueue — 事件重试与死信管理. (~1876 tok)
 - `router.py` — WebSocket + Event API 路由. (~985 tok)
-- `schemas.py` — Event Schema — 事件驱动架构的核心类型定义. (~1656 tok)
+- `schemas.py` — Event Schema — 事件驱动架构的核心类型定义. (~2054 tok)
 - `websocket_manager.py` — WebSocketManager — 管理 WebSocket 连接, 按 trace_id 推送事件. (~1684 tok)
 
 ## silver-travel-risk/backend/app/mcp/
@@ -911,16 +996,22 @@
 
 ## silver-travel-risk/backend/app/models/
 
-- `__init__.py` (~18 tok)
+- `__init__.py` (~26 tok)
+- `audit.py` — PII 审计日志 SQLAlchemy 模型 — 记录每次脱敏操作的细节. (~397 tok)
+- `itinerary.py` — 行程 SQLAlchemy 模型 — 健康数据列使用 AES-256-GCM 透明加密. (~635 tok)
+- `live_snapshot.py` — 行中快照 SQLAlchemy 模型 — 持久化 RiskSnapshot 到 PostgreSQL. (~872 tok)
 - `rag.py` — RAG 知识库 SQLAlchemy 模型 — 文档分块、向量存储、案例检索. (~1217 tok)
+- `remediation.py` — 整改留痕 SQLAlchemy 模型：记录整改状态、复测状态、证据链接和归属字段. (~520 tok)
+- `user.py` — 用户 SQLAlchemy 模型 — 认证与授权. (~219 tok)
 
 ## silver-travel-risk/backend/app/observability/
 
 - `__init__.py` — 银发行程风险裁判系统 — OpenTelemetry 可观测体系. (~518 tok)
+- `dashscope_monitor.py` — DashScope 用量监控 — Phase C 灰度上线. (~1042 tok)
 - `instrumentation.py` — 自动检测 — FastAPI, SQLAlchemy, Redis, httpx, logging. (~607 tok)
 - `langgraph_tracer.py` — LangGraph 节点追踪 — 每个 StateGraph 节点自动创建一个 OTel Span. (~1483 tok)
 - `mcp_tracer.py` — MCP 工具调用追踪 — OTel Span 包装器. (~1113 tok)
-- `metrics.py` — 业务指标 — Prometheus Histogram/Counter/Gauge. (~1628 tok)
+- `metrics.py` — 业务指标 — Prometheus Histogram/Counter/Gauge. (~1728 tok)
 - `otel.py` — OpenTelemetry SDK 初始化 — TracerProvider + MeterProvider + OTLP 导出. (~1469 tok)
 
 ## silver-travel-risk/backend/app/rag/
@@ -940,13 +1031,13 @@
 
 - `__init__.py` — 嵌入生成模块. (~51 tok)
 - `base.py` — 嵌入生成抽象基类. (~147 tok)
-- `dashscope_embedder.py` — DashScope 文本嵌入 — 通过 OpenAI 兼容 SDK 调用. (~519 tok)
+- `dashscope_embedder.py` — DashScope 文本嵌入 — 通过 OpenAI 兼容 SDK 调用. (~502 tok)
 
 ## silver-travel-risk/backend/app/rag/reranker/
 
 - `__init__.py` — 重排序模块. (~48 tok)
 - `base.py` — 重排序抽象基类. (~116 tok)
-- `cross_encoder.py` — LLM Cross-Encoder 重排序 — 用 Qwen 做逐条相关性打分. (~808 tok)
+- `cross_encoder.py` — LLM Cross-Encoder 重排序 — 用 Qwen 做逐条相关性打分. (~790 tok)
 
 ## silver-travel-risk/backend/app/rag/retriever/
 
@@ -956,15 +1047,23 @@
 - `hybrid_retriever.py` — 混合检索器 — 向量 + BM25 融合 (RRF). (~832 tok)
 - `vector_retriever.py` — pgvector 向量检索器 — 余弦相似度 Top-K. (~697 tok)
 
+## silver-travel-risk/backend/app/schemas/
+
+- `input_schema.py` — Upload input schemas — text / Word file → unified response. (~192 tok)
+
 ## silver-travel-risk/backend/app/services/
 
-- `llm_extractor.py` — LLM 结构化提取服务 -- raw_text -> structured_data. (~3106 tok)
+- `accuracy_validator.py` — 准确率验证引擎 — Phase C 灰度上线. (~784 tok)
+- `llm_extractor.py` — LLM 结构化提取服务 -- raw_text -> structured_data. (~3308 tok)
+- `word_parser.py` — Word 文档解析服务 — .docx / .doc → 纯文本. (~1084 tok)
 
 ## silver-travel-risk/backend/data/
 
-- `agent_config.yaml` — Agent 编排配置 + MCP 工具 (~360 tok)
+- `agent_config.yaml` — Agent 编排配置 (~466 tok)
+- `golden_dataset.json` (~848 tok)
 - `mcp_config.yaml` — MCP Server 连接参数 + 重试/缓存/降级策略 (~470 tok)
 - `mcp_config.yaml` — MCP (Model Context Protocol) 配置 (~360 tok)
+- `rules.yaml` — 银发行程风险规则库 V2 扩展版 — 10 kill + 76 dimension + 12 stacking + fix_suggestions (~11200 tok)
 
 ## silver-travel-risk/backend/data/fallback/
 
@@ -979,7 +1078,10 @@
 ## silver-travel-risk/backend/migrations/versions/
 
 - `001_initial_schema.py` — Initial schema — itineraries + risk_reports (AES-256-GCM 加密) (~766 tok)
-- `002_rag_tables.py` — RAG 知识库表 — 文档分块 + 向量存储 + 案例向量 (~1013 tok)
+- `002_rag_tables.py` — RAG 知识库表 — 文档分块 + 向量存储 + 案例向量 (~1016 tok)
+- `003_users.py` — Add users table for JWT authentication (~293 tok)
+- `004_owner_constraints.py` — Add ownership columns to user-scoped data and create live_snapshots if needed. (~1600 tok)
+- `005_remediation_records.py` — Add remediation_records table and indexes for整改闭环/复测事实聚合. (~920 tok)
 
 ## silver-travel-risk/backend/observability/
 
@@ -999,19 +1101,28 @@
 - `fastapi-overview.json` (~2610 tok)
 - `latency-breakdown.json` (~2146 tok)
 - `mcp-infrastructure.json` (~1891 tok)
+- `slo-dashboard.json` (~1342 tok)
 - `token-usage.json` (~1433 tok)
 
 ## silver-travel-risk/backend/tests/
 
-- `conftest.py` — pytest 全局配置和共享 fixtures. (~688 tok)
+- `conftest.py` — pytest 全局配置和共享 fixtures. (~1748 tok)
 - `test_agent_state.py` — AgentState 状态机单元测试. (~1353 tok)
+- `test_api_errors.py` — HTTP 集成测试 — 错误处理一致性. (~671 tok)
+- `test_api_infrastructure.py` — HTTP 集成测试 — 基础设施端点 (health, ready, observability). (~236 tok)
+- `test_api_upload.py` — HTTP 集成测试 — 上传 API 路由. (~547 tok)
 - `test_cache.py` — 多层缓存体系 — 单元测试. (~3449 tok)
-- `test_events.py` — Events 事件系统单元测试 — schemas + publisher. (~3374 tok)
+- `test_dashboard_service.py` — Dashboard SaaS 聚合服务单测：验证机构范围汇总和空个人范围. (~1000 tok)
+- `test_events.py` — Events 事件系统单元测试 — schemas + publisher. (~3381 tok)
 - `test_integration.py` — 前后端联调集成测试 — Schema 一致性 + 全流水线 + Mock 场景. (~5024 tok)
 - `test_langgraph_orchestrator.py` — LangGraph Orchestrator 单元测试 — 6 节点 StateGraph + 条件边 (~3719 tok)
 - `test_mcp.py` — MCP 工具系统单元测试 — altitude fallback, registry, config. (~2428 tok)
+- `test_phase_c_grayscale.py` — Phase C 灰度上线 — 单元测试. (~1687 tok)
 - `test_prompt_regression.py` — Prompt 回归测试 — v2 prompt 升级验收. (~2954 tok)
+- `test_sri_profile.py` — SRI 报告数据层单测：按天热力图和无日程回退路径. (~900 tok)
 - `test_supervisor_agent.py` — SupervisorAgent 决策逻辑单元测试. (~4187 tok)
+- `test_supervisor_integration.py` — SupervisorAgent 集成测试 — 决策逻辑 + 降级路径 + ReAct 循环. (~4704 tok)
+- `test_upload_input.py` — Integration tests — POST /api/upload-input. (~2392 tok)
 
 ## silver-travel-risk/backend/tests/test_rag/
 
@@ -1020,12 +1131,94 @@
 - `test_pipeline.py` — RAG 流水线测试 — 纯逻辑，无 DB 依赖. (~1242 tok)
 - `test_retriever_embedder.py` — RAG 检索器/嵌入器单元测试 — 测试纯 Python 逻辑 (不依赖数据库). (~1698 tok)
 
+## silver-travel-risk/frontend/
+
+- `Dockerfile.prod` — ── 银发行程风险裁判系统 — 前端生产镜像 ────────────────── (~256 tok)
+- `vitest.config.ts` — /*.{test,spec}.{ts,tsx}"], (~436 tok)
+
+## silver-travel-risk/frontend/e2e/
+
+- `golden-path.spec.ts` — Golden path E2E tests — upload → assess → report. (~1660 tok)
+
+## silver-travel-risk/frontend/public/
+
+- `manifest.json` (~117 tok)
+- `sw.js` — Service Worker — 缓存关键静态资源, 离线提示 (~372 tok)
+
+## silver-travel-risk/frontend/src/app/
+
+- `dashboard/page.tsx` — Dashboard 路由，复用 AuthGate + RiskWorkbench. (~70 tok)
+- `dashboard/templates/page.tsx` — Dashboard 模板配置入口页：承接整改主题、复测闸门和报告输出模板分区. (~620 tok)
+- `layout.tsx` — metadata (~562 tok)
+
+## silver-travel-risk/frontend/src/features/report/
+
+- `ReportView.tsx` — 报告页主视图，现已接入 PDF 导出与 SRI 热力图面板. (~2600 tok)
+- `SRIHeatmapPanel.tsx` — SRI 咨询式热力图与管理摘要面板. (~1800 tok)
+
+## silver-travel-risk/frontend/src/features/dashboard/
+
+- `DashboardView.tsx` — Dashboard 场景主视图：机构组合指标、整改/复测事实、权限模板入口、风险雷达、上传入口、告警、最近线路和优先动作. (~6100 tok)
+- `useDashboard.ts` — Dashboard summary hook：调用 `getDashboardSummary` 并管理 loading/error/data 状态. (~500 tok)
+- `index.ts` — Dashboard feature barrel export. (~40 tok)
+
+## silver-travel-risk/frontend/src/app/live/[id]/
+
+- `page.tsx` — LiveAssessmentPage (~42 tok)
+
 ## silver-travel-risk/frontend/src/components/
 
+- `AlertBanner.tsx` — AlertBanner (~764 tok)
+- `FileUpload.tsx` — ALLOWED_EXTS (~2664 tok)
+- `LiveRiskView.tsx` — Field (~4332 tok)
+- `MobileNav.tsx` — NAV_ITEMS (~815 tok)
+- `ProcessingStatus.tsx` — STEPS (~566 tok)
 - `RealtimeAgentTraceView.tsx` — 事件流展示面板 (~931 tok)
+- `SupervisorDecisionPanel.tsx` — ACTION_ICONS (~1160 tok)
+- `TextInputPanel.tsx` — TextInputPanel (~988 tok)
+- `WordUploadPanel.tsx` — formatSize (~1878 tok)
+
+## silver-travel-risk/frontend/src/components/__tests__/
+
+- `AssessmentView.test.tsx` — skeletons (~816 tok)
+- `FileUpload.test.tsx` — getFileInput (~1182 tok)
+- `LiveRiskView.test.tsx` — Mock useParams from next/navigation (already global-mocked, but we need "id") (~786 tok)
+- `MobileNav.test.tsx` — mocks (~806 tok)
+- `ProcessingStatus.test.tsx` — progress (~600 tok)
+- `RealtimeAgentTraceView.test.tsx` — Mock the useAgentEvents hook (~1195 tok)
+- `ReportView.test.tsx` — skeletons (~1078 tok)
+- `RiskWorkbench.test.tsx` — Dashboard 兼容壳测试：验证机构组合视图和上传区域. (~500 tok)
+- `SupervisorDecisionPanel.test.tsx` — decisions (~896 tok)
+- `TextInputPanel.test.tsx` — onParsed (~983 tok)
+- `WordUploadPanel.test.tsx` — onParsed (~1501 tok)
+
+## silver-travel-risk/frontend/src/hooks/
+
+- `useUpload.ts` — Exports useUpload (~631 tok)
 
 ## silver-travel-risk/frontend/src/lib/
 
-- `api.ts` — POST /api/upload (~1409 tok)
-- `types.ts` — Exports RiskLevel, ProcessingStatus, UploadStatus, Itinerary + 29 more (~1751 tok)
+- `api.ts` — API client：上传、线路、评估、报告、PDF 导出和 Dashboard summary. (~2300 tok)
+- `types.ts` — Exports RiskLevel, ProcessingStatus, UploadStatus, Itinerary, SRIProfile, DashboardSummary + more. (~3200 tok)
 - `useAgentEvents.ts` — 流水线步骤定义 (~2083 tok)
+
+## silver-travel-risk/frontend/src/services/
+
+- `agent.service.ts` — 获取 Agent 执行追踪。 (~941 tok)
+- `dashboard.service.ts` — Dashboard summary service wrapper for feature-layer consumption. (~120 tok)
+
+## silver-travel-risk/frontend/src/services/__tests__/
+
+- `agent.service.test.ts` — API routes: GET (8 endpoints) (~1293 tok)
+
+## silver-travel-risk/frontend/src/tests/
+
+- `setup.storage.ts` — Pre-setup: localStorage must exist before MSW imports CookieStore (~183 tok)
+- `setup.ts` — Declares IntersectionObserverMock (~632 tok)
+
+## silver-travel-risk/scripts/
+
+- `create-shortcut.ps1` — 银发AI — 桌面快捷方式创建脚本 (~534 tok)
+- `deploy.sh` — ── 银发行程风险裁判系统 — 部署与回滚脚本 ────────────────── (~1963 tok)
+- `launcher.bat` (~268 tok)
+- `launcher.ps1` — 银发行程风险裁判系统 — 一键启动 (PowerShell) (~637 tok)

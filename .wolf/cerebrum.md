@@ -7,6 +7,7 @@
 ## User Preferences
 
 <!-- How the user likes things done. Code style, tools, patterns, communication. -->
+- **AGENTS.md style (2026-05-26):** 用户要求把当前项目学到的信息保存到 `AGENTS.md`，使用中文，并保持格式清晰。
 
 ## Key Learnings
 
@@ -25,9 +26,31 @@
 
 <!-- Mistakes made and corrected. Each entry prevents the same mistake recurring. -->
 <!-- Format: [YYYY-MM-DD] Description of what went wrong and what to do instead. -->
+- **[2026-05-26] RTK + PowerShell cmdlet:** `rtk Get-Content` / `rtk Get-ChildItem` 会失败，因为 RTK 按 PATH 查找可执行文件而不是 PowerShell cmdlet。需要使用 `rtk powershell -NoProfile -Command "<cmdlet ...>"`。
+- **[2026-05-27] PowerShell env vars via RTK:** 给 Playwright 设置 `E2E_BASE_URL` 时用单引号包住整个 PowerShell command：`rtk powershell -NoProfile -Command '$env:E2E_BASE_URL="http://localhost:3001"; npm run test:e2e'`。双引号外层会让 `$env:` 被提前吞掉。
+- **[2026-05-28] SkillX installation:** `https://github.com/zjunlp/SkillX.git` 不是 `skills` CLI 可安装的 Agent Skill；仓库没有 `SKILL.md`，也没有 `pyproject.toml` / `setup.py` / `setup.cfg` / `requirements.txt` / `environment.yml`。不要用 `npx skills add` 反复安装，除非上游新增标准 skill 元数据或先做明确的包装方案。
+- **[2026-05-28] PowerShell pipeline variables via RTK:** 使用 `Where-Object { $_.ProcessId ... }` 这类 PowerShell 管道变量时，外层命令也要用单引号，否则 `$_.` 会被提前展开成 `.ProcessId` 并造成大量 `CommandNotFoundException`。
 
 ## Key Learnings
 
+- **AGENTS.md (2026-05-26):** 根目录 `AGENTS.md` 已作为后续 Agent 的中文协作入口，记录项目概览、目录入口、技术栈、架构事实、风险/合规红线、常用命令、测试策略、OpenWolf 约定、Git 注意事项和待核对点。
+- **PDF Report Output (2026-05-27):** `ReportGeneratorTool` 现在直接返回 `report_pdf` bytes；PDF 生成使用 Pillow 将报告绘制成高清 A4 视觉页面并封装为 PDF，优先加载本机中文字体，避免 Windows 环境缺少 WeasyPrint/GTK/Pango 原生库导致 `libgobject-2.0-0` 加载失败，同时避免最小文本 PDF 难读。
+- **Age Group Risk Input (2026-05-27):** 年龄段需要随 `risk_engine` 输入传入；`RiskAssessor.assess(..., age_group=...)` 会补入 `structured_data.age_group`，规则库 `M019` 对 70+ 年龄段增加医疗风险分，避免慢病老人真实案例被低估为 `可售`。
+- **Overseas Risk Enrichment (2026-05-27):** `structured_enrichment.py` 会从原文/结构化文本识别日本、北海道、出境等关键词并设置 `is_overseas`；规则库 `M020` 用于出境行程医疗可达、语言和理赔不确定性的小幅加分。
+- **Frontend E2E Auth Gate (2026-05-27):** 首页现在被 `AuthGate` 包裹，Playwright E2E 需要 mock `/api/auth/me` 并注入 `silver_travel_auth_token` / `silver_travel_auth_user` 到 localStorage 才能直接测试上传工作台；未登录状态单独测登录/注册按钮。
+- **RiskWorkbench Data Source (2026-05-28):** 首页 `RiskWorkbench` 不能再依赖硬编码指标或占位线路；真实工作台应先读 `/api/itineraries`，再对最近已完成线路补读 `/api/risk-analysis/{id}`，从而生成真实指标、风险信号和评估/报告/行中/Agent 入口。
+- **SRI Reporting Layer (2026-05-28):** 咨询式热力图、管理摘要和 Dashboard 指标应优先从 `silver-travel-risk/backend/app/application/reporting/sri.py` 统一生成，再由报告 API 和前端展示层消费，避免在 PDF、页面和 Dashboard 各自重复拼装风险数据。
+- **Backend Test Bootstrap (2026-05-28):** 某些后端单测即使只验证纯报表逻辑，也会在 import 链路中实例化 `Settings()`；直接跑这类测试前需要先提供 `DATABASE_URL` 环境变量，否则会在收集阶段报 `Field required`。
+- **Enterprise Report JSON (2026-05-28):** `/api/report/{id}` 和 `/api/report/generate/{id}` 的 JSON 输出现在直接复用 `ReportGeneratorTool.execute(...).data["report_json"]`，所以前端页面、HTML/PDF 导出和 API 拿到的是同一份 SILVERSHIELD 报表结构，而不是各自拼装的字段子集。
+- **SILVERSHIELD Sections (2026-05-28):** `report_generator.py` 现在在原始规则引擎结果之上运行时生成 `report_title`、`sri`、`risk_heatmap`、`kri_dashboard`、`scenario_analysis`、`journey_risk_map`、`benchmarking`、`insurance_liability` 等企业级模块；这些字段不落库，属于展示与决策支持层。
+- **Dashboard Feature Split (2026-05-28):** Dashboard 场景代码已迁入 `frontend/src/features/dashboard/`，`RiskWorkbench` 只保留兼容壳；后续新增工作台 UI、hook 和页面状态应优先放在 feature 目录，避免继续把首页组件变成聚合大文件。
+- **Agency SaaS Metrics (2026-05-28):** 机构级 Dashboard 聚合入口是 `GET /api/dashboard/summary`，由 `backend/app/application/dashboard/service.py` 按 `ownership_filter` 和 `agency_id/user_id/admin` 范围汇总组合指标、风险分布、维度均值、告警和最近线路；当前不新增数据库 schema。
+- **Dashboard Remediation Facts (2026-05-28):** Phase 2 开始引入 `remediation_records` 数据库事实表；Dashboard 的整改闭环率和复测通过率应从该表聚合，空数据时标记 `remediation_data_source=database_empty`，不要再用占位推断。
+- **SRI Baseline Segmentation (2026-05-28):** `build_sri_profile` 现在在原有热力图之外输出 `baseline_segmentation` 和 `agency_dimension_comparison`；报告层无机构上下文时走内部基线，Dashboard 最近线路可传入机构维度均值形成数据库事实对比。
+- **Report Artifact Selection (2026-05-28):** `ReportGeneratorTool.execute(..., formats=[...])` 可按调用场景只生成 `json/html/pdf` 中需要的 artifact；JSON API 应避免默认生成 PDF，防止 Dashboard/API 读取报表时承担不必要的 Pillow PDF 成本。
+- **Frontend Navigation Landings (2026-05-27):** 移动端 `MobileNav` 暴露 `/assess` 和 `/live` 顶层入口；这两个路径需要静态 empty-state 页面，动态详情仍在 `/assess/[id]` 和 `/live/[id]`。
+- **Next Dev Cache (2026-05-27):** 如果 Next dev 报 `ENOENT ... .next\\server\\pages\\_document.js` 并导致页面 500，删除生成目录 `silver-travel-risk/frontend/.next` 后重启 dev server 可恢复。
+- **Next Dev Cache Recurrence (2026-05-28):** 该生成缓存问题也可能表现为 `ENOENT ... .next\\server\\vendor-chunks\\lucide-react.js`；处理方式相同：确认进程属于 `silver-travel-risk/frontend`，停止旧 dev 进程，删除 `.next`，再重启对应端口。
 - **MCP Architecture (2026-05-19):** 项目新增 MCP (Model Context Protocol) 工具系统, 三层架构:
   - `MCPClient` — JSON-RPC 2.0 通信层, 通过 stdio 子进程管理 MCP server 生命周期
   - `MCPRouter` — 路由层, 集成 timeout + retry (指数退避, tenacity) + fallback (本地 JSON) + cache (Redis)
@@ -55,3 +78,11 @@
   - WebSocket: ws://host/ws/events?trace_id=xxx, 按 trace_id 精准推送到前端
   - 前端 useAgentEvents hook: 自动连接/重连 (5s), 实时更新 AgentTrace 状态, EventStream 展示最近 100 条事件
   - 事件发射内置在 assess.py 的 _run_pipeline (legacy) 和 _run_langgraph_pipeline (StateGraph) 中, 非阻塞 (失败不影响主流程)
+
+- **SRI as additive architecture (2026-05-28):** 先新增 `sri_profile` 统一报表数据层，再由报告页和 `/dashboard` 消费；不先改数据库 schema，也不先重写规则引擎。
+- **SILVERSHIELD upgrade stays additive (2026-05-28):** 企业咨询式报告升级继续保持“规则引擎不动、数据库不扩列、运行时生成治理层字段”的策略；前端和导出层都围绕同一份生成式报告对象渲染，降低多份模板漂移风险。
+- **Dashboard/SaaS migration stays scene-based (2026-05-28):** 目录重构从页面组件外移开始，以 Dashboard 场景为单位聚合 UI、hook、service、mock 和测试；暂不做全项目目录搬迁，避免在脏工作区制造不可审查的大重构。
+- **Phase 3 SaaS gate (2026-05-28):** Phase 3 已先沉淀为 `docs/superpowers/plans/2026-05-28-phase3-saas.md` 和 `docs/architecture/phase3-saas-system.svg/png`；实现前需要人工确认 `tenant_id` 是否立即成为主 SaaS scope、报告 artifact 是否落文件/对象存储、套餐粒度、用户管理边界和机构基线计算方式。
+- **Worktree base risk (2026-05-28):** 当前 `G:\银发AI项目` 工作区包含大量未提交 Phase 2/Phase C 改动；Phase 3 不能直接从 clean `master` 假设现有 SaaS/SRI 文件都已提交，创建 worktree 前必须确认基线来源。
+- **Phase 3 SaaS decisions confirmed (2026-05-28):** 用户确认从沉淀后的当前状态建分支并提交；Phase 3 立即以 `tenant_id` 作为主 SaaS scope，PDF artifact 落文件/对象存储，套餐为 `starter/pro/enterprise`，租户管理员可以管理用户，机构基线异步计算。
+- **Remediation metrics use additive schema (2026-05-28):** 为闭环率/复测通过率新增独立 `remediation_records` 表，而不是把状态塞进 `risk_reports` JSON；这样保留多次整改/复测留痕，并避免污染规则裁判结果。

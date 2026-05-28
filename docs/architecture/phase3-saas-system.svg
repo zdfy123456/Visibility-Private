@@ -1,0 +1,151 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 860" width="1200" height="860">
+  <style>
+    text { font-family: 'Helvetica Neue', Helvetica, Arial, 'PingFang SC', 'Microsoft YaHei', 'Microsoft JhengHei', 'SimHei', sans-serif; }
+    .title { fill: #111827; font-size: 24px; font-weight: 700; }
+    .layer-title { fill: #374151; font-size: 14px; font-weight: 700; }
+    .node-title { fill: #111827; font-size: 14px; font-weight: 700; }
+    .node-sub { fill: #6b7280; font-size: 12px; }
+    .small { fill: #6b7280; font-size: 11px; }
+  </style>
+  <defs>
+    <marker id="arrow-blue" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#2563eb"/>
+    </marker>
+    <marker id="arrow-green" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#16a34a"/>
+    </marker>
+    <marker id="arrow-purple" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#9333ea"/>
+    </marker>
+    <marker id="arrow-red" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#dc2626"/>
+    </marker>
+  </defs>
+
+  <rect width="1200" height="860" fill="#ffffff"/>
+  <text x="40" y="44" class="title">Phase 3 SaaS 化系统分层架构</text>
+  <text x="40" y="70" class="node-sub">规则引擎继续最终裁判，SRI 作为统一报表数据层，租户配置和报告版本以加法方式接入。</text>
+
+  <rect x="30" y="100" width="1140" height="110" rx="8" fill="#f9fafb" stroke="#d1d5db" stroke-width="1.5"/>
+  <text x="50" y="126" class="layer-title">Client Layer</text>
+  <rect x="70" y="145" width="190" height="46" rx="8" fill="#eff6ff" stroke="#bfdbfe" stroke-width="1.5"/>
+  <text x="165" y="165" text-anchor="middle" class="node-title">Dashboard</text>
+  <text x="165" y="182" text-anchor="middle" class="node-sub">机构指标和基线</text>
+  <rect x="300" y="145" width="190" height="46" rx="8" fill="#eff6ff" stroke="#bfdbfe" stroke-width="1.5"/>
+  <text x="395" y="165" text-anchor="middle" class="node-title">Report View</text>
+  <text x="395" y="182" text-anchor="middle" class="node-sub">版本和导出</text>
+  <rect x="530" y="145" width="190" height="46" rx="8" fill="#eff6ff" stroke="#bfdbfe" stroke-width="1.5"/>
+  <text x="625" y="165" text-anchor="middle" class="node-title">Tenant Admin</text>
+  <text x="625" y="182" text-anchor="middle" class="node-sub">品牌和模板</text>
+  <rect x="760" y="145" width="190" height="46" rx="8" fill="#eff6ff" stroke="#bfdbfe" stroke-width="1.5"/>
+  <text x="855" y="165" text-anchor="middle" class="node-title">Remediation UI</text>
+  <text x="855" y="182" text-anchor="middle" class="node-sub">整改留痕</text>
+
+  <rect x="30" y="245" width="1140" height="110" rx="8" fill="#ffffff" stroke="#d1d5db" stroke-width="1.5"/>
+  <text x="50" y="271" class="layer-title">API and Policy Layer</text>
+  <rect x="70" y="290" width="160" height="46" rx="8" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1.5"/>
+  <text x="150" y="310" text-anchor="middle" class="node-title">Auth</text>
+  <text x="150" y="327" text-anchor="middle" class="node-sub">role + tenant</text>
+  <rect x="270" y="290" width="160" height="46" rx="8" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1.5"/>
+  <text x="350" y="310" text-anchor="middle" class="node-title">Tenants API</text>
+  <text x="350" y="327" text-anchor="middle" class="node-sub">配置和套餐</text>
+  <rect x="470" y="290" width="160" height="46" rx="8" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1.5"/>
+  <text x="550" y="310" text-anchor="middle" class="node-title">Templates API</text>
+  <text x="550" y="327" text-anchor="middle" class="node-sub">机构模板</text>
+  <rect x="670" y="290" width="160" height="46" rx="8" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1.5"/>
+  <text x="750" y="310" text-anchor="middle" class="node-title">Reports API</text>
+  <text x="750" y="327" text-anchor="middle" class="node-sub">版本和导出</text>
+  <rect x="870" y="290" width="160" height="46" rx="8" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1.5"/>
+  <text x="950" y="310" text-anchor="middle" class="node-title">Remediation API</text>
+  <text x="950" y="327" text-anchor="middle" class="node-sub">整改记录</text>
+
+  <rect x="30" y="390" width="1140" height="130" rx="8" fill="#f9fafb" stroke="#d1d5db" stroke-width="1.5"/>
+  <text x="50" y="416" class="layer-title">Application Layer</text>
+  <rect x="70" y="440" width="190" height="52" rx="8" fill="#faf5ff" stroke="#e9d5ff" stroke-width="1.5"/>
+  <text x="165" y="461" text-anchor="middle" class="node-title">Tenant Service</text>
+  <text x="165" y="479" text-anchor="middle" class="node-sub">settings, plan, brand</text>
+  <rect x="300" y="440" width="190" height="52" rx="8" fill="#faf5ff" stroke="#e9d5ff" stroke-width="1.5"/>
+  <text x="395" y="461" text-anchor="middle" class="node-title">Template Registry</text>
+  <text x="395" y="479" text-anchor="middle" class="node-sub">tenant fallback order</text>
+  <rect x="530" y="440" width="190" height="52" rx="8" fill="#faf5ff" stroke="#e9d5ff" stroke-width="1.5"/>
+  <text x="625" y="461" text-anchor="middle" class="node-title">SRI Reporting</text>
+  <text x="625" y="479" text-anchor="middle" class="node-sub">heatmap + baseline</text>
+  <rect x="760" y="440" width="190" height="52" rx="8" fill="#faf5ff" stroke="#e9d5ff" stroke-width="1.5"/>
+  <text x="855" y="461" text-anchor="middle" class="node-title">Versioning</text>
+  <text x="855" y="479" text-anchor="middle" class="node-sub">snapshots + metadata</text>
+  <rect x="990" y="440" width="140" height="52" rx="8" fill="#faf5ff" stroke="#e9d5ff" stroke-width="1.5"/>
+  <text x="1060" y="461" text-anchor="middle" class="node-title">Dashboard</text>
+  <text x="1060" y="479" text-anchor="middle" class="node-sub">tenant metrics</text>
+
+  <rect x="30" y="555" width="1140" height="130" rx="8" fill="#ffffff" stroke="#d1d5db" stroke-width="1.5"/>
+  <text x="50" y="581" class="layer-title">Domain and Rendering Layer</text>
+  <rect x="70" y="605" width="190" height="52" rx="8" fill="#fff7ed" stroke="#fed7aa" stroke-width="1.5"/>
+  <text x="165" y="626" text-anchor="middle" class="node-title">Rule Engine</text>
+  <text x="165" y="644" text-anchor="middle" class="node-sub">final judgment</text>
+  <rect x="300" y="605" width="190" height="52" rx="8" fill="#fff7ed" stroke="#fed7aa" stroke-width="1.5"/>
+  <text x="395" y="626" text-anchor="middle" class="node-title">Report Generator</text>
+  <text x="395" y="644" text-anchor="middle" class="node-sub">json/html/pdf</text>
+  <rect x="530" y="605" width="190" height="52" rx="8" fill="#fff7ed" stroke="#fed7aa" stroke-width="1.5"/>
+  <text x="625" y="626" text-anchor="middle" class="node-title">PDF Composer</text>
+  <text x="625" y="644" text-anchor="middle" class="node-sub">cover, matrix, benchmark</text>
+  <rect x="760" y="605" width="190" height="52" rx="8" fill="#fff7ed" stroke="#fed7aa" stroke-width="1.5"/>
+  <text x="855" y="626" text-anchor="middle" class="node-title">Route Profile</text>
+  <text x="855" y="644" text-anchor="middle" class="node-sub">线路画像</text>
+  <rect x="990" y="605" width="140" height="52" rx="8" fill="#fff7ed" stroke="#fed7aa" stroke-width="1.5"/>
+  <text x="1060" y="626" text-anchor="middle" class="node-title">Remediation</text>
+  <text x="1060" y="644" text-anchor="middle" class="node-sub">before/after</text>
+
+  <rect x="30" y="720" width="1140" height="100" rx="8" fill="#f9fafb" stroke="#d1d5db" stroke-width="1.5"/>
+  <text x="50" y="746" class="layer-title">Data Layer</text>
+  <ellipse cx="150" cy="778" rx="65" ry="16" fill="#f0fdf4" stroke="#86efac" stroke-width="1.5"/>
+  <rect x="85" y="778" width="130" height="30" fill="#f0fdf4" stroke="none"/>
+  <line x1="85" y1="778" x2="85" y2="808" stroke="#86efac" stroke-width="1.5"/>
+  <line x1="215" y1="778" x2="215" y2="808" stroke="#86efac" stroke-width="1.5"/>
+  <ellipse cx="150" cy="808" rx="65" ry="16" fill="#dcfce7" stroke="#86efac" stroke-width="1.5"/>
+  <text x="150" y="797" text-anchor="middle" class="node-title">Core Tables</text>
+  <text x="150" y="814" text-anchor="middle" class="small">users, itineraries, reports</text>
+  <rect x="280" y="760" width="160" height="48" rx="8" fill="#f0fdf4" stroke="#86efac" stroke-width="1.5"/>
+  <text x="360" y="780" text-anchor="middle" class="node-title">tenants</text>
+  <text x="360" y="797" text-anchor="middle" class="small">settings, plan, brand</text>
+  <rect x="480" y="760" width="160" height="48" rx="8" fill="#f0fdf4" stroke="#86efac" stroke-width="1.5"/>
+  <text x="560" y="780" text-anchor="middle" class="node-title">templates</text>
+  <text x="560" y="797" text-anchor="middle" class="small">section config</text>
+  <rect x="680" y="760" width="160" height="48" rx="8" fill="#f0fdf4" stroke="#86efac" stroke-width="1.5"/>
+  <text x="760" y="780" text-anchor="middle" class="node-title">baselines</text>
+  <text x="760" y="797" text-anchor="middle" class="small">机构对标</text>
+  <rect x="880" y="760" width="110" height="48" rx="8" fill="#f0fdf4" stroke="#86efac" stroke-width="1.5"/>
+  <text x="935" y="780" text-anchor="middle" class="node-title">versions</text>
+  <text x="935" y="797" text-anchor="middle" class="small">snapshots</text>
+  <rect x="1030" y="760" width="110" height="48" rx="8" fill="#f0fdf4" stroke="#86efac" stroke-width="1.5"/>
+  <text x="1085" y="780" text-anchor="middle" class="node-title">traces</text>
+  <text x="1085" y="797" text-anchor="middle" class="small">整改留痕</text>
+
+  <path d="M395 191 L395 290" stroke="#2563eb" stroke-width="1.8" fill="none" marker-end="url(#arrow-blue)"/>
+  <path d="M625 191 L550 290" stroke="#2563eb" stroke-width="1.8" fill="none" marker-end="url(#arrow-blue)"/>
+  <path d="M855 191 L950 290" stroke="#2563eb" stroke-width="1.8" fill="none" marker-end="url(#arrow-blue)"/>
+  <path d="M350 336 L165 440" stroke="#9333ea" stroke-width="1.8" fill="none" marker-end="url(#arrow-purple)"/>
+  <path d="M550 336 L395 440" stroke="#9333ea" stroke-width="1.8" fill="none" marker-end="url(#arrow-purple)"/>
+  <path d="M750 336 L625 440" stroke="#9333ea" stroke-width="1.8" fill="none" marker-end="url(#arrow-purple)"/>
+  <path d="M750 336 L855 440" stroke="#9333ea" stroke-width="1.8" fill="none" marker-end="url(#arrow-purple)"/>
+  <path d="M950 336 L1060 605" stroke="#9333ea" stroke-width="1.8" fill="none" marker-end="url(#arrow-purple)"/>
+  <path d="M165 605 L625 440" stroke="#dc2626" stroke-width="2.2" fill="none" marker-end="url(#arrow-red)"/>
+  <path d="M625 492 L395 605" stroke="#16a34a" stroke-width="2.0" fill="none" marker-end="url(#arrow-green)"/>
+  <path d="M395 605 L625 605" stroke="#16a34a" stroke-width="2.0" fill="none" marker-end="url(#arrow-green)"/>
+  <path d="M395 492 L560 760" stroke="#16a34a" stroke-width="1.8" fill="none" marker-end="url(#arrow-green)"/>
+  <path d="M165 492 L360 760" stroke="#16a34a" stroke-width="1.8" fill="none" marker-end="url(#arrow-green)"/>
+  <path d="M855 492 L935 760" stroke="#16a34a" stroke-width="1.8" fill="none" marker-end="url(#arrow-green)"/>
+  <path d="M855 657 L935 760" stroke="#16a34a" stroke-width="1.8" fill="none" marker-end="url(#arrow-green)"/>
+  <path d="M1060 657 L1085 760" stroke="#16a34a" stroke-width="1.8" fill="none" marker-end="url(#arrow-green)"/>
+  <path d="M1060 492 L760 760" stroke="#16a34a" stroke-width="1.8" fill="none" marker-end="url(#arrow-green)"/>
+
+  <g transform="translate(42, 828)">
+    <line x1="0" y1="8" x2="32" y2="8" stroke="#2563eb" stroke-width="1.8" marker-end="url(#arrow-blue)"/>
+    <text x="42" y="12" class="small">client request</text>
+    <line x1="150" y1="8" x2="182" y2="8" stroke="#9333ea" stroke-width="1.8" marker-end="url(#arrow-purple)"/>
+    <text x="192" y="12" class="small">application call</text>
+    <line x1="320" y1="8" x2="352" y2="8" stroke="#16a34a" stroke-width="1.8" marker-end="url(#arrow-green)"/>
+    <text x="362" y="12" class="small">data/artifact flow</text>
+    <line x1="510" y1="8" x2="542" y2="8" stroke="#dc2626" stroke-width="2.2" marker-end="url(#arrow-red)"/>
+    <text x="552" y="12" class="small">rule judgment remains final</text>
+  </g>
+</svg>

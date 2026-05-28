@@ -496,6 +496,1151 @@
       "related_bugs": [],
       "occurrences": 2,
       "last_seen": "2026-05-19T07:26:48.000Z"
+    },
+    {
+      "id": "bug-032",
+      "timestamp": "2026-05-19T08:16:13.494Z",
+      "error_message": "Type error",
+      "file": "silver-travel-risk/frontend/src/lib/types.ts",
+      "root_cause": "Missing or incorrect type annotation",
+      "fix": "Added type assertion/annotation",
+      "tags": [
+        "auto-detected",
+        "type-fix",
+        "ts"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-05-19T08:16:13.494Z"
+    },
+    {
+      "id": "bug-033",
+      "timestamp": "2026-05-19T08:20:04.838Z",
+      "error_message": "Wrong reference: object should be Any",
+      "file": "silver-travel-risk/backend/app/agent/base.py",
+      "root_cause": "Used \"object\" instead of \"Any\"",
+      "fix": "Changed object → Any",
+      "tags": [
+        "auto-detected",
+        "wrong-reference",
+        "py"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-05-19T08:20:04.838Z"
+    },
+    {
+      "id": "bug-034",
+      "timestamp": "2026-05-19T08:20:55.123Z",
+      "error_message": "Significant refactor of ",
+      "file": "silver-travel-risk/frontend/src/hooks/useUpload.ts",
+      "root_cause": "13 lines replaced/restructured",
+      "fix": "Rewrote 43→28 lines (13 removed)",
+      "tags": [
+        "auto-detected",
+        "refactor",
+        "ts"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-05-19T08:20:55.123Z"
+    },
+    {
+      "id": "bug-035",
+      "timestamp": "2026-05-19T08:25:17.168Z",
+      "error_message": "Significant refactor of ",
+      "file": "silver-travel-risk/backend/app/api/assess.py",
+      "root_cause": "3 lines replaced/restructured",
+      "fix": "Rewrote 10→8 lines (3 removed) | Also: rules_path = FSPath(__file__).parent.parent.parent; registry = _build_tool_registry(rules_path=rules_p",
+      "tags": [
+        "auto-detected",
+        "refactor",
+        "py"
+      ],
+      "related_bugs": [],
+      "occurrences": 2,
+      "last_seen": "2026-05-19T08:26:08.577Z"
+    },
+    {
+      "id": "bug-036",
+      "timestamp": "2026-05-19T08:28:00.414Z",
+      "error_message": "Type error",
+      "file": "silver-travel-risk/frontend/src/services/agent.service.ts",
+      "root_cause": "Missing or incorrect type annotation",
+      "fix": "Added type assertion/annotation",
+      "tags": [
+        "auto-detected",
+        "type-fix",
+        "ts"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-05-19T08:28:00.414Z"
+    },
+    {
+      "id": "bug-037",
+      "timestamp": "2026-05-19T08:32:39.530Z",
+      "error_message": "Wrong reference: upload_router should be auth_router",
+      "file": "silver-travel-risk/backend/app/main.py",
+      "root_cause": "Used \"upload_router\" instead of \"auth_router\"",
+      "fix": "Changed upload_router → auth_router",
+      "tags": [
+        "auto-detected",
+        "wrong-reference",
+        "py"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-05-19T08:32:39.530Z"
+    },
+    {
+      "id": "bug-038",
+      "timestamp": "2026-05-19T08:38:49.532Z",
+      "error_message": "Wrong reference: EmailStr should be field_validator",
+      "file": "silver-travel-risk/backend/app/api/auth.py",
+      "root_cause": "Used \"EmailStr\" instead of \"field_validator\"",
+      "fix": "Changed EmailStr → field_validator",
+      "tags": [
+        "auto-detected",
+        "wrong-reference",
+        "py"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-05-19T08:38:49.532Z"
+    },
+    {
+      "id": "bug-039",
+      "timestamp": "2026-05-19T08:39:05.921Z",
+      "error_message": "Significant refactor of ",
+      "file": "silver-travel-risk/backend/app/api/auth.py",
+      "root_cause": "2 lines replaced/restructured",
+      "fix": "Rewrote 8→24 lines (2 removed)",
+      "tags": [
+        "auto-detected",
+        "refactor",
+        "py"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-05-19T08:39:05.921Z"
+    },
+    {
+      "id": "bug-040",
+      "timestamp": "2026-05-19T08:40:21.669Z",
+      "error_message": "Missing await",
+      "file": "silver-travel-risk/backend/app/api/assess.py",
+      "root_cause": "Async call without await — returned Promise instead of value",
+      "fix": "Added await to async call",
+      "tags": [
+        "auto-detected",
+        "async-fix",
+        "py"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-05-19T08:40:21.669Z"
+    },
+    {
+      "id": "bug-041",
+      "timestamp": "2026-05-19T08:41:34.392Z",
+      "error_message": "Significant refactor of ",
+      "file": "silver-travel-risk/backend/data/agent_config.yaml",
+      "root_cause": "3 lines replaced/restructured",
+      "fix": "Rewrote 9→19 lines (3 removed)",
+      "tags": [
+        "auto-detected",
+        "refactor",
+        "yaml"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-05-19T08:41:34.392Z"
+    },
+    {
+      "id": "bug-042",
+      "timestamp": "2026-05-19T08:41:42.671Z",
+      "error_message": "Null/undefined access in ",
+      "file": "silver-travel-risk/frontend/src/tests/setup.ts",
+      "root_cause": "Property access on potentially null/undefined value",
+      "fix": "Added null safety (optional chaining or null check)",
+      "tags": [
+        "auto-detected",
+        "null-safety",
+        "ts"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-05-19T08:41:42.671Z"
+    },
+    {
+      "id": "bug-043",
+      "timestamp": "2026-05-19T08:42:24.589Z",
+      "error_message": "Incorrect value in code",
+      "file": "silver-travel-risk/frontend/e2e/golden-path.spec.ts",
+      "root_cause": "Had \"info\"",
+      "fix": "Changed to \"@playwright/test\"",
+      "tags": [
+        "auto-detected",
+        "wrong-value",
+        "ts"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-05-19T08:42:24.589Z"
+    },
+    {
+      "id": "bug-044",
+      "timestamp": "2026-05-19T08:43:24.970Z",
+      "error_message": "Incorrect value in code",
+      "file": "silver-travel-risk/frontend/vitest.config.ts",
+      "root_cause": "Had \"./src/tests/setup.ts\"",
+      "fix": "Changed to \"./src/tests/setup.storage.ts\"",
+      "tags": [
+        "auto-detected",
+        "wrong-value",
+        "ts"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-05-19T08:43:24.970Z"
+    },
+    {
+      "id": "bug-045",
+      "timestamp": "2026-05-19T08:43:48.740Z",
+      "error_message": "Significant refactor of ",
+      "file": "C:/Users/Administrator/.claude/projects/g----AI--/memory/project-silver-risk-technical-debt.md",
+      "root_cause": "9 lines replaced/restructured",
+      "fix": "Rewrote 23→13 lines (9 removed)",
+      "tags": [
+        "auto-detected",
+        "refactor",
+        "md"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-05-19T08:43:48.740Z"
+    },
+    {
+      "id": "bug-046",
+      "timestamp": "2026-05-19T08:43:49.835Z",
+      "error_message": "Significant refactor of ",
+      "file": "silver-travel-risk/frontend/src/tests/setup.ts",
+      "root_cause": "14 lines replaced/restructured",
+      "fix": "Rewrote 20→4 lines (14 removed)",
+      "tags": [
+        "auto-detected",
+        "refactor",
+        "ts"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-05-19T08:43:49.835Z"
+    },
+    {
+      "id": "bug-047",
+      "timestamp": "2026-05-19T08:46:47.389Z",
+      "error_message": "Type error",
+      "file": "silver-travel-risk/frontend/src/lib/types.ts",
+      "root_cause": "Missing or incorrect type annotation",
+      "fix": "Added type assertion/annotation",
+      "tags": [
+        "auto-detected",
+        "type-fix",
+        "ts"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-05-19T08:46:47.389Z"
+    },
+    {
+      "id": "bug-048",
+      "timestamp": "2026-05-19T08:48:59.204Z",
+      "error_message": "CSS fix: trace",
+      "file": "silver-travel-risk/frontend/src/components/__tests__/RealtimeAgentTraceView.test.tsx",
+      "root_cause": "trace: null, → { ...mockAgentTrace, steps: [], overall_status: \"pending\"",
+      "fix": "Changed trace: null, → { ...mockAgentTrace, steps: [], overall_status: \"pending\"",
+      "tags": [
+        "auto-detected",
+        "style-fix",
+        "tsx"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-05-19T08:48:59.204Z"
+    },
+    {
+      "id": "bug-049",
+      "timestamp": "2026-05-19T08:50:58.367Z",
+      "error_message": "Incorrect value in code",
+      "file": "silver-travel-risk/frontend/src/services/__tests__/agent.service.test.ts",
+      "root_cause": "Had \"idle\"",
+      "fix": "Changed to \"running\"",
+      "tags": [
+        "auto-detected",
+        "wrong-value",
+        "ts"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-05-19T08:50:58.367Z"
+    },
+    {
+      "id": "bug-050",
+      "timestamp": "2026-05-19T08:57:15.508Z",
+      "error_message": "Missing await",
+      "file": "silver-travel-risk/backend/tests/conftest.py",
+      "root_cause": "Async call without await — returned Promise instead of value",
+      "fix": "Added await to async call",
+      "tags": [
+        "auto-detected",
+        "async-fix",
+        "py"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-05-19T08:57:15.508Z"
+    },
+    {
+      "id": "bug-051",
+      "timestamp": "2026-05-19T09:00:10.341Z",
+      "error_message": "Significant refactor of ",
+      "file": "silver-travel-risk/backend/tests/test_supervisor_integration.py",
+      "root_cause": "3 lines replaced/restructured",
+      "fix": "Rewrote 3→6 lines (3 removed) | Also: reg.register(mock_tool_structured_data, name=\"llm_; reg.register(mock_tool_risk_with_kill_rule, name=\" | Also: reg.register(mock_extractor, name=\"llm_extractor\"); reg.register(mock_risk, name=\"risk_engine\")",
+      "tags": [
+        "auto-detected",
+        "refactor",
+        "py"
+      ],
+      "related_bugs": [],
+      "occurrences": 3,
+      "last_seen": "2026-05-19T09:01:02.895Z"
+    },
+    {
+      "id": "bug-052",
+      "timestamp": "2026-05-19T09:08:06.442Z",
+      "error_message": "Incorrect value in code",
+      "file": "silver-travel-risk/frontend/src/components/FileUpload.tsx",
+      "root_cause": "Had \"cursor-pointer px-3 py-1.5 text-sm\"",
+      "fix": "Changed to \"cursor-pointer px-4 py-2.5 text-sm min-h-[44px] f",
+      "tags": [
+        "auto-detected",
+        "wrong-value",
+        "tsx"
+      ],
+      "related_bugs": [],
+      "occurrences": 3,
+      "last_seen": "2026-05-19T09:08:37.822Z"
+    },
+    {
+      "id": "bug-053",
+      "timestamp": "2026-05-19T09:24:52.141Z",
+      "error_message": "Wrong return value",
+      "file": "silver-travel-risk/backend/tests/conftest.py",
+      "root_cause": "Was returning: []",
+      "fix": "Now returns: ([], 0)",
+      "tags": [
+        "auto-detected",
+        "return-value",
+        "py"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-05-19T09:24:52.141Z"
+    },
+    {
+      "id": "bug-054",
+      "timestamp": "2026-05-21T03:29:41.971Z",
+      "error_message": "Wrong reference: assess_router should be upload_input_router",
+      "file": "silver-travel-risk/backend/app/main.py",
+      "root_cause": "Used \"assess_router\" instead of \"upload_input_router\"",
+      "fix": "Changed assess_router → upload_input_router",
+      "tags": [
+        "auto-detected",
+        "wrong-reference",
+        "py"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-05-21T03:29:41.971Z"
+    },
+    {
+      "id": "bug-055",
+      "timestamp": "2026-05-21T03:32:39.531Z",
+      "error_message": "Type error",
+      "file": "silver-travel-risk/frontend/src/lib/types.ts",
+      "root_cause": "Missing or incorrect type annotation",
+      "fix": "Added type assertion/annotation",
+      "tags": [
+        "auto-detected",
+        "type-fix",
+        "ts"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-05-21T03:32:39.531Z"
+    },
+    {
+      "id": "bug-056",
+      "timestamp": "2026-05-21T04:24:48.021Z",
+      "error_message": "Incorrect value in code",
+      "file": "silver-travel-risk/frontend/src/lib/types.ts",
+      "root_cause": "Had \"assessing\"",
+      "fix": "Changed to \"done\"",
+      "tags": [
+        "auto-detected",
+        "wrong-value",
+        "ts"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-05-21T04:24:48.021Z"
+    },
+    {
+      "id": "bug-057",
+      "timestamp": "2026-05-21T04:25:10.926Z",
+      "error_message": "Incorrect value in code",
+      "file": "silver-travel-risk/frontend/src/hooks/useUpload.ts",
+      "root_cause": "Had \"assessing\"",
+      "fix": "Changed to \"done\"",
+      "tags": [
+        "auto-detected",
+        "wrong-value",
+        "ts"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-05-21T04:25:10.926Z"
+    },
+    {
+      "id": "bug-058",
+      "timestamp": "2026-05-21T04:25:46.515Z",
+      "error_message": "CSS fix: status, key",
+      "file": "silver-travel-risk/frontend/src/components/ProcessingStatus.tsx",
+      "root_cause": "status: \"idle\" | \"uploading\" | \"assessing\" | \"done\" | \"error\" → UploadStatus; key: \"done\", label: \"完成\" → \"done\", label: \"AI 解析与风险评估\"",
+      "fix": "Changed status: \"idle\" | \"uploading\" | \"assessing\" | \"done\" | \"error\" → UploadStatus; key: \"done\", label: \"完成\" → \"done\", label: \"AI 解析与风险评估\"",
+      "tags": [
+        "auto-detected",
+        "style-fix",
+        "tsx"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-05-21T04:25:46.515Z"
+    },
+    {
+      "id": "bug-059",
+      "timestamp": "2026-05-21T06:46:41.868Z",
+      "error_message": "Significant refactor of ",
+      "file": "silver-travel-risk/backend/app/api/assess.py",
+      "root_cause": "2 lines replaced/restructured",
+      "fix": "Rewrote 7→17 lines (2 removed)",
+      "tags": [
+        "auto-detected",
+        "refactor",
+        "py"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-05-21T06:46:41.868Z"
+    },
+    {
+      "id": "bug-060",
+      "timestamp": "2026-05-21T06:47:54.263Z",
+      "error_message": "Missing await",
+      "file": "silver-travel-risk/backend/app/main.py",
+      "root_cause": "Async call without await — returned Promise instead of value",
+      "fix": "Added await to async call",
+      "tags": [
+        "auto-detected",
+        "async-fix",
+        "py"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-05-21T06:47:54.263Z"
+    },
+    {
+      "id": "bug-061",
+      "timestamp": "2026-05-21T06:48:33.115Z",
+      "error_message": "Significant refactor of ",
+      "file": "silver-travel-risk/backend/app/main.py",
+      "root_cause": "12 lines replaced/restructured",
+      "fix": "Rewrote 17→4 lines (12 removed)",
+      "tags": [
+        "auto-detected",
+        "refactor",
+        "py"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-05-21T06:48:33.115Z"
+    },
+    {
+      "id": "bug-062",
+      "timestamp": "2026-05-21T08:01:50.074Z",
+      "error_message": "Wrong reference: APIResponse should be user",
+      "file": "silver-travel-risk/backend/app/api/live.py",
+      "root_cause": "Used \"APIResponse\" instead of \"user\"",
+      "fix": "Changed APIResponse → user",
+      "tags": [
+        "auto-detected",
+        "wrong-reference",
+        "py"
+      ],
+      "related_bugs": [],
+      "occurrences": 2,
+      "last_seen": "2026-05-21T08:01:51.302Z"
+    },
+    {
+      "id": "bug-063",
+      "timestamp": "2026-05-21T08:03:17.436Z",
+      "error_message": "Wrong reference: Word should be user",
+      "file": "silver-travel-risk/backend/app/api/upload_input.py",
+      "root_cause": "Used \"Word\" instead of \"user\"",
+      "fix": "Changed Word → user",
+      "tags": [
+        "auto-detected",
+        "wrong-reference",
+        "py"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-05-21T08:03:17.436Z"
+    },
+    {
+      "id": "bug-064",
+      "timestamp": "2026-05-21T08:07:25.848Z",
+      "error_message": "Missing await",
+      "file": "silver-travel-risk/backend/app/api/assess.py",
+      "root_cause": "Async call without await — returned Promise instead of value",
+      "fix": "Added await to async call | Also: raw_text, pii_audit = strip_pii_with_audit(; item.raw_text or \"\",",
+      "tags": [
+        "auto-detected",
+        "async-fix",
+        "py"
+      ],
+      "related_bugs": [],
+      "occurrences": 2,
+      "last_seen": "2026-05-21T08:07:55.833Z"
+    },
+    {
+      "id": "bug-065",
+      "timestamp": "2026-05-21T08:07:30.046Z",
+      "error_message": "Significant refactor of ",
+      "file": "silver-travel-risk/backend/app/services/llm_extractor.py",
+      "root_cause": "2 lines replaced/restructured",
+      "fix": "Rewrote 8→15 lines (2 removed)",
+      "tags": [
+        "auto-detected",
+        "refactor",
+        "py"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-05-21T08:07:30.046Z"
+    },
+    {
+      "id": "bug-066",
+      "timestamp": "2026-05-21T08:09:22.263Z",
+      "error_message": "Incorrect value in code",
+      "file": "silver-travel-risk/backend/app/api/__init__.py",
+      "root_cause": "Had \"assess_router\"",
+      "fix": "Changed to \"admin_router\"",
+      "tags": [
+        "auto-detected",
+        "wrong-value",
+        "py"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-05-21T08:09:22.263Z"
+    },
+    {
+      "id": "bug-067",
+      "timestamp": "2026-05-21T08:09:45.515Z",
+      "error_message": "Wrong reference: auth_router should be admin_router",
+      "file": "silver-travel-risk/backend/app/main.py",
+      "root_cause": "Used \"auth_router\" instead of \"admin_router\"",
+      "fix": "Changed auth_router → admin_router",
+      "tags": [
+        "auto-detected",
+        "wrong-reference",
+        "py"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-05-21T08:09:45.515Z"
+    },
+    {
+      "id": "bug-068",
+      "timestamp": "2026-05-21T08:10:09.913Z",
+      "error_message": "Missing await",
+      "file": "silver-travel-risk/backend/app/api/live.py",
+      "root_cause": "Async call without await — returned Promise instead of value",
+      "fix": "Added await to async call | Also: # 持久化快照 (DB + Redis); await _cache_and_persist(db, snapshot) | Also: snapshot_dicts = await _load_snapshots(itinerary_id); snapshots = [RiskSnapshot(**s) for s in snapshot_dicts] | Also: await _persist_snapshot(db if 'db' in dir() else None, snap)",
+      "tags": [
+        "auto-detected",
+        "async-fix",
+        "py"
+      ],
+      "related_bugs": [],
+      "occurrences": 4,
+      "last_seen": "2026-05-21T08:10:50.021Z"
+    },
+    {
+      "id": "bug-069",
+      "timestamp": "2026-05-21T08:47:54.606Z",
+      "error_message": "Wrong reference: auth_router should be feature_flags_router",
+      "file": "silver-travel-risk/backend/app/main.py",
+      "root_cause": "Used \"auth_router\" instead of \"feature_flags_router\"",
+      "fix": "Changed auth_router → feature_flags_router",
+      "tags": [
+        "auto-detected",
+        "wrong-reference",
+        "py"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-05-21T08:47:54.606Z"
+    },
+    {
+      "id": "bug-070",
+      "timestamp": "2026-05-21T12:02:28.007Z",
+      "error_message": "Incorrect value in code",
+      "file": "silver-travel-risk/docker-compose.yml",
+      "root_cause": "Had \"5432:5432\"",
+      "fix": "Changed to \"5433:5432\"",
+      "tags": [
+        "auto-detected",
+        "wrong-value",
+        "yml"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-05-21T12:02:28.007Z"
+    },
+    {
+      "id": "bug-071",
+      "timestamp": "2026-05-21T12:04:31.329Z",
+      "error_message": "Incorrect value in code",
+      "file": "silver-travel-risk/backend/migrations/versions/003_users.py",
+      "root_cause": "Had \"002_rag_tables\"",
+      "fix": "Changed to \"002_rag\"",
+      "tags": [
+        "auto-detected",
+        "wrong-value",
+        "py"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-05-21T12:04:31.329Z"
+    },
+    {
+      "id": "bug-072",
+      "timestamp": "2026-05-22T03:54:56.858Z",
+      "error_message": "Wrong reference: http should be api",
+      "file": "silver-travel-risk/docker-compose.yml",
+      "root_cause": "Used \"http\" instead of \"api\"",
+      "fix": "Changed http → api",
+      "tags": [
+        "auto-detected",
+        "wrong-reference",
+        "yml"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-05-22T03:54:56.858Z"
+    },
+    {
+      "id": "bug-073",
+      "timestamp": "2026-05-22T04:06:43.037Z",
+      "error_message": "Incorrect value in code",
+      "file": "silver-travel-risk/backend/app/agent/langgraph_orchestrator.py",
+      "root_cause": "Had \"report\"",
+      "fix": "Changed to \"generate_report\"",
+      "tags": [
+        "auto-detected",
+        "wrong-value",
+        "py"
+      ],
+      "related_bugs": [],
+      "occurrences": 4,
+      "last_seen": "2026-05-22T04:07:26.483Z"
+    },
+    {
+      "id": "bug-074",
+      "timestamp": "2026-05-26T21:42:55.8332068+08:00",
+      "error_message": "rtk: Failed to resolve 'Get-Content' via PATH, falling back to direct exec: Binary 'Get-Content' not found on PATH",
+      "file": "C:/Users/Administrator/.codex/RTK.md",
+      "root_cause": "RTK resolves executable names via PATH and does not execute PowerShell cmdlets directly.",
+      "fix": "Use rtk powershell -NoProfile -Command \"<PowerShell cmdlet>\" for PowerShell cmdlets.",
+      "tags": [
+        "rtk",
+        "powershell",
+        "command-failure"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-05-26T21:42:55.8332068+08:00"
+    },
+    {
+      "id": "bug-075",
+      "timestamp": "2026-05-27T11:35:43.4891035+08:00",
+      "error_message": "OSError: cannot load library 'libgobject-2.0-0': error 0x7e",
+      "file": "silver-travel-risk/backend/app/services/report_generator.py",
+      "root_cause": "WeasyPrint is installed but the Windows runtime is missing GTK/Pango native libraries, so HTML-to-PDF rendering fails in this environment.",
+      "fix": "Added a pure Python PDF renderer that writes a valid CJK text PDF without external native libraries.",
+      "tags": [
+        "pdf",
+        "weasyprint",
+        "windows",
+        "report-generator"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-05-27T11:35:43.4891035+08:00"
+    },
+    {
+      "id": "bug-076",
+      "timestamp": "2026-05-27T11:35:43.4891035+08:00",
+      "error_message": "慢性病风险等级应为 ['风险可控', '高风险'] 之一，实际 可售",
+      "file": "silver-travel-risk/backend/app/agent/risk_engine_tool.py",
+      "root_cause": "The assessment pipeline stored age_group on Itinerary state but did not pass it into the rule engine input, and rules.yaml had no age-group medical risk rule.",
+      "fix": "Propagated age_group into risk_engine calls and added YAML rule M019 for 70+ medical risk scoring.",
+      "tags": [
+        "risk-engine",
+        "age-group",
+        "rules-yaml",
+        "under-scoring"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-05-27T11:35:43.4891035+08:00"
+    },
+    {
+      "id": "bug-077",
+      "timestamp": "2026-05-27T11:35:43.4891035+08:00",
+      "error_message": "assert 25 <= 23.55",
+      "file": "silver-travel-risk/backend/data/rules.yaml",
+      "root_cause": "The overseas senior fixture had no explicit overseas risk field and the rule library had no small medical-risk adjustment for outbound travel uncertainty.",
+      "fix": "Added is_overseas enrichment/fixture data and YAML rule M020 for outbound travel medical uncertainty.",
+      "tags": [
+        "risk-engine",
+        "overseas",
+        "rules-yaml",
+        "under-scoring"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-05-27T11:35:43.4891035+08:00"
+    },
+    {
+      "id": "bug-078",
+      "timestamp": "2026-05-27T11:51:35.3656694+08:00",
+      "error_message": "PDF的内容都不清楚怎么看",
+      "file": "silver-travel-risk/backend/app/services/report_generator.py",
+      "root_cause": "The first pure-Python PDF renderer emitted a minimal text PDF with weak visual hierarchy and poor line wrapping, making the report hard to read.",
+      "fix": "Replaced the PDF renderer with a Pillow-based high-resolution A4 visual report using local Chinese fonts, score bars, cards, clearer spacing, and then expanded it into an 8-page premium deliverable.",
+      "tags": [
+        "pdf",
+        "readability",
+        "report-generator",
+        "pillow"
+      ],
+      "related_bugs": [
+        "bug-075"
+      ],
+      "occurrences": 2,
+      "last_seen": "2026-05-27T22:14:32+08:00"
+    },
+    {
+      "id": "bug-079",
+      "timestamp": "2026-05-27T16:44:00+08:00",
+      "error_message": "Failed to load resource: the server responded with a status of 404 (Not Found) @ /favicon.ico and /icon-192.png",
+      "file": "silver-travel-risk/frontend/public/manifest.json",
+      "root_cause": "The app manifest and metadata referenced icon assets that did not exist in public/.",
+      "fix": "Added public/icon.svg and updated manifest plus app metadata to reference the existing SVG icon.",
+      "tags": [
+        "frontend",
+        "playwright",
+        "console-error",
+        "pwa-icons"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-05-27T16:44:00+08:00"
+    },
+    {
+      "id": "bug-080",
+      "timestamp": "2026-05-27T16:44:00+08:00",
+      "error_message": "Mobile navigation links /assess and /live had no usable landing pages without an itinerary id.",
+      "file": "silver-travel-risk/frontend/src/app/assess/page.tsx",
+      "root_cause": "MobileNav included generic /assess and /live links, but only dynamic /assess/[id] and /live/[id] pages existed.",
+      "fix": "Added static /assess and /live empty-state landing pages that route users back to upload.",
+      "tags": [
+        "frontend",
+        "playwright",
+        "navigation",
+        "mobile"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-05-27T16:44:00+08:00"
+    },
+    {
+      "id": "bug-081",
+      "timestamp": "2026-05-27T16:44:00+08:00",
+      "error_message": "GET /api/report/{id} success:true,data:null rendered 加载报告失败 instead of 报告不存在.",
+      "file": "silver-travel-risk/frontend/src/services/report.service.ts",
+      "root_cause": "ReportService treated any null data as a failed service result even when the API response itself was successful.",
+      "fix": "Changed getReport to return ok:true with nullable data so ReportView can render its existing empty state.",
+      "tags": [
+        "frontend",
+        "playwright",
+        "empty-state",
+        "report"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-05-27T16:44:00+08:00"
+    },
+    {
+      "id": "bug-082",
+      "timestamp": "2026-05-27T16:44:00+08:00",
+      "error_message": "After registering and clicking 退出, the auth gate returned to 注册并继续 instead of 登录并继续.",
+      "file": "silver-travel-risk/frontend/src/components/AuthGate.tsx",
+      "root_cause": "logout cleared the user session but preserved the current auth mode.",
+      "fix": "Reset auth mode to login during logout.",
+      "tags": [
+        "frontend",
+        "playwright",
+        "auth",
+        "logout"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-05-27T16:44:00+08:00"
+    },
+    {
+      "id": "bug-083",
+      "timestamp": "2026-05-27T16:44:00+08:00",
+      "error_message": "Age-group SelectTrigger had no stable accessible name for Playwright getByRole('combobox').",
+      "file": "silver-travel-risk/frontend/src/features/assessment/FileUpload.tsx",
+      "root_cause": "The Radix select trigger relied on placeholder text instead of an explicit accessible label.",
+      "fix": "Added aria-label=\"年龄段\" to the SelectTrigger and updated the Playwright locator.",
+      "tags": [
+        "frontend",
+        "playwright",
+        "accessibility",
+        "select"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-05-27T16:44:00+08:00"
+    },
+    {
+      "id": "bug-084",
+      "timestamp": "2026-05-27T16:44:00+08:00",
+      "error_message": "Error: ENOENT: no such file or directory, open 'G:\\银发AI项目\\silver-travel-risk\\frontend\\.next\\server\\pages\\_document.js'",
+      "file": "silver-travel-risk/frontend/.next",
+      "root_cause": "A stale or partial Next.js generated cache caused the dev server to return 500 for app routes.",
+      "fix": "Stopped the local dev server, deleted the generated .next directory, and restarted Next on the affected port.",
+      "tags": [
+        "frontend",
+        "nextjs",
+        "dev-server",
+        "generated-cache"
+      ],
+      "related_bugs": [],
+      "occurrences": 2,
+      "last_seen": "2026-05-28T13:49:00+08:00"
+    },
+    {
+      "id": "bug-085",
+      "timestamp": "2026-05-28T12:16:00+08:00",
+      "error_message": "旅行社银发线路风控工作台其他功能只显示，并不能使用",
+      "file": "silver-travel-risk/frontend/src/components/RiskWorkbench.tsx",
+      "root_cause": "The homepage workbench rendered hard-coded metrics, placeholder routes, and fake queue data without consuming itinerary or assessment APIs, so only the upload area had real behavior.",
+      "fix": "Replaced static workbench arrays with real itinerary-driven data from /api/itineraries and recent completed assessments, and added direct links into assess, report, live, and agent pages.",
+      "tags": [
+        "frontend",
+        "dashboard",
+        "workbench",
+        "placeholder-data"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-05-28T12:16:00+08:00"
+    },
+    {
+      "id": "bug-086",
+      "timestamp": "2026-05-28T12:15:00+08:00",
+      "error_message": "RiskWorkbench test failed because findByText('九寨沟5日游') matched multiple rendered instances.",
+      "file": "silver-travel-risk/frontend/src/components/__tests__/RiskWorkbench.test.tsx",
+      "root_cause": "The new connected dashboard intentionally repeats the same itinerary label across batch summary, recent items, and quick actions, making a singular text query invalid.",
+      "fix": "Updated the test to assert findAllByText plus actionable links instead of assuming the itinerary label appears only once.",
+      "tags": [
+        "frontend",
+        "test",
+        "testing-library",
+        "dashboard"
+      ],
+      "related_bugs": [
+        "bug-085"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-05-28T12:15:00+08:00"
+    },
+    {
+      "id": "bug-087",
+      "timestamp": "2026-05-28T12:26:00+08:00",
+      "error_message": "pytest collection failed with `DATABASE_URL Field required` while importing report generator tests.",
+      "file": "silver-travel-risk/backend/app/config.py",
+      "root_cause": "Importing report-related modules pulls in app config eagerly, and Settings() requires DATABASE_URL even for tests that do not touch the database.",
+      "fix": "Reran targeted pytest with a minimal DATABASE_URL environment variable and recorded the requirement in OpenWolf cerebrum.",
+      "tags": [
+        "backend",
+        "pytest",
+        "config",
+        "environment"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-05-28T12:26:00+08:00"
+    },
+    {
+      "id": "bug-088",
+      "timestamp": "2026-05-28T12:37:41+08:00",
+      "error_message": "ReportView test failed because `getByText(/减少步行时间至 3 小时以内/)` matched both the strategic recommendation card and the fix-suggestion list.",
+      "file": "silver-travel-risk/frontend/src/components/__tests__/ReportView.test.tsx",
+      "root_cause": "The SILVERSHIELD report page intentionally surfaces the same remediation action in multiple sections, so a singular text query is no longer valid.",
+      "fix": "Changed the test to use `getAllByText(...).length > 0` instead of assuming the phrase appears only once.",
+      "tags": [
+        "frontend",
+        "test",
+        "report",
+        "testing-library"
+      ],
+      "related_bugs": [
+        "bug-086"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-05-28T12:37:41+08:00"
+    },
+    {
+      "id": "bug-089",
+      "timestamp": "2026-05-28T12:37:41+08:00",
+      "error_message": "Integration test import failed after `ReportResponse` was removed from `app.api.report`.",
+      "file": "silver-travel-risk/backend/app/api/report.py",
+      "root_cause": "The JSON route was switched to return generated report data directly, but existing tests still use `ReportResponse` as the response-contract anchor.",
+      "fix": "Restored a lightweight `ReportResponse` Pydantic model for schema compatibility while keeping runtime responses sourced from generated `report_json`.",
+      "tags": [
+        "backend",
+        "api",
+        "schema",
+        "report"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-05-28T12:37:41+08:00"
+    },
+    {
+      "id": "bug-090",
+      "timestamp": "2026-05-28T13:10:00+08:00",
+      "error_message": "RiskWorkbench test failed because `getByText(/机构组合视图/)` ran before the async dashboard summary finished loading.",
+      "file": "silver-travel-risk/frontend/src/components/__tests__/RiskWorkbench.test.tsx",
+      "root_cause": "The Dashboard feature now renders a skeleton first and resolves `/api/dashboard/summary` asynchronously, so synchronous Testing Library queries race the intended loading state.",
+      "fix": "Changed the test to await `findByText(/机构组合视图/)` and keep upload-area assertions after the async view is rendered.",
+      "tags": [
+        "frontend",
+        "test",
+        "dashboard",
+        "async-loading"
+      ],
+      "related_bugs": [
+        "bug-086"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-05-28T13:10:00+08:00"
+    },
+    {
+      "id": "bug-091",
+      "timestamp": "2026-05-28T13:10:00+08:00",
+      "error_message": "ERROR: not found: G:\\银发AI项目\\silver-travel-risk\\backend\\tests\\test_integration.py::TestReportGeneratorIntegration::test_report_pdf_is_valid",
+      "file": "silver-travel-risk/backend/tests/test_integration.py",
+      "root_cause": "The PDF integration test class is named `TestReportGeneration`, not `TestReportGeneratorIntegration`.",
+      "fix": "Reran the correct node id `TestReportGeneration::test_report_pdf_is_valid`, which passed.",
+      "tags": [
+        "backend",
+        "pytest",
+        "test-selection",
+        "pdf"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-05-28T13:10:00+08:00"
+    },
+    {
+      "id": "bug-092",
+      "timestamp": "2026-05-28T13:49:00+08:00",
+      "error_message": ".ProcessId : The term '.ProcessId' is not recognized as the name of a cmdlet",
+      "file": "PowerShell command via rtk",
+      "root_cause": "The PowerShell command was wrapped in outer double quotes, so `$_.ProcessId` was expanded before PowerShell evaluated the pipeline block.",
+      "fix": "Reran the command with a single-quoted `-Command` body so `$_.ProcessId` remained intact.",
+      "tags": [
+        "rtk",
+        "powershell",
+        "quoting",
+        "command-failure"
+      ],
+      "related_bugs": [
+        "bug-074"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-05-28T13:49:00+08:00"
+    },
+    {
+      "id": "bug-093",
+      "timestamp": "2026-05-28T15:04:00+08:00",
+      "error_message": ".Name : The term '.Name' is not recognized as the name of a cmdlet",
+      "file": "PowerShell command via rtk",
+      "root_cause": "The PowerShell command used a double-quoted outer string, so `$_.Name` was expanded before PowerShell evaluated the pipeline block.",
+      "fix": "Switched later pipeline commands to a single-quoted `-Command` body so `$_.Name` remained intact.",
+      "tags": [
+        "rtk",
+        "powershell",
+        "quoting",
+        "command-failure"
+      ],
+      "related_bugs": [
+        "bug-092"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-05-28T15:04:00+08:00"
+    },
+    {
+      "id": "bug-094",
+      "timestamp": "2026-05-28T15:04:00+08:00",
+      "error_message": "assert summary[\"view_strategy\"][\"can_manage_templates\"] is True",
+      "file": "silver-travel-risk/backend/app/application/dashboard/service.py",
+      "root_cause": "Dashboard view strategy granted agency-scope permissions but computed template management only from the literal role whitelist.",
+      "fix": "Changed `can_manage_templates` to allow admin and agency scopes while keeping personal scope disabled.",
+      "tags": [
+        "backend",
+        "dashboard",
+        "permissions",
+        "test-failure"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-05-28T15:04:00+08:00"
+    },
+    {
+      "id": "bug-095",
+      "timestamp": "2026-05-28T15:04:00+08:00",
+      "error_message": "ruff check failed with F821 Undefined name `RiskReport` and import/order issues",
+      "file": "silver-travel-risk/backend/app/models/itinerary.py",
+      "root_cause": "Adding the `RemediationRecord` relationship exposed string annotation resolution to ruff without TYPE_CHECKING imports.",
+      "fix": "Added TYPE_CHECKING imports for `RiskReport` and `RemediationRecord`, then ran focused ruff checks with I,F,B,UP selectors.",
+      "tags": [
+        "backend",
+        "ruff",
+        "typing",
+        "relationship"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-05-28T15:04:00+08:00"
+    },
+    {
+      "id": "bug-096",
+      "timestamp": "2026-05-28T15:04:00+08:00",
+      "error_message": "npx tsc --noEmit failed: TS2345 in MobileNav.test.tsx and TS18047 in report.service.test.ts",
+      "file": "silver-travel-risk/frontend/src/components/__tests__/MobileNav.test.tsx",
+      "root_cause": "Existing frontend test typing issues remain outside the Phase 2 dashboard files changed in this session.",
+      "fix": "Not fixed in this task; targeted Dashboard Vitest passed and the failure is recorded as residual verification debt.",
+      "tags": [
+        "frontend",
+        "typescript",
+        "verification-debt",
+        "unrelated"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-05-28T15:04:00+08:00"
+    },
+    {
+      "id": "bug-097",
+      "timestamp": "2026-05-28T15:06:41+08:00",
+      "error_message": "Python validation command produced SyntaxError / PowerShell ParserError, and `npx playwright screenshot --full-page` timed out after 124037 ms",
+      "file": "PowerShell command via rtk",
+      "root_cause": "Nested double quotes let PowerShell parse Python string fragments before execution; Playwright CLI full-page capture hung on a local SVG target.",
+      "fix": "Reran Python commands with a single-quoted `-Command` body and exported the PNG with a fixed `--viewport-size=1200,860` instead of `--full-page`.",
+      "tags": [
+        "rtk",
+        "powershell",
+        "quoting",
+        "playwright",
+        "command-failure"
+      ],
+      "related_bugs": [
+        "bug-093"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-05-28T15:06:41+08:00"
+    },
+    {
+      "id": "bug-098",
+      "timestamp": "2026-05-28T15:06:57+08:00",
+      "error_message": "npx skills add https://github.com/zjunlp/SkillX.git -g -l returned No valid skills found. Skills require a SKILL.md with name and description.",
+      "file": "https://github.com/zjunlp/SkillX.git",
+      "root_cause": "The SkillX repository is a Python research/code repository and does not contain SKILL.md or Python packaging metadata such as pyproject.toml, setup.py, setup.cfg, requirements.txt, or environment.yml.",
+      "fix": "Did not force-install; verified the repository structure, cleaned up the temporary clone, and recorded that it is not directly installable by the skills CLI.",
+      "tags": [
+        "skills-cli",
+        "skillx",
+        "install",
+        "command-failure"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-05-28T15:06:57+08:00"
+    },
+    {
+      "id": "bug-099",
+      "timestamp": "2026-05-28T15:07:00+08:00",
+      "error_message": "Remove-Item cannot remove .codegraph\\codegraph.db because it is being used by another process",
+      "file": "silver-travel-risk/.codegraph",
+      "root_cause": "The codegraph SQLite database remained locked by the codegraph tool process after indexing.",
+      "fix": "Added `.codegraph/` to `silver-travel-risk/.gitignore` so the local tool cache cannot be staged accidentally.",
+      "tags": [
+        "codegraph",
+        "cleanup",
+        "gitignore",
+        "command-failure"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-05-28T15:07:00+08:00"
+    },
+    {
+      "id": "bug-100",
+      "timestamp": "2026-05-28T15:09:00+08:00",
+      "error_message": "ruff check failed on 005_remediation_records.py with UP035, I001, and UP007",
+      "file": "silver-travel-risk/backend/migrations/versions/005_remediation_records.py",
+      "root_cause": "The new migration copied older Alembic typing style using `typing.Sequence` and `Union`, which violates the current focused ruff modernization rules.",
+      "fix": "Ran ruff with `--fix` on the migration and reran focused ruff successfully.",
+      "tags": [
+        "backend",
+        "ruff",
+        "migration",
+        "command-failure"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-05-28T15:09:00+08:00"
     }
   ]
 }
