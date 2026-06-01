@@ -1,7 +1,17 @@
 {
-  "note": "Reference benchmark model for cross-market senior-travel readiness; scores are internal advisory anchors rather than live sovereign ratings.",
+  "note": "Reference benchmark model for senior-travel readiness. China is the primary operating benchmark; other countries are comparison anchors for later expansion.",
   "markets": [
     {
+      "country": "China",
+      "market": "China senior travel operating baseline",
+      "healthcare_accessibility": 7.4,
+      "mobility_readiness": 6.8,
+      "emergency_response_maturity": 6.9,
+      "aging_friendly_infrastructure": 6.7,
+      "insurance_sophistication": 6.6
+    },
+    {
+      "country": "Japan",
       "market": "Japan senior group tour",
       "healthcare_accessibility": 8.8,
       "mobility_readiness": 8.2,
@@ -10,6 +20,7 @@
       "insurance_sophistication": 8.1
     },
     {
+      "country": "Singapore",
       "market": "Singapore urban leisure",
       "healthcare_accessibility": 9,
       "mobility_readiness": 8.6,
@@ -18,20 +29,31 @@
       "insurance_sophistication": 8.8
     },
     {
-      "market": "Domestic low-intensity route",
-      "healthcare_accessibility": 7.2,
-      "mobility_readiness": 6.6,
-      "emergency_response_maturity": 6.8,
-      "aging_friendly_infrastructure": 6.5,
+      "country": "Korea",
+      "market": "Korea senior city and wellness route",
+      "healthcare_accessibility": 8.2,
+      "mobility_readiness": 7.7,
+      "emergency_response_maturity": 7.9,
+      "aging_friendly_infrastructure": 7.6,
+      "insurance_sophistication": 7.5
+    },
+    {
+      "country": "Thailand",
+      "market": "Thailand senior leisure route",
+      "healthcare_accessibility": 7.1,
+      "mobility_readiness": 6.3,
+      "emergency_response_maturity": 6.5,
+      "aging_friendly_infrastructure": 6.2,
       "insurance_sophistication": 6.4
     },
     {
-      "market": "Domestic plateau route",
-      "healthcare_accessibility": 5.6,
-      "mobility_readiness": 4.8,
-      "emergency_response_maturity": 5.2,
-      "aging_friendly_infrastructure": 4.9,
-      "insurance_sophistication": 5.5
+      "country": "Malaysia",
+      "market": "Malaysia senior leisure route",
+      "healthcare_accessibility": 7,
+      "mobility_readiness": 6.5,
+      "emergency_response_maturity": 6.6,
+      "aging_friendly_infrastructure": 6.4,
+      "insurance_sophistication": 6.5
     }
   ]
 }

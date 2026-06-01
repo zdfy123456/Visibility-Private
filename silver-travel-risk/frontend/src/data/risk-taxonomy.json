@@ -1,0 +1,95 @@
+{
+  "version": "phase-1",
+  "categories": [
+    {
+      "id": "physical_load",
+      "name": "Physical Load Risk",
+      "dimension": "physical",
+      "description": "Walking distance, stair climbing, transfer frequency, and continuous active days exceed senior traveler tolerance."
+    },
+    {
+      "id": "medical_access",
+      "name": "Medical Access Risk",
+      "dimension": "medical",
+      "description": "Hospitals, pharmacies, oxygen support, or emergency care are too far from the itinerary route."
+    },
+    {
+      "id": "chronic_condition",
+      "name": "Chronic Condition Risk",
+      "dimension": "medical",
+      "description": "Known or likely chronic conditions increase the probability or severity of travel incidents."
+    },
+    {
+      "id": "altitude_climate",
+      "name": "Altitude and Climate Risk",
+      "dimension": "medical",
+      "description": "Altitude, heat, cold, humidity, or rapid temperature shifts create physiological stress."
+    },
+    {
+      "id": "transportation_fatigue",
+      "name": "Transportation Fatigue Risk",
+      "dimension": "physical",
+      "description": "Long drives, early departures, late arrivals, or repeated transfers increase fatigue and incident probability."
+    },
+    {
+      "id": "fall_injury",
+      "name": "Fall and Injury Risk",
+      "dimension": "physical",
+      "description": "Slippery surfaces, stairs, steep paths, crowding, or low-light movement increase fall exposure."
+    },
+    {
+      "id": "dignity_service",
+      "name": "Dignity and Service Risk",
+      "dimension": "dignity",
+      "description": "The route or service design undermines senior traveler comfort, privacy, pacing, or autonomy."
+    },
+    {
+      "id": "forced_shopping",
+      "name": "Forced Shopping Risk",
+      "dimension": "dignity",
+      "description": "Shopping pressure, hidden consumption, or low-value itinerary time creates complaint and dignity exposure."
+    },
+    {
+      "id": "food_hygiene",
+      "name": "Food and Hygiene Risk",
+      "dimension": "medical",
+      "description": "Meals, water, sanitation, or dietary mismatch increase illness and complaint risk."
+    },
+    {
+      "id": "accommodation_safety",
+      "name": "Accommodation Safety Risk",
+      "dimension": "experience",
+      "description": "Hotel accessibility, bathroom safety, elevator availability, or room conditions are unsuitable for senior travelers."
+    },
+    {
+      "id": "guide_capacity",
+      "name": "Guide Capacity Risk",
+      "dimension": "experience",
+      "description": "Guide-to-guest ratio, briefing quality, or emergency handling capacity is insufficient."
+    },
+    {
+      "id": "insurance_gap",
+      "name": "Insurance Coverage Gap Risk",
+      "dimension": "liability",
+      "description": "Policy exclusions, limits, disclosure requirements, or emergency benefits do not match route exposure."
+    },
+    {
+      "id": "operator_liability",
+      "name": "Operator Liability Risk",
+      "dimension": "liability",
+      "description": "Contract wording, pre-sale disclosure, care duty, or evidence retention creates retained operator liability."
+    },
+    {
+      "id": "emergency_response",
+      "name": "Emergency Response Risk",
+      "dimension": "liability",
+      "description": "Contact tree, evacuation path, local support, or escalation ownership is not operationally ready."
+    },
+    {
+      "id": "experience_degradation",
+      "name": "Experience Degradation Risk",
+      "dimension": "experience",
+      "description": "Pacing, waiting time, attraction density, or service mismatch reduces perceived value and satisfaction."
+    }
+  ]
+}
