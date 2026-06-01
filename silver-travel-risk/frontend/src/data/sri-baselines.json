@@ -1,0 +1,74 @@
+{
+  "segments": [
+    {
+      "segment": "standard_senior",
+      "label": "Standard senior leisure route",
+      "baseline_score": 32,
+      "dimensions": {
+        "physical": 28,
+        "medical": 22,
+        "dignity": 18,
+        "liability": 20,
+        "experience": 24
+      },
+      "rationale": [
+        "Low-intensity route baseline",
+        "Medical and mobility controls expected to be routine"
+      ]
+    },
+    {
+      "segment": "high_intensity",
+      "label": "High-intensity sightseeing route",
+      "baseline_score": 48,
+      "dimensions": {
+        "physical": 48,
+        "medical": 34,
+        "dignity": 22,
+        "liability": 28,
+        "experience": 36
+      },
+      "rationale": [
+        "Dense activity schedule raises mobility exposure",
+        "Guide pacing and rest controls require review"
+      ]
+    },
+    {
+      "segment": "plateau",
+      "label": "Plateau and altitude route",
+      "baseline_score": 58,
+      "dimensions": {
+        "physical": 52,
+        "medical": 58,
+        "dignity": 22,
+        "liability": 36,
+        "experience": 32
+      },
+      "rationale": [
+        "Altitude materially increases medical uncertainty",
+        "Emergency access and oxygen support evidence should be checked"
+      ]
+    },
+    {
+      "segment": "outbound",
+      "label": "Outbound or cross-border route",
+      "baseline_score": 52,
+      "dimensions": {
+        "physical": 34,
+        "medical": 48,
+        "dignity": 24,
+        "liability": 50,
+        "experience": 38
+      },
+      "rationale": [
+        "Cross-border care access and claim handling add uncertainty",
+        "Language, transfer, and policy wording controls should be reviewed"
+      ]
+    }
+  ],
+  "bands": [
+    { "band": "stable", "min": 0, "max": 34 },
+    { "band": "guarded", "min": 35, "max": 59 },
+    { "band": "elevated", "min": 60, "max": 79 },
+    { "band": "critical", "min": 80, "max": 100 }
+  ]
+}

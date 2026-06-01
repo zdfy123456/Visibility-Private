@@ -1,0 +1,37 @@
+{
+  "note": "Reference benchmark model for cross-market senior-travel readiness; scores are internal advisory anchors rather than live sovereign ratings.",
+  "markets": [
+    {
+      "market": "Japan senior group tour",
+      "healthcare_accessibility": 8.8,
+      "mobility_readiness": 8.2,
+      "emergency_response_maturity": 8.5,
+      "aging_friendly_infrastructure": 8.9,
+      "insurance_sophistication": 8.1
+    },
+    {
+      "market": "Singapore urban leisure",
+      "healthcare_accessibility": 9,
+      "mobility_readiness": 8.6,
+      "emergency_response_maturity": 8.7,
+      "aging_friendly_infrastructure": 8.4,
+      "insurance_sophistication": 8.8
+    },
+    {
+      "market": "Domestic low-intensity route",
+      "healthcare_accessibility": 7.2,
+      "mobility_readiness": 6.6,
+      "emergency_response_maturity": 6.8,
+      "aging_friendly_infrastructure": 6.5,
+      "insurance_sophistication": 6.4
+    },
+    {
+      "market": "Domestic plateau route",
+      "healthcare_accessibility": 5.6,
+      "mobility_readiness": 4.8,
+      "emergency_response_maturity": 5.2,
+      "aging_friendly_infrastructure": 4.9,
+      "insurance_sophistication": 5.5
+    }
+  ]
+}

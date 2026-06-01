@@ -1,0 +1,37 @@
+{
+  "overview": "Insurance adequacy should be reviewed as an underwriting-fit exercise rather than a checkbox purchase.",
+  "exposures": [
+    {
+      "id": "chronic_disclosure",
+      "title": "Chronic Disease Disclosure Risk",
+      "default_severity": "Medium",
+      "elevated_severity": "High",
+      "description": "Undisclosed chronic conditions can trigger claim disputes, especially when itinerary intensity exceeds declared health tolerance.",
+      "underwriting_note": "Require pre-travel disclosure attestation and itinerary suitability evidence."
+    },
+    {
+      "id": "altitude_exclusion",
+      "title": "High Altitude / Specialized Medical Exclusion",
+      "default_severity": "Medium",
+      "elevated_severity": "High",
+      "description": "Altitude-related symptoms, respiratory events, or oxygen support costs are often excluded or narrowly interpreted.",
+      "underwriting_note": "Review altitude clauses, emergency evacuation triggers, and rider requirements before sale."
+    },
+    {
+      "id": "evacuation_exposure",
+      "title": "Travel Interruption and Evacuation Exposure",
+      "default_severity": "Medium",
+      "elevated_severity": "High",
+      "description": "Medical transfer delay, tour abandonment, and companion repatriation can materially expand claim severity.",
+      "underwriting_note": "Validate transport pathway, receiving facility, and non-medical companion benefits."
+    },
+    {
+      "id": "policy_mismatch",
+      "title": "Policy Mismatch / Claim Rejection Scenario",
+      "default_severity": "Low",
+      "elevated_severity": "High",
+      "description": "Mismatch between sold itinerary risk profile and policy wording may leave the operator with retained liability.",
+      "underwriting_note": "Map itinerary risk factors to policy exclusions, waiting periods, and notification duties."
+    }
+  ]
+}
