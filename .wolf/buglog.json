@@ -1641,6 +1641,205 @@
       "related_bugs": [],
       "occurrences": 1,
       "last_seen": "2026-05-28T15:09:00+08:00"
+    },
+    {
+      "id": "bug-101",
+      "timestamp": "2026-05-28T15:42:37+08:00",
+      "error_message": "POST /api/risk-analysis/upload-and-assess returned 500; report step logged detail: \"'>' not supported between instances of 'NoneType' and 'int'\"",
+      "file": "silver-travel-risk/backend/app/services/report_generator.py",
+      "root_cause": "SILVERSHIELD report generation compared optional structured_data numeric fields directly; when extraction kept keys such as max_consecutive_active_days, max_daily_walking_meters, or nearest_hospital_km as null, dict.get(key, 0) did not apply the default.",
+      "fix": "Added _optional_number() in ReportGeneratorTool and used it before enterprise heatmap and business-impact numeric comparisons; added a regression test with null optional numeric fields.",
+      "tags": [
+        "backend",
+        "report-generator",
+        "playwright",
+        "null-numeric",
+        "runtime-500"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-05-28T15:42:37+08:00"
+    },
+    {
+      "id": "bug-102",
+      "timestamp": "2026-05-28T15:42:37+08:00",
+      "error_message": "npm run test:e2e failed: getByRole('heading', { name: '云南五日银发游' }) not found on report page",
+      "file": "silver-travel-risk/frontend/e2e/golden-path.spec.ts",
+      "root_cause": "The report UI had been upgraded to the SILVERSHIELD enterprise layout where the H1 is the framework title and the trip name is rendered as supporting text; E2E tests still asserted the old report heading structure.",
+      "fix": "Updated golden-path and all-controls E2E assertions to check the SILVERSHIELD heading, visible trip name, and Five-Dimension Dashboard text.",
+      "tags": [
+        "frontend",
+        "playwright",
+        "e2e",
+        "report-ui"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-05-28T15:42:37+08:00"
+    },
+    {
+      "id": "bug-103",
+      "timestamp": "2026-05-28T23:26:00+08:00",
+      "error_message": "User reported generated PDF text was not visible and report export buttons appeared to do nothing.",
+      "file": "silver-travel-risk/frontend/src/lib/api.ts",
+      "root_cause": "The browser bundle fell back to `http://localhost:8000` for API calls, so pages served from `http://localhost` hit backend CORS preflight failures for authenticated requests such as `/api/auth/me`; the UI stayed unauthenticated or showed no useful feedback.",
+      "fix": "Changed the frontend default API base URL to same-origin `/api`, updated MSW handlers/tests to match same-origin API routes, and verified a real registration/upload/report/PDF download flow produced no direct `localhost:8000` browser requests.",
+      "tags": [
+        "frontend",
+        "api-client",
+        "cors",
+        "auth",
+        "pdf-export"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-05-28T23:26:00+08:00"
+    },
+    {
+      "id": "bug-104",
+      "timestamp": "2026-05-28T23:26:00+08:00",
+      "error_message": "Generated PDF report text was unreadable or invisible in Docker output.",
+      "file": "silver-travel-risk/backend/Dockerfile",
+      "root_cause": "The backend Docker image did not include CJK fonts, while `ReportGeneratorTool._pdf_font()` only checked Windows font paths before falling back to Pillow's default font, which cannot render Chinese text reliably.",
+      "fix": "Installed `fonts-noto-cjk` in the backend image, added Linux Noto CJK font candidates to the PDF renderer, rebuilt/restarted the backend container, and rendered the exported PDF first page to PNG to verify visible Chinese text.",
+      "tags": [
+        "backend",
+        "docker",
+        "pdf",
+        "fonts",
+        "cjk"
+      ],
+      "related_bugs": [
+        "bug-078"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-05-28T23:26:00+08:00"
+    },
+    {
+      "id": "bug-105",
+      "timestamp": "2026-05-28T23:26:00+08:00",
+      "error_message": "tests/test_report_generator.py failed after adding `formats=[\"json\"]`: `assert 'report_html' in result.data`.",
+      "file": "silver-travel-risk/backend/tests/test_report_generator.py",
+      "root_cause": "A new null-fallback regression test was inserted before existing full-format assertions, accidentally leaving HTML/PDF assertions inside a JSON-only test.",
+      "fix": "Moved the full-format assertions back to the existing happy-path test and kept the null-fallback test scoped to JSON fields.",
+      "tags": [
+        "backend",
+        "pytest",
+        "test-failure",
+        "report-generator"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-05-28T23:26:00+08:00"
+    },
+    {
+      "id": "bug-106",
+      "timestamp": "2026-06-01T11:42:58+08:00",
+      "error_message": "npx tsc --noEmit failed: src/lib/__tests__/sri.test.ts input with readonly dailyTitles was not assignable to SRIModelInput.",
+      "file": "silver-travel-risk/frontend/src/lib/sri.ts",
+      "root_cause": "The new SRIModelInput accepted mutable string[] for dailyTitles, while strict tests used an as const readonly tuple.",
+      "fix": "Changed Phase 1 model inputs to accept readonly arrays for dailyTitles, includeMarkets, and healthTags; reran focused Vitest successfully. Full tsc still has unrelated existing MobileNav/report.service errors recorded separately.",
+      "tags": [
+        "frontend",
+        "typescript",
+        "strict",
+        "readonly-input",
+        "phase1-model"
+      ],
+      "related_bugs": [
+        "bug-096"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-06-01T11:42:58+08:00"
+    },
+    {
+      "id": "bug-107",
+      "timestamp": "2026-06-01T11:42:58+08:00",
+      "error_message": "prettier --check reported style issues in src/lib/sri.ts, benchmark.ts, insurance.ts, and insurance.test.ts.",
+      "file": "silver-travel-risk/frontend/src/lib/sri.ts",
+      "root_cause": "Initial Phase 1 TypeScript additions were not fully normalized by Prettier.",
+      "fix": "Ran Prettier --write on only the new Phase 1 JSON, model, and test files; reran Prettier --check successfully.",
+      "tags": [
+        "frontend",
+        "prettier",
+        "formatting",
+        "phase1-model"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-06-01T11:42:58+08:00"
+    },
+    {
+      "id": "bug-108",
+      "timestamp": "2026-06-01T13:16:00+08:00",
+      "error_message": "npm run build failed with Type error: Argument of type 'number | null | undefined' is not assignable to parameter of type 'number | undefined' in src/lib/sri.ts.",
+      "file": "silver-travel-risk/frontend/src/lib/sri.ts",
+      "root_cause": "The new calculateSRI function passed nullable numeric input fields into normalizeOptional, but normalizeOptional only accepted number or undefined.",
+      "fix": "Changed normalizeOptional to accept number | null | undefined and return null for non-finite or absent values.",
+      "tags": [
+        "frontend",
+        "typescript",
+        "build",
+        "phase2-logic"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-06-01T13:16:00+08:00"
+    },
+    {
+      "id": "bug-109",
+      "timestamp": "2026-06-01T13:28:00+08:00",
+      "error_message": "prettier --check reported code style issues in src/lib/sri.ts, src/lib/benchmark.ts, and src/lib/insurance.ts.",
+      "file": "silver-travel-risk/frontend/src/lib/sri.ts",
+      "root_cause": "The Phase 2 business logic additions were not fully normalized to the repository Prettier style after manual edits.",
+      "fix": "Ran Prettier --write on only the three Phase 2 lib files.",
+      "tags": [
+        "frontend",
+        "prettier",
+        "formatting",
+        "phase2-logic"
+      ],
+      "related_bugs": [
+        "bug-107"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-06-01T13:28:00+08:00"
+    },
+    {
+      "id": "bug-110",
+      "timestamp": "2026-06-01T13:34:00+08:00",
+      "error_message": "Temporary esbuild verification failed with Could not resolve './src/lib/sri' because the entry script was written under the system Temp directory.",
+      "file": "temporary Phase 2 verification script",
+      "root_cause": "Relative imports in the temporary TypeScript verification script resolved from C:\\Users\\Administrator\\AppData\\Local\\Temp instead of the frontend workspace.",
+      "fix": "Reran the verification with the temporary script placed in the frontend workspace and removed the temporary files in a finally block.",
+      "tags": [
+        "frontend",
+        "verification",
+        "esbuild",
+        "temporary-script"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-06-01T13:34:00+08:00"
+    },
+    {
+      "id": "bug-111",
+      "timestamp": "2026-06-01T13:58:00+08:00",
+      "error_message": "backend targeted pytest collection failed with ValueError: ENCRYPTION_KEY 解码后长度必须为 32 字节 (实际 31)",
+      "file": "verification command environment",
+      "root_cause": "The first verification command used a base64 test ENCRYPTION_KEY that decoded to 31 bytes instead of the required 32 bytes.",
+      "fix": "Reran the same targeted pytest command with a 32-byte base64 key MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=; 20 tests passed.",
+      "tags": [
+        "backend",
+        "pytest",
+        "verification",
+        "environment"
+      ],
+      "related_bugs": [
+        "bug-087"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-06-01T13:58:00+08:00"
     }
   ]
 }

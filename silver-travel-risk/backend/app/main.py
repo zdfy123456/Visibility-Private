@@ -2,18 +2,23 @@
 
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI, Request
+from fastapi import Depends, FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from prometheus_fastapi_instrumentator import Instrumentator
 from redis.asyncio import Redis
+from slowapi import _rate_limit_exceeded_handler
+from slowapi.errors import RateLimitExceeded
+from slowapi.middleware import SlowAPIMiddleware
 
 from sqlalchemy import text
 
-from app.api import assess_router, live_router, recommend_router, report_router, upload_router
+from app.api import admin_router, assess_router, auth_router, dashboard_router, feature_flags_router, live_router, recommend_router, report_router, upload_router, upload_input_router
+from app.core.rate_limit import limiter
 from app.cache.bootstrap import init_cache, close_cache, get_cache
 from app.cache.manager import CacheManager
 from app.config import settings
+from app.core.auth import require_role
 from app.core.error_codes import ErrorCode
 from app.core.errors import AppError
 from app.core.logging import get_logger, setup_logging, setup_middleware
@@ -67,6 +72,9 @@ app = FastAPI(
     description="Silver Travel Risk Assessment API — OCR, Rule Engine, LangGraph Agent",
     version="0.2.0",
     lifespan=lifespan,
+    docs_url=None if settings.is_production else "/docs",
+    redoc_url=None if settings.is_production else "/redoc",
+    openapi_url=None if settings.is_production else "/openapi.json",
 )
 
 app.add_middleware(
@@ -76,13 +84,29 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
-setup_middleware(app)
 
-# Prometheus /metrics 暴露 (必须在 app start 前调用)
-Instrumentator().instrument(app).expose(app, endpoint="/metrics", include_in_schema=True)
+# ── IP 白名单 (Phase C 灰度) ── 必须在 CORS 之后、其他中间件之前
+from app.core.ip_whitelist import setup_ip_whitelist
+setup_ip_whitelist(app)
+
+setup_middleware(app)
+app.add_middleware(SlowAPIMiddleware)
+
+# Prometheus /metrics 仅在非生产环境由应用直接暴露；生产环境通过内网采集面单独接入。
+if not settings.is_production:
+    Instrumentator().instrument(app).expose(app, endpoint="/metrics", include_in_schema=False)
+
+# ── 速率限制 (Redis-backed, 分布式) ──────────────────────────
+app.state.limiter = limiter
+app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
 
 # 注册 API 路由
+app.include_router(admin_router)
+app.include_router(feature_flags_router)
+app.include_router(auth_router)
+app.include_router(dashboard_router)
 app.include_router(upload_router)
+app.include_router(upload_input_router)
 app.include_router(assess_router)
 app.include_router(live_router)
 app.include_router(report_router)
@@ -128,7 +152,7 @@ async def readiness_check():
 
 
 @app.get("/observability/info", tags=["observability"])
-async def observability_info():
+async def observability_info(user: dict = Depends(require_role("admin"))):
     """可观测性配置信息 — 返回当前追踪/指标导出状态."""
     import os
     return {
@@ -167,7 +191,7 @@ def get_cache_manager() -> CacheManager:
 
 
 @app.get("/cache/stats", tags=["cache"])
-async def cache_stats():
+async def cache_stats(user: dict = Depends(require_role("admin"))):
     """缓存统计 — 各层条目数 + 健康状况."""
     manager = get_cache()
     stats = await manager.stats()
@@ -176,7 +200,7 @@ async def cache_stats():
 
 
 @app.post("/cache/invalidate/{namespace}", tags=["cache"])
-async def cache_invalidate(namespace: str):
+async def cache_invalidate(namespace: str, user: dict = Depends(require_role("admin"))):
     """按命名空间清空缓存.
 
     命名空间: llm:extraction | rag:retrieval | report:html | mcp:response
@@ -188,7 +212,7 @@ async def cache_invalidate(namespace: str):
 
 
 @app.post("/cache/purge", tags=["cache"])
-async def cache_purge_expired():
+async def cache_purge_expired(user: dict = Depends(require_role("admin"))):
     """清理 L3 过期条目."""
     manager = get_cache()
     result = await manager.purge_expired()
@@ -224,7 +248,12 @@ async def app_error_handler(request: Request, exc: AppError):
             "code": exc.code.value,
             "message": exc.code.default_message,
             "data": None,
-            "meta": exc.to_dict(),
+            "meta": exc.to_dict() if settings.DEBUG else {
+                "code": exc.code.value,
+                "category": exc.code.category,
+                "message": exc.code.default_message,
+                "trace_id": exc.trace_id,
+            },
         },
     )
 
@@ -248,9 +277,8 @@ async def global_exception_handler(request: Request, exc: Exception):
             "message": code.default_message,
             "data": None,
             "meta": {
-                "detail": str(exc),
                 "category": code.category,
-                "type": type(exc).__name__,
+                **({"detail": str(exc), "type": type(exc).__name__} if settings.DEBUG else {}),
             },
         },
     )

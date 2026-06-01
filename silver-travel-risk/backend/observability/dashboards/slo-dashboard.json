@@ -1,0 +1,157 @@
+{
+  "title": "Silver Risk — SLO Dashboard",
+  "uid": "silver-risk-slo",
+  "panels": [
+    {
+      "id": 1,
+      "title": "SLO — Availability (99.5%)",
+      "type": "stat",
+      "gridPos": {"x": 0, "y": 0, "w": 8, "h": 4},
+      "targets": [
+        {
+          "expr": "avg(rate(http_requests_total{status!~\"5..\"}[5m]) / rate(http_requests_total[5m])) * 100",
+          "legendFormat": "Availability"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "thresholds": {
+            "steps": [
+              {"value": 99.5, "color": "green"},
+              {"value": 99.0, "color": "yellow"},
+              {"value": 0, "color": "red"}
+            ]
+          },
+          "unit": "percent"
+        }
+      }
+    },
+    {
+      "id": 2,
+      "title": "SLO — P95 Latency (< 5s)",
+      "type": "stat",
+      "gridPos": {"x": 8, "y": 0, "w": 8, "h": 4},
+      "targets": [
+        {
+          "expr": "histogram_quantile(0.95, rate(http_request_duration_seconds_bucket[5m]))",
+          "legendFormat": "P95"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "thresholds": {
+            "steps": [
+              {"value": 5, "color": "green"},
+              {"value": 10, "color": "yellow"},
+              {"value": 0, "color": "red"}
+            ]
+          },
+          "unit": "s"
+        }
+      }
+    },
+    {
+      "id": 3,
+      "title": "SLO — Error Rate (< 1%)",
+      "type": "stat",
+      "gridPos": {"x": 16, "y": 0, "w": 8, "h": 4},
+      "targets": [
+        {
+          "expr": "sum(rate(http_requests_total{status=~\"5..\"}[5m])) / sum(rate(http_requests_total[5m])) * 100",
+          "legendFormat": "Error Rate"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "thresholds": {
+            "steps": [
+              {"value": 1, "color": "green"},
+              {"value": 5, "color": "yellow"},
+              {"value": 0, "color": "red"}
+            ]
+          },
+          "unit": "percent"
+        }
+      }
+    },
+    {
+      "id": 10,
+      "title": "Request Rate (RPS)",
+      "type": "timeseries",
+      "gridPos": {"x": 0, "y": 4, "w": 12, "h": 8},
+      "targets": [
+        {"expr": "rate(http_requests_total[1m])", "legendFormat": "{{ method }} {{ route }}"}
+      ]
+    },
+    {
+      "id": 11,
+      "title": "P50 / P95 / P99 Latency",
+      "type": "timeseries",
+      "gridPos": {"x": 12, "y": 4, "w": 12, "h": 8},
+      "targets": [
+        {"expr": "histogram_quantile(0.50, rate(http_request_duration_seconds_bucket[1m]))", "legendFormat": "P50"},
+        {"expr": "histogram_quantile(0.95, rate(http_request_duration_seconds_bucket[1m]))", "legendFormat": "P95"},
+        {"expr": "histogram_quantile(0.99, rate(http_request_duration_seconds_bucket[1m]))", "legendFormat": "P99"}
+      ]
+    },
+    {
+      "id": 20,
+      "title": "Error Rate by Endpoint",
+      "type": "timeseries",
+      "gridPos": {"x": 0, "y": 12, "w": 12, "h": 8},
+      "targets": [
+        {"expr": "sum(rate(http_requests_total{status=~\"5..\"}[1m])) by (route) / sum(rate(http_requests_total[1m])) by (route) * 100", "legendFormat": "{{ route }}"}
+      ]
+    },
+    {
+      "id": 21,
+      "title": "LLM Call Duration (P95)",
+      "type": "timeseries",
+      "gridPos": {"x": 12, "y": 12, "w": 12, "h": 8},
+      "targets": [
+        {"expr": "histogram_quantile(0.95, rate(llm_call_duration_seconds_bucket[1m]))", "legendFormat": "LLM P95"}
+      ]
+    },
+    {
+      "id": 30,
+      "title": "DashScope Monthly Cost",
+      "type": "gauge",
+      "gridPos": {"x": 0, "y": 20, "w": 6, "h": 6},
+      "targets": [
+        {"expr": "dashscope_monthly_cost_cny", "legendFormat": "Cost (CNY)"}
+      ],
+      "fieldConfig": {
+        "defaults": {"unit": "cny", "min": 0, "max": 200}
+      }
+    },
+    {
+      "id": 31,
+      "title": "Rule Engine — Kill Rule Triggers",
+      "type": "timeseries",
+      "gridPos": {"x": 6, "y": 20, "w": 9, "h": 6},
+      "targets": [
+        {"expr": "rate(kill_rule_triggers_total[5m])", "legendFormat": "{{ rule_id }}"}
+      ]
+    },
+    {
+      "id": 32,
+      "title": "Risk Score Distribution",
+      "type": "bargauge",
+      "gridPos": {"x": 15, "y": 20, "w": 9, "h": 6},
+      "targets": [
+        {"expr": "sum by (level) (risk_assessment_total)", "legendFormat": "{{ level }}"}
+      ]
+    },
+    {
+      "id": 40,
+      "title": "5-Dimension Score Heatmap",
+      "type": "timeseries",
+      "gridPos": {"x": 0, "y": 26, "w": 24, "h": 8},
+      "targets": [
+        {"expr": "avg(dimension_score{job=\"silver-risk-backend\"}) by (dimension)", "legendFormat": "{{ dimension }}"}
+      ]
+    }
+  ],
+  "refresh": "30s",
+  "time": {"from": "now-1h", "to": "now"}
+}

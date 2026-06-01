@@ -19,14 +19,18 @@ import time
 import uuid
 from datetime import UTC, datetime
 from pathlib import Path as FSPath
-from typing import Any
+from typing import Annotated, Any
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends
 from pydantic import BaseModel, Field
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.cache.bootstrap import get_cache
+from app.core.auth import get_current_user
+from app.core.error_codes import ErrorCode
+from app.core.errors import AppError
 from app.core.logging import get_logger
-from app.db import crud
+from app.core.ownership import current_agency_uuid, current_user_uuid, get_owned_by_id, is_admin
 from app.db.database import get_db
 from app.engine.assessor import RiskAssessor
 from app.engine.dimension_scorer import DIMENSION_WEIGHTS
@@ -40,11 +44,14 @@ from app.events.schemas import (
     event_to_envelope,
 )
 from app.models.itinerary import Itinerary
+from app.models.live_snapshot import LiveSnapshot as LiveSnapshotModel
 from app.schemas.common import APIResponse
 
 logger = get_logger(__name__)
 
 router = APIRouter(prefix="/api/live", tags=["live-assessment"])
+DbSession = Annotated[AsyncSession, Depends(get_db)]
+CurrentUser = Annotated[dict, Depends(get_current_user)]
 
 # ── 规则引擎 (全局单例, 仅加载一次) ─────────────────────────────
 _RULES_PATH = FSPath(__file__).parent.parent.parent / "data" / "rules.yaml"
@@ -90,6 +97,8 @@ class RiskSnapshot(BaseModel):
     """风险快照 — 持久化到 DB."""
     snapshot_id: str
     itinerary_id: str
+    user_id: str
+    agency_id: str | None = None
     day: int
     lat: float
     lon: float
@@ -108,8 +117,83 @@ class RiskSnapshot(BaseModel):
     created_at: str
 
 
-# ── 内存快照存储 (MVP: 进程内, V2 可迁移到 Redis) ───────────────
-_snapshots: dict[str, list[RiskSnapshot]] = {}
+SNAPSHOT_CACHE_NS = "live:snapshots"
+SNAPSHOT_CACHE_TTL = 86400 * 30  # 30 天
+
+
+async def _persist_snapshot(db: AsyncSession, snap: RiskSnapshot) -> LiveSnapshotModel:
+    """持久化快照到 DB (PostgreSQL)."""
+    model = LiveSnapshotModel(
+        snapshot_id=snap.snapshot_id,
+        itinerary_id=snap.itinerary_id,
+        user_id=current_user_uuid({"user_id": snap.user_id}),
+        agency_id=current_agency_uuid({"agency_id": snap.agency_id}),
+        day=snap.day,
+        lat=snap.lat,
+        lon=snap.lon,
+        altitude=snap.altitude,
+        activity=snap.activity,
+        health_status=snap.health_status,
+        risk_level=snap.risk_level,
+        overall_score=snap.overall_score,
+        dimension_scores=snap.dimension_scores,
+        triggered_kill_rules=snap.triggered_kill_rules,
+        triggered_stacking_risks=snap.triggered_stacking_risks,
+        fix_suggestions=snap.fix_suggestions,
+        weather=snap.weather,
+        nearest_hospital=snap.nearest_hospital,
+        notes=snap.notes,
+    )
+    db.add(model)
+    await db.commit()
+    return model
+
+
+async def _cache_and_persist(db: AsyncSession, snap: RiskSnapshot) -> None:
+    """持久化到 DB + 更新 Redis 缓存 (非阻塞, 失败不影响主流程)."""
+    await _persist_snapshot(db, snap)
+    try:
+        manager = get_cache()
+        cache_key = f"{SNAPSHOT_CACHE_NS}:{snap.itinerary_id}:{snap.user_id}:{snap.agency_id or ''}"
+        await manager.invalidate(cache_key)
+    except Exception:
+        pass
+
+
+async def _load_snapshots(itinerary_id: str, db: AsyncSession, user: dict) -> list[dict]:
+    """从 DB 加载快照 (优先 DB, 后续可由 Cache-Aside 加速)."""
+    try:
+        manager = get_cache()
+        cache_key = f"{SNAPSHOT_CACHE_NS}:{itinerary_id}:{user.get('user_id')}:{user.get('agency_id') or ''}"
+        cached = await manager.l2_get(cache_key)
+        if cached:
+            return cached
+    except Exception:
+        pass
+
+    from sqlalchemy import select
+    stmt = (
+        select(LiveSnapshotModel)
+        .where(LiveSnapshotModel.itinerary_id == itinerary_id)
+        .order_by(LiveSnapshotModel.created_at.asc())
+    )
+    if not is_admin(user):
+        user_clause = LiveSnapshotModel.user_id == current_user_uuid(user)
+        agency_id = current_agency_uuid(user)
+        if agency_id is not None:
+            stmt = stmt.where(user_clause | (LiveSnapshotModel.agency_id == agency_id))
+        else:
+            stmt = stmt.where(user_clause)
+    result = await db.execute(stmt)
+    rows = result.scalars().all()
+    snapshots = [r.to_dict() for r in rows]
+
+    try:
+        await manager.l2_set(cache_key, snapshots, ttl=SNAPSHOT_CACHE_TTL)
+    except Exception:
+        pass
+
+    return snapshots
 
 
 # ═════════════════════════════════════════════════════════════
@@ -231,13 +315,13 @@ def _assess_dynamic_risk(
         scores["physical"] = min(100, scores["physical"] + 5)
 
     # ── 天气调整 ──
-    if isinstance(wind, (int, float)) and wind > 20:
+    if isinstance(wind, int | float) and wind > 20:
         scores["physical"] = min(100, scores["physical"] + 10)
         suggestions.append({
             "target": "physical",
             "suggestion": f"当前风速 {wind} m/s, 户外活动风险增加",
         })
-    if isinstance(temp, (int, float)):
+    if isinstance(temp, int | float):
         if temp < 0:
             scores["physical"] = min(100, scores["physical"] + 5)
             suggestions.append({
@@ -288,10 +372,10 @@ def _assess_dynamic_risk(
     if alt > 2500:
         conditions.append(f"高海拔 ({alt}m)")
         bonus += 5
-    if isinstance(temp, (int, float)) and (temp < 5 or temp > 32):
+    if isinstance(temp, int | float) and (temp < 5 or temp > 32):
         conditions.append(f"极端气温 ({temp}°C)")
         bonus += 3
-    if isinstance(wind, (int, float)) and wind > 15:
+    if isinstance(wind, int | float) and wind > 15:
         conditions.append(f"大风 ({wind} m/s)")
         bonus += 3
     if nearest_dist > 30:
@@ -338,7 +422,8 @@ def _assess_dynamic_risk(
 @router.post("/checkin")
 async def live_checkin(
     checkin: LiveCheckin,
-    db: AsyncSession = Depends(get_db),
+    db: DbSession,
+    user: CurrentUser,
 ) -> APIResponse:
     """行中打卡 — 提交当前位置和状态, 获取动态风险评估."""
     t_start = time.time()
@@ -346,9 +431,9 @@ async def live_checkin(
     itinerary_id = checkin.itinerary_id
 
     # 1. 加载原始行程和静态评估
-    itinerary = await crud.get_by_id(db, Itinerary, uuid.UUID(itinerary_id))
+    itinerary = await get_owned_by_id(db, Itinerary, uuid.UUID(itinerary_id), user)
     if not itinerary:
-        raise HTTPException(status_code=404, detail=f"行程 {itinerary_id} 不存在")
+        raise AppError(ErrorCode.NOT_FOUND, detail=f"行程 {itinerary_id} 不存在")
 
     static_risk = {}
     if itinerary.risk_report:
@@ -373,6 +458,8 @@ async def live_checkin(
     snapshot = RiskSnapshot(
         snapshot_id=snapshot_id,
         itinerary_id=itinerary_id,
+        user_id=str(itinerary.user_id),
+        agency_id=str(itinerary.agency_id) if itinerary.agency_id else None,
         day=checkin.day,
         lat=checkin.lat,
         lon=checkin.lon,
@@ -391,8 +478,8 @@ async def live_checkin(
         created_at=datetime.now(UTC).isoformat(),
     )
 
-    # 持久化快照
-    _snapshots.setdefault(itinerary_id, []).append(snapshot)
+    # 持久化快照 (DB + Redis)
+    await _cache_and_persist(db, snapshot)
 
     # 5. 发射事件
     elapsed_ms = (time.time() - t_start) * 1000
@@ -460,9 +547,17 @@ async def live_checkin(
 
 
 @router.get("/status/{itinerary_id}")
-async def get_live_status(itinerary_id: str) -> APIResponse:
+async def get_live_status(
+    itinerary_id: str,
+    db: DbSession,
+    user: CurrentUser,
+) -> APIResponse:
     """查询行中评估历史."""
-    snapshots = _snapshots.get(itinerary_id, [])
+    itinerary = await get_owned_by_id(db, Itinerary, uuid.UUID(itinerary_id), user)
+    if not itinerary:
+        raise AppError(ErrorCode.NOT_FOUND, detail=f"行程 {itinerary_id} 不存在")
+    snapshot_dicts = await _load_snapshots(itinerary_id, db, user)
+    snapshots = [RiskSnapshot(**s) for s in snapshot_dicts]
 
     if not snapshots:
         return APIResponse(
@@ -495,8 +590,15 @@ class SnapshotRequest(BaseModel):
 
 
 @router.post("/snapshot")
-async def create_snapshot(req: SnapshotRequest) -> APIResponse:
+async def create_snapshot(
+    req: SnapshotRequest,
+    db: DbSession,
+    user: CurrentUser,
+) -> APIResponse:
     """创建当前阶段风险快照 (不进行新评估, 仅保存当前状态)."""
+    itinerary = await get_owned_by_id(db, Itinerary, uuid.UUID(req.itinerary_id), user)
+    if not itinerary:
+        raise AppError(ErrorCode.NOT_FOUND, detail=f"行程 {req.itinerary_id} 不存在")
     snapshot_id = str(uuid.uuid4())[:12]
     realtime_ctx = await _fetch_realtime_context(req.lat, req.lon, req.day)
     alt = realtime_ctx.get("altitude", {}).get("elevation_meters", 0)
@@ -504,6 +606,8 @@ async def create_snapshot(req: SnapshotRequest) -> APIResponse:
     snap = RiskSnapshot(
         snapshot_id=snapshot_id,
         itinerary_id=req.itinerary_id,
+        user_id=str(itinerary.user_id),
+        agency_id=str(itinerary.agency_id) if itinerary.agency_id else None,
         day=req.day,
         lat=req.lat,
         lon=req.lon,
@@ -521,7 +625,7 @@ async def create_snapshot(req: SnapshotRequest) -> APIResponse:
         notes=req.notes,
         created_at=datetime.now(UTC).isoformat(),
     )
-    _snapshots.setdefault(req.itinerary_id, []).append(snap)
+    await _persist_snapshot(db, snap)
 
     # 发射事件
     try:

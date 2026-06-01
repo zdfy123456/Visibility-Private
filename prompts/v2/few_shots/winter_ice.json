@@ -1,0 +1,83 @@
+{
+  "scenario": "冰雪",
+  "description": "哈尔滨-雪乡-亚布力 6 日冰雪之旅 — 低温、冰雪路面、高体力消耗银发行程",
+  "trip_type": "winter_ice",
+  "example": {
+    "trip_name": "哈尔滨冰雪大世界雪乡亚布力六日游",
+    "total_days": 6,
+    "max_altitude": 1370,
+    "max_daily_walking_meters": 6500,
+    "max_consecutive_active_days": 4,
+    "avg_free_time_hours": 1.0,
+    "daily_avg_sites": 2.5,
+    "earliest_departure_time": "06:30",
+    "has_rest_day": false,
+    "nearest_hospital_km": 18,
+    "medical_access_guaranteed": true,
+    "has_emergency_procedure": true,
+    "has_forced_shopping": false,
+    "room_sharing_forced": true,
+    "has_senior_meal_option": false,
+    "insurance_included": true,
+    "has_24h_service": false,
+    "extraction_confidence": 0.89,
+    "daily_schedules": [
+      {"day": 1, "activities": "抵达哈尔滨，中央大街、索菲亚教堂", "walking_meters": 4000, "start_time": null},
+      {"day": 2, "activities": "冰雪大世界全天游览(户外-25℃)，晚上冰灯", "walking_meters": 6500, "start_time": "08:00"},
+      {"day": 3, "activities": "哈尔滨→雪乡(5h车程)，雪乡夜景", "walking_meters": 3000, "start_time": "06:30"},
+      {"day": 4, "activities": "雪乡全天雪地活动: 雪地摩托、狗拉雪橇", "walking_meters": 5500, "start_time": "07:00"},
+      {"day": 5, "activities": "雪乡→亚布力(2h)，滑雪场初级道体验", "walking_meters": 4000, "start_time": "07:30"},
+      {"day": 6, "activities": "亚布力→哈尔滨(4h)，返程", "walking_meters": 1000, "start_time": "08:00"}
+    ],
+    "health_notes": "哈尔滨冬季平均气温-20℃至-30℃。雪乡夜间可达-35℃。建议穿着防滑鞋。有心脑血管疾病史者量力而行。冰雪大世界地面结冰风险高。提供防寒三件套(帽子手套围巾)。",
+    "max_temperature": -8,
+    "min_temperature": -35,
+    "max_daily_hours": 10.0,
+    "max_consecutive_drive_hours": 5,
+    "has_night_drive": false,
+    "has_first_aid_kit": true,
+    "has_chronic_disease_warning": false,
+    "has_rest_area": false,
+    "has_free_time": false,
+    "has_complaint_channel": true,
+    "has_weather_risk_disclosure": false,
+    "min_hotel_stars": 2
+  },
+  "semantic_check_expected": {
+    "passed": false,
+    "warnings": [
+      {"field": "min_temperature", "severity": "high", "message": "行程最低温 -35℃ 远超银发安全阈值 -5℃"},
+      {"field": "max_daily_walking_meters", "severity": "high", "message": "冰雪路面步行 6500m 摔倒风险极高"},
+      {"field": "max_consecutive_drive_hours", "severity": "high", "message": "哈尔滨→雪乡 5h 车程超银发推荐上限"},
+      {"field": "max_consecutive_active_days", "severity": "high", "message": "连续 4 天高强度活动无休"},
+      {"field": "has_rest_day", "severity": "high", "message": "6 日行程无休息日"},
+      {"field": "has_chronic_disease_warning", "severity": "medium", "message": "极端低温未提示心脑血管疾病风险"},
+      {"field": "room_sharing_forced", "severity": "medium", "message": "强制拼房影响银发游客隐私"}
+    ],
+    "consistency_score": 0.48
+  },
+  "contradiction_expected": {
+    "contradictions": [
+      {
+        "type": "temperature",
+        "severity": "critical",
+        "fields_involved": ["min_temperature", "has_chronic_disease_warning"],
+        "description": "-35℃ 极寒环境但未提示慢病风险，心脑血管急症概率显著升高",
+        "resolution": "escalate"
+      },
+      {
+        "type": "physical",
+        "severity": "high",
+        "fields_involved": ["max_daily_walking_meters", "min_temperature", "max_consecutive_active_days"],
+        "description": "极寒+长步行+连续活动三重叠加，银发体力不可承受",
+        "resolution": "escalate"
+      }
+    ],
+    "needs_manual_review": true
+  },
+  "field_notes": {
+    "min_temperature": "东北冬季气温是关键评估指标，<-5℃ 规则触发中风险",
+    "max_daily_walking_meters": "冰雪路面步行实际消耗为正常路面 1.5–2 倍",
+    "health_notes": "冰雪行程应特别关注: 防滑鞋、心脑血管预警、冻伤防护、车程长度"
+  }
+}

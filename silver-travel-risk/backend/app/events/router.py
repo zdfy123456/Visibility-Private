@@ -9,6 +9,7 @@
 
 from fastapi import APIRouter, Depends, Query, WebSocket, WebSocketDisconnect
 
+from app.core.auth import require_role
 from app.core.logging import get_logger
 from app.schemas.common import APIResponse
 
@@ -60,7 +61,7 @@ async def websocket_events(
 # ═════════════════════════════════════════════════════════════
 
 @ws_router.get("/api/events/stats")
-async def get_event_stats():
+async def get_event_stats(user: dict = Depends(require_role("admin"))):
     """获取事件系统统计 (WebSocket 连接数, Stream 长度)."""
     from app.events.websocket_manager import ws_manager
 
@@ -71,7 +72,10 @@ async def get_event_stats():
 
 
 @ws_router.get("/api/events/dlq")
-async def get_dlq_events(limit: int = Query(default=100, le=500)):
+async def get_dlq_events(
+    limit: int = Query(default=100, le=500),
+    user: dict = Depends(require_role("admin")),
+):
     """查询死信队列."""
     from app.db.database import redis_client
     from app.events.retry import DeadLetterQueue
@@ -90,7 +94,10 @@ async def get_dlq_events(limit: int = Query(default=100, le=500)):
 
 
 @ws_router.post("/api/events/dlq/replay")
-async def replay_dlq_event(msg_id: str = Query(..., description="死信消息 ID")):
+async def replay_dlq_event(
+    msg_id: str = Query(..., description="死信消息 ID"),
+    user: dict = Depends(require_role("admin")),
+):
     """重放死信队列中的事件."""
     from app.db.database import redis_client
     from app.events.retry import DeadLetterQueue

@@ -1,11 +1,16 @@
 """LangGraph 风险评估工作流 — 4 节点 StateGraph 编排.
 
-替代 app/api/assess.py 中的内联 _run_pipeline(), 提供:
-  - 可视化状态流转
-  - 条件边 + early-exit
-  - 结构化日志追踪
-  - 可测试的独立编译单元
+⚠ DEPRECATED: 此模块已被 LangGraphOrchestrator (langgraph_orchestrator.py) 取代。
+   新代码请使用 LangGraphOrchestrator (6 节点 + 条件边 + 事件驱动)。
+   保留仅用于 test_langgraph_workflow.py 和向后兼容, 将在 V3 移除.
 """
+
+# ⚠ 已弃用 — 请使用 LangGraphOrchestrator
+# 原功能: 替代 app/api/assess.py 中的内联 _run_pipeline()
+#   - 可视化状态流转
+#   - 条件边 + early-exit
+#   - 结构化日志追踪
+#   - 可测试的独立编译单元
 
 from typing import Any, TypedDict
 
@@ -81,6 +86,7 @@ def create_assessment_workflow(tool_registry, redis_client=None):
 
         result = await tool.execute(
             structured_data=state.get("structured_data", {}),
+            age_group=state.get("age_group", ""),
             health_tags=state.get("health_tags", []),
             enable_enhanced_analysis=state.get("enable_enhanced_analysis", False),
         )

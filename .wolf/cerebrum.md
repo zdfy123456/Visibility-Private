@@ -51,6 +51,12 @@
 - **Frontend Navigation Landings (2026-05-27):** 移动端 `MobileNav` 暴露 `/assess` 和 `/live` 顶层入口；这两个路径需要静态 empty-state 页面，动态详情仍在 `/assess/[id]` 和 `/live/[id]`。
 - **Next Dev Cache (2026-05-27):** 如果 Next dev 报 `ENOENT ... .next\\server\\pages\\_document.js` 并导致页面 500，删除生成目录 `silver-travel-risk/frontend/.next` 后重启 dev server 可恢复。
 - **Next Dev Cache Recurrence (2026-05-28):** 该生成缓存问题也可能表现为 `ENOENT ... .next\\server\\vendor-chunks\\lucide-react.js`；处理方式相同：确认进程属于 `silver-travel-risk/frontend`，停止旧 dev 进程，删除 `.next`，再重启对应端口。
+- **Report Numeric Null Safety (2026-05-28):** LLM/抽取链路可能把 `structured_data` 中的可选数值字段保留为 `None`；SILVERSHIELD 报告层比较 `max_consecutive_active_days`、`max_daily_walking_meters`、`nearest_hospital_km` 等字段前必须先归一化为数值默认值，否则真实上传评估会在 report step 触发 `NoneType` 比较 500。
+- **Docker Backend Reload (2026-05-28):** `silver-travel-risk` 的 Docker 后端不是热重载运行；源码中新增 router 或修复服务代码后，需要 `docker compose restart backend` 才会反映到真实 `http://localhost/api/*` 路线。看到源码已包含路由但容器仍 404 时先重启确认。
+- **SILVERSHIELD E2E Assertions (2026-05-28):** 报告页当前 H1 是 `SILVERSHIELD™ Senior Travel Risk Intelligence System`，行程名作为 supporting text 渲染；Playwright 测试不要再断言行程名是 heading，改查 SILVERSHIELD heading + trip name text + `Five-Dimension Dashboard`。
+- **Frontend API Base URL (2026-05-28):** 浏览器端 API 默认地址应为同源 `/api`；如果回退到 `http://localhost:8000`，`http://localhost` 页面会触发 CORS preflight 失败，表现为登录态恢复失败和导出/按钮无反馈。MSW 测试 handler 应使用 `*/api/...` 兼容同源和绝对地址。
+- **Docker PDF CJK Fonts (2026-05-28):** Pillow PDF 渲染在 Docker 中必须有 CJK 字体；backend 镜像需要 `fonts-noto-cjk`，`ReportGeneratorTool._pdf_font_candidates()` 应优先检查 Linux Noto CJK 路径，再回退 Windows 字体。验证可用 `fc-list :lang=zh` 和 `pypdfium2` 渲染导出 PDF 首页 PNG。
+- **Frontend Phase 1 Data Models (2026-06-01):** `frontend/src/lib/sri.ts`, `benchmark.ts`, and `insurance.ts` are additive pure builders over static JSON in `frontend/src/data/`; tests assert deterministic output and fresh returned structures so callers cannot mutate imported model data.
 - **MCP Architecture (2026-05-19):** 项目新增 MCP (Model Context Protocol) 工具系统, 三层架构:
   - `MCPClient` — JSON-RPC 2.0 通信层, 通过 stdio 子进程管理 MCP server 生命周期
   - `MCPRouter` — 路由层, 集成 timeout + retry (指数退避, tenacity) + fallback (本地 JSON) + cache (Redis)

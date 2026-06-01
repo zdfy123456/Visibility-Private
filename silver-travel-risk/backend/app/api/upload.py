@@ -10,9 +10,12 @@ from sqlalchemy import desc
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.config import settings
+from app.core.auth import get_current_user
 from app.core.error_codes import ErrorCode
 from app.core.errors import AppError
+from app.core.file_validation import read_limited_upload, validate_magic_bytes
 from app.core.logging import get_logger
+from app.core.ownership import assign_owner, get_owned_by_id, ownership_filter
 from app.db import crud
 from app.db.database import get_db
 from app.models.itinerary import Itinerary
@@ -39,6 +42,7 @@ async def upload_file(
     health_tags: str = Form(default="[]"),
     ocr_enabled: bool = Form(default=True),
     db: AsyncSession = Depends(get_db),
+    user: dict = Depends(get_current_user),
 ):
     try:
         health_list = json.loads(health_tags) if health_tags else []
@@ -50,10 +54,10 @@ async def upload_file(
         raise AppError(ErrorCode.FILE_TYPE_UNSUPPORTED,
                        detail=f"不支持的文件类型: {suffix}")
 
-    content_b = await file.read()
-    if len(content_b) > settings.MAX_FILE_SIZE_MB * 1024 * 1024:
-        raise AppError(ErrorCode.FILE_TOO_LARGE,
-                       detail=f"文件大小超出上限 {settings.MAX_FILE_SIZE_MB}MB")
+    content_b = await read_limited_upload(file, settings.MAX_FILE_SIZE_MB)
+    validate_magic_bytes(file.filename or "", content_b)
+    if not content_b:
+        raise AppError(ErrorCode.FILE_EMPTY, detail="文件内容为空")
 
     tmp = tempfile.NamedTemporaryFile(suffix=suffix, delete=False)
     tmp.write(content_b)
@@ -70,6 +74,7 @@ async def upload_file(
             age_group=age_group or None,
             health_tags=health_list,
             status="uploaded")
+        assign_owner(it, user)
         it = await crud.create(db, it)
         logger.info("upload_success",
                     itinerary_id=str(it.id),
@@ -89,8 +94,13 @@ async def upload_file(
 
 
 @router.get("/itineraries")
-async def list_itineraries(page: int = 1, limit: int = 20, db: AsyncSession = Depends(get_db)):
-    items, total = await crud.list_all(db, Itinerary, page=page, limit=limit, order_by=desc(Itinerary.created_at))
+async def list_itineraries(page: int = 1, limit: int = 20, db: AsyncSession = Depends(get_db), user: dict = Depends(get_current_user)):
+    page = max(page, 1)
+    limit = min(max(limit, 1), 100)
+    clause = ownership_filter(Itinerary, user)
+    items, total = await crud.list_all(
+        db, Itinerary, page=page, limit=limit, order_by=desc(Itinerary.created_at), where_clause=clause
+    )
     return APIResponse(success=True, code="OK", data={
         "items": [ItineraryResponse.model_validate(i).model_dump(mode="json") for i in items],
         "meta": {"page": page, "limit": limit, "total": total},
@@ -98,16 +108,18 @@ async def list_itineraries(page: int = 1, limit: int = 20, db: AsyncSession = De
 
 
 @router.get("/itineraries/{itinerary_id}")
-async def get_itinerary(itinerary_id: uuid.UUID, db: AsyncSession = Depends(get_db)):
-    item = await crud.get_by_id(db, Itinerary, itinerary_id)
+async def get_itinerary(itinerary_id: uuid.UUID, db: AsyncSession = Depends(get_db), user: dict = Depends(get_current_user)):
+    item = await get_owned_by_id(db, Itinerary, itinerary_id, user)
     if not item:
         raise AppError(ErrorCode.NOT_FOUND, detail=f"Itinerary {itinerary_id} not found")
     return APIResponse(success=True, code="OK", data=ItineraryResponse.model_validate(item).model_dump(mode="json"))
 
 
 @router.delete("/itineraries/{itinerary_id}")
-async def delete_itinerary(itinerary_id: uuid.UUID, db: AsyncSession = Depends(get_db)):
-    ok = await crud.delete(db, Itinerary, itinerary_id)
-    if not ok:
+async def delete_itinerary(itinerary_id: uuid.UUID, db: AsyncSession = Depends(get_db), user: dict = Depends(get_current_user)):
+    item = await get_owned_by_id(db, Itinerary, itinerary_id, user)
+    if not item:
         raise AppError(ErrorCode.NOT_FOUND, detail=f"Itinerary {itinerary_id} not found")
+    await db.delete(item)
+    await db.commit()
     return APIResponse(success=True, code="OK", data={"deleted": True})

@@ -20,27 +20,35 @@ class RiskAssessor:
         self.dimension_scorer = DimensionScorer(rule_loader)
         self.stacking_engine = StackingEngine(rule_loader)
 
-    def assess(self, structured_data: dict, health_tags: list[str] = None) -> dict:
+    def assess(
+        self,
+        structured_data: dict,
+        health_tags: list[str] = None,
+        age_group: str | None = None,
+    ) -> dict:
+        if age_group and not structured_data.get("age_group"):
+            structured_data = {**structured_data, "age_group": age_group}
+
         # Phase 1: Kill Rules (一票否决)
+        dim_scores = self.dimension_scorer.score(structured_data, health_tags)
+        stacking_risks = self.stacking_engine.evaluate(structured_data)
         kill_rules = self.kill_evaluator.evaluate(structured_data)
         if kill_rules:
             return {
                 "risk_level": "不可售",
                 "overall_score": 100,
-                "dimension_scores": {},
+                "dimension_scores": dim_scores,
                 "triggered_kill_rules": kill_rules,
-                "stacking_risks": [],
+                "stacking_risks": stacking_risks,
                 "fix_suggestions": [],
             }
 
         # Phase 2: 5维评分
-        dim_scores = self.dimension_scorer.score(structured_data, health_tags)
         weighted_score = sum(
             dim_scores[d] * DIMENSION_WEIGHTS[d] for d in DIMENSION_WEIGHTS
         )
 
         # Phase 3: 风险叠加
-        stacking_risks = self.stacking_engine.evaluate(structured_data)
         bonus = sum(r["bonus_score"] for r in stacking_risks)
         overall = min(weighted_score + bonus, 100)
 

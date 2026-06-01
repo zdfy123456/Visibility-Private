@@ -12,7 +12,7 @@ import { createMockFile } from "@/tests/utils/mock-data";
 import { server } from "@/tests/mocks/server";
 import { http, HttpResponse } from "msw";
 
-const API = "http://localhost:8000";
+const API = "*";
 
 describe("apiClient (via MSW)", () => {
   beforeEach(() => {
@@ -88,6 +88,27 @@ describe("apiClient (via MSW)", () => {
     const res = await apiClient.getReport("xxx");
     expect(res.success).toBe(false);
     expect(res.error).toMatch(/请求参数错误/);
+  });
+
+  it("handles 401 auth errors as login-required and clears stale session", async () => {
+    window.localStorage.setItem("silver_travel_auth_token", "stale-token");
+    window.localStorage.setItem(
+      "silver_travel_auth_user",
+      JSON.stringify({ email: "old@example.com", role: "user" })
+    );
+    server.use(
+      http.get(`${API}/api/report/unauthorized`, () =>
+        HttpResponse.json({ success: false, message: "未认证", data: null }, { status: 401 })
+      )
+    );
+
+    const res = await apiClient.getReport("unauthorized");
+
+    expect(res.success).toBe(false);
+    expect(res.error).toMatch(/请先登录/);
+    expect(res.error).not.toMatch(/请求参数错误/);
+    expect(window.localStorage.getItem("silver_travel_auth_token")).toBeNull();
+    expect(window.localStorage.getItem("silver_travel_auth_user")).toBeNull();
   });
 
   it("handles network failure gracefully", async () => {

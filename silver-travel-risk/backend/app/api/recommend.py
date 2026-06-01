@@ -8,8 +8,10 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.agent.recommend_agent import RecommendAgent
 from app.config import settings
+from app.core.auth import get_current_user
 from app.core.error_codes import ErrorCode
 from app.core.errors import AppError
+from app.core.ownership import get_owned_by_id
 from app.db import crud
 from app.db.database import get_db
 from app.models.itinerary import Itinerary
@@ -40,8 +42,9 @@ class RecommendResponse(BaseModel):
 async def agent_recommend(
     body: RecommendRequest,
     db: AsyncSession = Depends(get_db),
+    user: dict = Depends(get_current_user),
 ):
-    item = await crud.get_by_id(db, Itinerary, uuid.UUID(body.itinerary_id))
+    item = await get_owned_by_id(db, Itinerary, uuid.UUID(body.itinerary_id), user)
     if not item:
         raise AppError(ErrorCode.NOT_FOUND,
                        detail=f"Itinerary {body.itinerary_id} not found")
@@ -63,7 +66,7 @@ async def agent_recommend(
     if body.use_llm and settings.DASHSCOPE_API_KEY:
         llm_client = AsyncOpenAI(
             api_key=settings.DASHSCOPE_API_KEY,
-            base_url="https://dashscope.aliyuncs.com/compatible-mode/v1",
+            base_url=settings.LLM_BASE_URL,
         )
 
     agent = RecommendAgent(llm_client=llm_client, model=settings.DASHSCOPE_MODEL)

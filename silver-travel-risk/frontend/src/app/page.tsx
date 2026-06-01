@@ -1,7 +1,12 @@
 "use client";
 
-import FileUpload from "@/components/FileUpload";
+import AuthGate from "@/components/AuthGate";
+import RiskWorkbench from "@/components/RiskWorkbench";
 
 export default function HomePage() {
-  return <FileUpload />;
+  return (
+    <AuthGate>
+      <RiskWorkbench />
+    </AuthGate>
+  );
 }

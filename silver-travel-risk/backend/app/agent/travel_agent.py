@@ -1,13 +1,19 @@
 """TravelAgent — 全链路行程风险评估编排 Agent。
 
-接收行程文件 → 文档解析 → LLM 提取 → 风险引擎 → 报告生成。
-对应 Spec: specs/interfaces/agent_pipeline.json (4 步流水线)。
+⚠ DEPRECATED: 此模块已被 LangGraphOrchestrator (langgraph_orchestrator.py) 取代。
+   新代码请使用 assess.py 的 _run_langgraph_pipeline / _run_pipeline。
+   保留仅作为架构参考和向后兼容, 将在 V3 移除.
+"""
 
-与 AgentRunner 的关系:
-  AgentRunner — 通用顺序流水线执行器 (runner.py)
-  TravelAgent   — 业务语义封装层：安全门禁 + 上下文映射 + early-exit + 持久化
-
-API 层通过 TravelAgent.run() 调用，不直接接触 AgentRunner。
+# ⚠ 已弃用 — 请使用 LangGraphOrchestrator
+# 原功能: 接收行程文件 → 文档解析 → LLM 提取 → 风险引擎 → 报告生成。
+# 对应 Spec: specs/interfaces/agent_pipeline.json (4 步流水线)。
+#
+# 与 AgentRunner 的关系:
+#   AgentRunner — 通用顺序流水线执行器 (runner.py)
+#   TravelAgent   — 业务语义封装层：安全门禁 + 上下文映射 + early-exit + 持久化
+#
+# API 层通过 TravelAgent.run() 调用，不直接接触 AgentRunner。
 """
 
 import json

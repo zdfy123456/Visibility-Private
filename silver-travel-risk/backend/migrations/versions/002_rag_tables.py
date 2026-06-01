@@ -46,11 +46,11 @@ def upgrade() -> None:
         sa.Column("chunk_id", postgresql.UUID(as_uuid=True),
                   sa.ForeignKey("document_chunks.id", ondelete="CASCADE"),
                   nullable=False, unique=True),
-        sa.Column("embedding", postgresql.ARRAY(sa.Float), nullable=False),
         sa.Column("model_name", sa.String(100), server_default="text-embedding-v3"),
         sa.Column("created_at", sa.DateTime(timezone=True),
                   server_default=sa.func.now()),
     )
+    op.execute("ALTER TABLE rule_embeddings ADD COLUMN embedding vector(1536)")
     op.execute("""
         CREATE INDEX ix_embeddings_hnsw ON rule_embeddings
         USING hnsw (embedding vector_cosine_ops)
@@ -64,7 +64,6 @@ def upgrade() -> None:
         sa.Column("report_id", postgresql.UUID(as_uuid=True),
                   sa.ForeignKey("risk_reports.id", ondelete="CASCADE"),
                   nullable=False, index=True),
-        sa.Column("embedding", postgresql.ARRAY(sa.Float), nullable=False),
         sa.Column("case_summary", sa.Text, nullable=True),
         sa.Column("risk_level", sa.String(20)),
         sa.Column("overall_score", sa.Float),
@@ -72,6 +71,7 @@ def upgrade() -> None:
         sa.Column("created_at", sa.DateTime(timezone=True),
                   server_default=sa.func.now()),
     )
+    op.execute("ALTER TABLE case_embeddings ADD COLUMN embedding vector(1536)")
     op.execute("""
         CREATE INDEX ix_case_embeddings_hnsw ON case_embeddings
         USING hnsw (embedding vector_cosine_ops)

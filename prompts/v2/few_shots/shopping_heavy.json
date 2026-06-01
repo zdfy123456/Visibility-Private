@@ -1,0 +1,78 @@
+{
+  "scenario": "购物密集",
+  "description": "港澳 4 日购物密集游 — 强制购物、统一行动、尊严风险极高的反面典型",
+  "trip_type": "shopping_heavy",
+  "example": {
+    "trip_name": "港澳精品购物四日游",
+    "total_days": 4,
+    "max_altitude": 552,
+    "max_daily_walking_meters": 3500,
+    "max_consecutive_active_days": 4,
+    "avg_free_time_hours": 0.5,
+    "daily_avg_sites": 1.0,
+    "earliest_departure_time": "07:00",
+    "has_rest_day": false,
+    "nearest_hospital_km": 3,
+    "medical_access_guaranteed": true,
+    "has_emergency_procedure": false,
+    "has_forced_shopping": true,
+    "room_sharing_forced": true,
+    "has_senior_meal_option": false,
+    "insurance_included": false,
+    "has_24h_service": false,
+    "extraction_confidence": 0.86,
+    "daily_schedules": [
+      {"day": 1, "activities": "抵达香港→珠宝店(2h)→名表店(1.5h)→化妆品店(1h)→维港夜景", "walking_meters": 2500, "start_time": "07:30"},
+      {"day": 2, "activities": "香港自由活动(实则跟随导游)→百货商场(3h)→药妆店(1h)→电子产品店(1.5h)", "walking_meters": 3500, "start_time": "07:00"},
+      {"day": 3, "activities": "香港→澳门(渡轮)→手信店(1.5h)→赌场外观→珠宝加工厂(2h)", "walking_meters": 3000, "start_time": "07:00"},
+      {"day": 4, "activities": "澳门→珠海→丝绸店(2h)→土特产店(1h)→返程", "walking_meters": 2000, "start_time": "07:00"}
+    ],
+    "health_notes": "行程标注'全程跟团走，不得离团'。'必须参加所有安排的活动'。未提供任何饮食健康说明。无保险信息。",
+    "has_compulsory_language": true,
+    "has_free_time": false,
+    "has_alternative_plan": false,
+    "has_first_aid_kit": false,
+    "has_complaint_channel": false,
+    "shopping_stops_count": 8,
+    "has_travel_insurance": false,
+    "has_weather_risk_disclosure": false,
+    "has_terrain_risk_disclosure": false,
+    "has_accident_process": false,
+    "has_chronic_disease_warning": false,
+    "has_service_agreement": false,
+    "intensity_disclosed": false,
+    "min_hotel_stars": 2,
+    "max_daily_hours": 10.0
+  },
+  "semantic_check_expected": {
+    "passed": false,
+    "warnings": [
+      {"field": "has_forced_shopping", "severity": "critical", "message": "含 8 个强制购物点，触发一票否决 K002"},
+      {"field": "has_compulsory_language", "severity": "critical", "message": "使用'必须参加''不得离团'等强制用语，触发一票否决 K002b"},
+      {"field": "shopping_stops_count", "severity": "high", "message": "日均 2 个购物点，远超银发标准"},
+      {"field": "has_emergency_procedure", "severity": "high", "message": "无应急流程"},
+      {"field": "has_complaint_channel", "severity": "high", "message": "无投诉渠道"},
+      {"field": "has_service_agreement", "severity": "high", "message": "无服务协议"},
+      {"field": "insurance_included", "severity": "medium", "message": "无旅游保险"}
+    ],
+    "consistency_score": 0.22
+  },
+  "contradiction_expected": {
+    "contradictions": [
+      {
+        "type": "service",
+        "severity": "critical",
+        "fields_involved": ["has_forced_shopping", "has_compulsory_language", "has_complaint_channel"],
+        "description": "强制购物+强制用语+无投诉渠道，涉嫌违反《旅游法》第35条",
+        "resolution": "escalate"
+      }
+    ],
+    "needs_manual_review": true
+  },
+  "field_notes": {
+    "has_forced_shopping": "购物行程的致命标志——'必须参加''统一前往'即视为强制",
+    "shopping_stops_count": "每一处购物停留均计为 1 个购物点，含隐含购物(丝绸厂/茶厂/中药店等)",
+    "has_compulsory_language": "搜索关键字: '必须参加''统一行动''禁止离团''跟团走''老人听安排'",
+    "health_notes": "购物行程常见特征: 无健康说明、无保险、无应急流程、无投诉渠道"
+  }
+}

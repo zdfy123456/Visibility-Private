@@ -3,14 +3,19 @@
 import json
 import uuid
 from datetime import datetime
+from typing import TYPE_CHECKING
 
-from sqlalchemy import String, DateTime, func
+from sqlalchemy import DateTime, String, func
 from sqlalchemy.dialects.postgresql import JSONB, UUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
+from app.core.encryption import decrypt, encrypt
 from app.db.database import Base
 from app.db.encrypted_types import EncryptedText
-from app.core.encryption import encrypt, decrypt
+
+if TYPE_CHECKING:
+    from app.models.remediation import RemediationRecord
+    from app.models.report import RiskReport
 
 
 class Itinerary(Base):
@@ -20,6 +25,7 @@ class Itinerary(Base):
         UUID(as_uuid=True), primary_key=True, default=uuid.uuid4
     )
     agency_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), nullable=True)
+    user_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), nullable=False, index=True)
     title: Mapped[str | None] = mapped_column(String(500))
     original_filename: Mapped[str | None] = mapped_column(String(500))
     raw_text: Mapped[str | None] = mapped_column(EncryptedText)
@@ -36,6 +42,9 @@ class Itinerary(Base):
 
     risk_report: Mapped["RiskReport | None"] = relationship(
         "RiskReport", back_populates="itinerary", cascade="all, delete-orphan", uselist=False
+    )
+    remediation_records: Mapped[list["RemediationRecord"]] = relationship(  # noqa: F821
+        "RemediationRecord", back_populates="itinerary", cascade="all, delete-orphan"
     )
 
     # ---- health_tags 应用层透明加解密 ----

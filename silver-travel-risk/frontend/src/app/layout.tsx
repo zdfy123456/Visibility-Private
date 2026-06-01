@@ -9,6 +9,10 @@ export const metadata: Metadata = {
   title: "银发行程风险裁判系统",
   description: "AI 驱动的银发旅游行程风险评估平台",
   manifest: "/manifest.json",
+  icons: {
+    icon: "/icon.svg",
+    apple: "/icon.svg",
+  },
 };
 
 export const viewport: Viewport = {

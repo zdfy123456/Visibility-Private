@@ -17,6 +17,7 @@ out/
 # IDE
 .vscode/
 .idea/
+.codegraph/
 *.swp
 *.swo
 
@@ -28,3 +29,12 @@ Thumbs.db
 htmlcov/
 .coverage
 coverage.xml
+frontend/coverage/
+frontend/playwright-report/
+frontend/test-results/
+frontend/test-output*.txt
+frontend/.next-dev*.log
+frontend/.next-dev*.err.log
+frontend/.next-dev*.out.log
+outputs/
+scripts/launcher.log

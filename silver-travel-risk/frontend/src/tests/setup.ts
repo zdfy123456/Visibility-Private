@@ -78,5 +78,6 @@ if (typeof window !== "undefined") {
     }),
     usePathname: () => "/",
     useSearchParams: () => new URLSearchParams(),
+    useParams: () => ({}),
   }));
 }

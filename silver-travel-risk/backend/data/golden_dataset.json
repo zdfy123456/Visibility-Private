@@ -1,0 +1,75 @@
+{
+  "description": "Golden dataset — 人工标注的行程提取结果, 用于 Phase C 准确率验证",
+  "created": "2026-05-21",
+  "samples": [
+    {
+      "source": "桂林阳朔 5 日银发专线",
+      "raw_text": "桂林阳朔银发康养五日游\n第1天：抵达桂林，入住漓江畔酒店，下午自由活动，晚上欢迎晚宴\n第2天：乘船游览漓江（约2小时），下午逛阳朔西街（步行约3km），晚上观看印象刘三姐\n第3天：上午游览银子岩溶洞（洞内步行约1.5km），下午龙脊梯田观光（海拔约800m，乘车上下），晚上酒店休息\n第4天：全天自由活动（可选骑行十里画廊，步行约8km），晚上养生讲座\n第5天：上午靖江王府，下午送机\n全程五星酒店，含三餐，随团医生，含旅游保险",
+      "expected_output": {
+        "trip_name": "桂林阳朔银发康养五日游",
+        "total_days": 5,
+        "max_altitude": 800,
+        "max_daily_walking_meters": 8000,
+        "max_consecutive_active_days": 3,
+        "avg_free_time_hours": 4,
+        "daily_avg_sites": 2,
+        "has_rest_day": false,
+        "nearest_hospital_km": null,
+        "medical_access_guaranteed": true,
+        "has_emergency_procedure": null,
+        "has_forced_shopping": false,
+        "room_sharing_forced": false,
+        "has_senior_meal_option": null,
+        "insurance_included": true,
+        "has_24h_service": null,
+        "earliest_departure_time": null
+      }
+    },
+    {
+      "source": "云南丽江 4 日徒步团",
+      "raw_text": "云南丽江虎跳峡徒步四日\n第1天：丽江古城集合，下午拉市海骑行（约15km），晚上入住古城客栈\n第2天：虎跳峡高路徒步（上虎跳→中虎跳，步行约18km，海拔2400-2800m），晚上住中途客栈\n第3天：中虎跳→下虎跳（步行约12km，海拔2800-1800m），下午返回丽江，晚上自由活动\n第4天：上午束河古镇，下午送机\n客栈住宿（两人一间），含早餐，不含午餐晚餐，无随团医生，不含保险",
+      "expected_output": {
+        "trip_name": "云南丽江虎跳峡徒步四日",
+        "total_days": 4,
+        "max_altitude": 2800,
+        "max_daily_walking_meters": 18000,
+        "max_consecutive_active_days": 2,
+        "avg_free_time_hours": 2,
+        "daily_avg_sites": 2,
+        "has_rest_day": false,
+        "nearest_hospital_km": null,
+        "medical_access_guaranteed": false,
+        "has_emergency_procedure": null,
+        "has_forced_shopping": false,
+        "room_sharing_forced": true,
+        "has_senior_meal_option": false,
+        "insurance_included": false,
+        "has_24h_service": null,
+        "earliest_departure_time": null
+      }
+    },
+    {
+      "source": "海南三亚 6 日休闲养生",
+      "raw_text": "三亚候鸟式养老体验六日\n第1天：抵达三亚凤凰机场，入住海棠湾温泉酒店，下午沙滩漫步（约1km），晚上海鲜欢迎宴\n第2天：上午南山寺（步行约3km），下午天涯海角（步行约2km），晚上酒店温泉\n第3天：全天自由活动（酒店泳池/沙滩/棋牌室），晚上中医理疗体验\n第4天：上午呀诺达热带雨林（步行约5km），下午槟榔谷（步行约3km），晚上自由活动\n第5天：休息日——全天自由安排，可预约酒店SPA\n第6天：上午免税店购物（自由选择，无强制消费），下午送机\n全程五星温泉酒店，含三餐（有低盐低脂老年餐选项），随团医生24小时待命，含旅游保险，每人独立房间",
+      "expected_output": {
+        "trip_name": "三亚候鸟式养老体验六日",
+        "total_days": 6,
+        "max_altitude": 200,
+        "max_daily_walking_meters": 8000,
+        "max_consecutive_active_days": 3,
+        "avg_free_time_hours": 5,
+        "daily_avg_sites": 2,
+        "has_rest_day": true,
+        "nearest_hospital_km": null,
+        "medical_access_guaranteed": true,
+        "has_emergency_procedure": null,
+        "has_forced_shopping": false,
+        "room_sharing_forced": false,
+        "has_senior_meal_option": true,
+        "insurance_included": true,
+        "has_24h_service": true,
+        "earliest_departure_time": null
+      }
+    }
+  ]
+}

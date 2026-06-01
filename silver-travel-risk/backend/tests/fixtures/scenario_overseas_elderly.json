@@ -2,6 +2,7 @@
   "scenario": "海外旅行老人 — 60-65岁+北海道七日+有保险缺当地医疗对接",
   "structured_data": {
     "trip_name": "日本北海道七日赏雪温泉之旅",
+    "is_overseas": true,
     "total_days": 7,
     "max_altitude": 800,
     "max_daily_walking_meters": 6000,

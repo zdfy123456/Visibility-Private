@@ -3,11 +3,12 @@ import {
   mockUploadResult,
   mockUploadAndAssessResult,
   mockAssessmentResult,
+  mockDashboardSummary,
   mockReport,
   mockKillResult,
 } from "@/tests/utils/mock-data";
 
-const API = "http://localhost:8000";
+const API = "*";
 
 export const successHandlers = [
   // POST /api/upload
@@ -48,6 +49,11 @@ export const successHandlers = [
   // GET /api/report/:id/html
   http.get(`${API}/api/report/:id/html`, () =>
     HttpResponse.text("<html><body><h1>风险评估报告</h1></body></html>")
+  ),
+
+  // GET /api/dashboard/summary
+  http.get(`${API}/api/dashboard/summary`, () =>
+    HttpResponse.json({ success: true, data: mockDashboardSummary, error: null, meta: null })
   ),
 
   // GET /api/itineraries/:id (single — must be before the list endpoint)

@@ -11,6 +11,7 @@ class Settings(BaseSettings):
 
     DASHSCOPE_API_KEY: str = ""
     DASHSCOPE_MODEL: str = "qwen-plus"
+    LLM_BASE_URL: str = "https://dashscope.aliyuncs.com/compatible-mode/v1"
 
     JWT_SECRET: str = ""
     JWT_ALGORITHM: str = "HS256"
@@ -20,18 +21,33 @@ class Settings(BaseSettings):
     MAX_FILE_SIZE_MB: int = 10
     RATE_LIMIT_PER_MINUTE: int = 10
 
-    CORS_ORIGINS: list[str] = ["http://localhost:3000"]
+    CORS_ORIGINS: list[str] = ["http://localhost:3000", "http://localhost:3001"]
 
     # ---- 超时配置 ----
     LLM_TIMEOUT_SECONDS: int = 30
     PARSE_TIMEOUT_SECONDS: int = 60
     PIPELINE_TIMEOUT_SECONDS: int = 120
+    MAX_PDF_PAGES: int = 50
+    OCR_TIMEOUT_SECONDS: int = 60
 
     # ---- LLM 并发控制 ----
     MAX_CONCURRENT_LLM_CALLS: int = 5
 
+    # ---- IP 白名单 (Phase C 灰度) ----
+    IP_WHITELIST_ENABLED: bool = False
+    IP_WHITELIST_ALLOWED: str = ""  # 逗号分隔的 CIDR, 如 "10.0.0.0/8,172.16.0.0/12"
+    IP_WHITELIST_BYPASS_DOCS: bool = True  # 允许 /docs 和 /health 不受限制
+
+    # ---- DashScope 用量监控 (Phase C 灰度) ----
+    DASHSCOPE_MONTHLY_BUDGET_CNY: float = 100.0  # 月度预算上限 (元)
+
     # ---- 调试 ----
+    ENV: str = "development"
     DEBUG: bool = False
+
+    @property
+    def is_production(self) -> bool:
+        return self.ENV.lower() in {"prod", "production"}
 
     def __post_init__(self) -> None:
         """启动时校验关键安全配置。"""

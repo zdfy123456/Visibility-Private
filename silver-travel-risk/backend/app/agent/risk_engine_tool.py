@@ -29,6 +29,7 @@ class RiskEngineTool(BaseTool):
         "type": "object",
         "properties": {
             "structured_data": {"type": "object", "description": "LLM 提取的结构化行程数据"},
+            "age_group": {"type": "string", "description": "游客年龄段 (可选)"},
             "health_tags": {"type": "array", "items": {"type": "string"}},
             "enable_enhanced_analysis": {"type": "boolean", "default": False},
             "rag_context": {"type": "string", "description": "RAG 检索上下文 (可选)"},
@@ -36,14 +37,19 @@ class RiskEngineTool(BaseTool):
         "required": ["structured_data"],
     }
 
-    def __init__(self, rules_path: str | Path | None = None) -> None:
-        if rules_path is None:
-            rules_path = Path(__file__).parent.parent.parent / "data" / "rules.yaml"
-        self._rule_loader = RuleLoader(rules_path=rules_path)
+    def __init__(self, rules_path: str | Path | None = None,
+                 rule_loader: RuleLoader | None = None) -> None:
+        if rule_loader is not None:
+            self._rule_loader = rule_loader
+        else:
+            if rules_path is None:
+                rules_path = Path(__file__).parent.parent.parent / "data" / "rules.yaml"
+            self._rule_loader = RuleLoader(rules_path=rules_path)
         self._assessor = RiskAssessor(rule_loader=self._rule_loader)
 
     async def execute(self, **kwargs: Any) -> ToolResult:
         structured_data: dict = kwargs.get("structured_data", {})
+        age_group: str | None = kwargs.get("age_group")
         health_tags: list[str] = kwargs.get("health_tags", [])
         enable_enhanced: bool = kwargs.get("enable_enhanced_analysis", False)
         rag_context: str | None = kwargs.get("rag_context")
@@ -52,6 +58,7 @@ class RiskEngineTool(BaseTool):
             result: dict = self._assessor.assess(
                 structured_data=structured_data,
                 health_tags=health_tags,
+                age_group=age_group,
             )
 
             if rag_context and enable_enhanced:

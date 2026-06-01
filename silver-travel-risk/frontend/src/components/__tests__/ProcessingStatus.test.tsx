@@ -3,11 +3,10 @@ import { render, screen } from "@/tests/utils/test-utils";
 import ProcessingStatus from "@/components/ProcessingStatus";
 
 describe("ProcessingStatus", () => {
-  it("shows the 3-step labels", () => {
+  it("shows the 2-step labels", () => {
     render(<ProcessingStatus status="uploading" error={null} itineraryId={null} />);
     expect(screen.getByText("上传文件")).toBeInTheDocument();
     expect(screen.getByText("AI 解析与风险评估")).toBeInTheDocument();
-    expect(screen.getByText("完成")).toBeInTheDocument();
   });
 
   it("shows '正在处理...' heading while uploading", () => {

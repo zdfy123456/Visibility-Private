@@ -5,16 +5,14 @@
 
 import json
 import uuid
-from datetime import datetime
 from pathlib import Path
 
 import pytest
 
-from app.engine.rule_loader import RuleLoader
 from app.engine.assessor import RiskAssessor
-from app.engine.kill_rules import KillRuleEvaluator
 from app.engine.dimension_scorer import DimensionScorer
-from app.engine.stacking_engine import StackingEngine
+from app.engine.kill_rules import KillRuleEvaluator
+from app.engine.rule_loader import RuleLoader
 from app.services.report_generator import ReportGeneratorTool
 
 FIXTURES = Path(__file__).parent / "fixtures"
@@ -175,11 +173,12 @@ class TestFullPipelineNoLLM:
         result = assessor.assess(
             structured_data=data["structured_data"],
             health_tags=data["health_tags"],
+            age_group=data["age_group"],
         )
         assert result["risk_level"] == data["expected"]["risk_level"]
         assert result["overall_score"] >= data["expected"]["min_score"]
         assert len(result["triggered_kill_rules"]) > 0
-        print(f"\n  高风险老人结果:")
+        print("\n  高风险老人结果:")
         print(f"    风险等级: {result['risk_level']}")
         print(f"    总分: {result['overall_score']}")
         print(f"    杀规: {[r['rule_id'] for r in result['triggered_kill_rules']]}")
@@ -206,7 +205,7 @@ class TestFullPipelineNoLLM:
 
         assert with_chronic["medical"] >= no_chronic["medical"], \
             "慢病标签应增加医疗维度风险分"
-        print(f"\n  慢病加成对比:")
+        print("\n  慢病加成对比:")
         print(f"    无慢病 medical: {no_chronic['medical']}")
         print(f"    有慢病 medical: {with_chronic['medical']}")
 
@@ -217,13 +216,14 @@ class TestFullPipelineNoLLM:
         result = assessor.assess(
             structured_data=data["structured_data"],
             health_tags=data["health_tags"],
+            age_group=data["age_group"],
         )
         valid_levels = data["expected"]["risk_level"]
         assert result["risk_level"] in valid_levels, \
             f"慢性病风险等级应为 {valid_levels} 之一，实际 {result['risk_level']}"
         assert result["overall_score"] <= data["expected"]["max_score"]
         assert not result["triggered_kill_rules"]
-        print(f"\n  慢性病老人结果:")
+        print("\n  慢性病老人结果:")
         print(f"    风险等级: {result['risk_level']}")
         print(f"    总分: {result['overall_score']}")
         print(f"    维度: {result['dimension_scores']}")
@@ -237,13 +237,14 @@ class TestFullPipelineNoLLM:
         result = assessor.assess(
             structured_data=data["structured_data"],
             health_tags=data["health_tags"],
+            age_group=data["age_group"],
         )
         valid_levels = data["expected"]["risk_level"]
         assert result["risk_level"] in valid_levels, \
             f"海外旅行风险等级应为 {valid_levels} 之一，实际 {result['risk_level']}"
         assert data["expected"]["min_score"] <= result["overall_score"] <= data["expected"]["max_score"]
         # 海外旅行应触发叠加风险（长天数 + 医疗不确定）
-        print(f"\n  海外旅行老人结果:")
+        print("\n  海外旅行老人结果:")
         print(f"    风险等级: {result['risk_level']}")
         print(f"    总分: {result['overall_score']}")
         print(f"    叠加风险: {len(result['stacking_risks'])} 条")
@@ -301,7 +302,7 @@ class TestReportGeneration:
             "itinerary_id", "risk_level", "overall_score",
             "dimension_scores", "triggered_kill_rules", "stacking_risks",
             "fix_suggestions", "worst_case_warnings", "unsellable_segments",
-            "summary_text", "trip_name", "total_days",
+            "summary_text", "trip_name", "total_days", "report_title", "sri",
         ]
         for field in required_fields:
             assert field in rj, f"报告 JSON 缺少字段: {field}"
@@ -316,7 +317,7 @@ class TestReportGeneration:
         )
         html = result.data["report_html"]
         assert "<!DOCTYPE html>" in html
-        assert "银发行程风险评估报告" in html
+        assert "SILVERSHIELD™ Senior Travel Risk Intelligence System" in html
         assert "风险可控" in html
 
     @pytest.mark.asyncio
@@ -328,8 +329,21 @@ class TestReportGeneration:
             structured_data={"trip_name": "测试", "total_days": 1},
         )
         md = result.data["report_markdown"]
-        assert "# 银发行程风险评估报告" in md
+        assert "# SILVERSHIELD™ Senior Travel Risk Intelligence System" in md
         assert "风险可控" in md
+
+    @pytest.mark.asyncio
+    async def test_report_pdf_is_valid(self, sample_risk_result):
+        """报告 PDF 格式正确。"""
+        tool = ReportGeneratorTool()
+        result = await tool.execute(
+            risk_result=sample_risk_result,
+            structured_data={"trip_name": "测试", "total_days": 1},
+        )
+        pdf = result.data["report_pdf"]
+        assert pdf.startswith(b"%PDF-")
+        assert b"/Type /Catalog" in pdf
+        assert pdf.rstrip().endswith(b"%%EOF")
 
     def test_dimension_score_range_valid(self, rules_path, sample_structured_data):
         """维度评分应在 0-100 范围内。"""
@@ -349,11 +363,11 @@ class TestNamingConsistency:
 
     def test_snake_case_fields(self):
         """后端 API 响应的 JSON 字段应使用 snake_case（与前端 TypeScript 一致）。"""
-        from app.schemas.report import RiskReportResponse
         from app.schemas.itinerary import ItineraryResponse
+        from app.schemas.report import RiskReportResponse
 
         for schema_cls in [RiskReportResponse, ItineraryResponse]:
-            for name, field in schema_cls.model_fields.items():
+            for name, _field in schema_cls.model_fields.items():
                 # 检查字段名不含 camelCase（后端统一用 snake_case）
                 assert "_" not in name or name.islower() or name.startswith("_"), \
                     f"{schema_cls.__name__}.{name}: 非 snake_case"
@@ -400,15 +414,16 @@ class TestAPIEndpointConsistency:
             ("GET", "/api/risk-analysis/{id}"),
             ("GET", "/api/report/{id}"),
             ("GET", "/api/report/{id}/html"),
+            ("GET", "/api/report/{id}/pdf"),
             ("GET", "/api/itineraries"),
             ("GET", "/api/itineraries/{id}"),
             ("DELETE", "/api/itineraries/{id}"),
         ]
         # 这些路由已在 main.py 中注册（upload_router, assess_router, report_router）
         # 通过检查 router 的 routes 列表验证
-        from app.api.upload import router as upload_router
         from app.api.assess import router as assess_router
         from app.api.report import router as report_router
+        from app.api.upload import router as upload_router
 
         all_routes = []
         for router in [upload_router, assess_router, report_router]:

@@ -1,8 +1,11 @@
 """文件解析服务 — .docx / .pdf → 纯文本, 支持 OCR 回退."""
 
+import asyncio
+import time
 from pathlib import Path
 
 from app.agent.base import BaseTool, ToolResult
+from app.config import settings
 from app.core.logging import get_logger
 
 logger = get_logger(__name__)
@@ -22,12 +25,10 @@ class DocumentParserTool(BaseTool):
         metadata: dict = {"ocr_used": False}
 
         try:
-            if ext == ".docx":
-                text = self._parse_docx(path)
-            elif ext == ".pdf":
-                text, metadata = self._parse_pdf(path, use_ocr=use_ocr)
-            else:
-                return ToolResult(success=False, error=f"不支持的文件类型: {ext}")
+            text, metadata = await asyncio.wait_for(
+                asyncio.to_thread(self._parse_blocking, path, ext, use_ocr),
+                timeout=settings.PARSE_TIMEOUT_SECONDS,
+            )
 
             return ToolResult(
                 success=True,
@@ -37,6 +38,13 @@ class DocumentParserTool(BaseTool):
         except Exception as e:
             logger.error("document_parse_failed", file=file_path, error=str(e))
             return ToolResult(success=False, error=str(e))
+
+    def _parse_blocking(self, path: Path, ext: str, use_ocr: bool) -> tuple[str, dict]:
+        if ext == ".docx":
+            return self._parse_docx(path), {"ocr_used": False}
+        if ext == ".pdf":
+            return self._parse_pdf(path, use_ocr=use_ocr)
+        raise ValueError(f"不支持的文件类型: {ext}")
 
     def _parse_docx(self, path: Path) -> str:
         from docx import Document
@@ -51,6 +59,8 @@ class DocumentParserTool(BaseTool):
         metadata: dict = {"ocr_used": False}
 
         with pdfplumber.open(str(path)) as pdf:
+            if len(pdf.pages) > settings.MAX_PDF_PAGES:
+                raise ValueError(f"PDF 页数超出上限 {settings.MAX_PDF_PAGES}")
             text = "\n".join(
                 page.extract_text() or "" for page in pdf.pages
             )
@@ -78,7 +88,12 @@ class DocumentParserTool(BaseTool):
             texts = []
             # 逐页处理以避免大 PDF 全量内存加载
             page_num = 1
+            started = time.monotonic()
             while True:
+                if page_num > settings.MAX_PDF_PAGES:
+                    break
+                if time.monotonic() - started > settings.OCR_TIMEOUT_SECONDS:
+                    raise TimeoutError("OCR 处理超时")
                 try:
                     images = convert_from_path(
                         str(path), dpi=300, first_page=page_num, last_page=page_num

@@ -20,15 +20,20 @@ async def list_all(
     page: int = 1,
     limit: int = 20,
     order_by: Any = None,
+    where_clause: Any = None,
 ) -> tuple[Sequence[Base], int]:
     offset = (page - 1) * limit
     stmt = select(model).offset(offset).limit(limit)
+    count_stmt = select(func.count()).select_from(model)
+    if where_clause is not None:
+        stmt = stmt.where(where_clause)
+        count_stmt = count_stmt.where(where_clause)
     if order_by is not None:
         stmt = stmt.order_by(order_by)
     result = await db.execute(stmt)
     items = result.scalars().all()
 
-    count_result = await db.execute(select(func.count()).select_from(model))
+    count_result = await db.execute(count_stmt)
     total = count_result.scalar() or 0
 
     return items, total

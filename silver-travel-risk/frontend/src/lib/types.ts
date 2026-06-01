@@ -5,7 +5,7 @@ export type RiskLevel = "可售" | "风险可控" | "高风险" | "不可售";
 export type ProcessingStatus = "uploaded" | "processing" | "completed" | "failed";
 
 /** 上传状态 */
-export type UploadStatus = "idle" | "uploading" | "assessing" | "done" | "error";
+export type UploadStatus = "idle" | "uploading" | "done" | "error";
 
 /** 行程数据 */
 export interface Itinerary {
@@ -61,6 +61,316 @@ export interface UnsellableSegment {
   reason: string;
 }
 
+export type HeatmapBand = "stable" | "guarded" | "elevated" | "critical";
+
+export interface SRIHeatmapCell {
+  dimension: keyof DimensionScores;
+  label: string;
+  value: number;
+  band: HeatmapBand;
+  drivers: string[];
+}
+
+export interface SRIHeatmapRow {
+  key: string;
+  label: string;
+  title: string;
+  share_of_trip: number;
+  max_value: number;
+  dominant_dimension: keyof DimensionScores;
+  cells: SRIHeatmapCell[];
+}
+
+export interface SRIPortfolio {
+  peak_day: string;
+  peak_day_title: string;
+  peak_value: number;
+  peak_dimension: keyof DimensionScores;
+  peak_dimension_label: string;
+  high_risk_day_count: number;
+  coverage_gap_count: number;
+}
+
+export interface SRIDimensionRank {
+  dimension: keyof DimensionScores;
+  label: string;
+  score: number;
+}
+
+export interface SRIBaselineSegmentation {
+  segment: string;
+  label: string;
+  source: string;
+  baseline_score: number;
+  score_delta: number;
+  rationale: string[];
+}
+
+export interface SRIAgencyDimensionComparisonRow {
+  dimension: keyof DimensionScores;
+  label: string;
+  score: number;
+  agency_average: number | null;
+  baseline_average: number;
+  delta_to_agency: number | null;
+  delta_to_baseline: number;
+  status: "better" | "aligned" | "worse";
+}
+
+export interface SRIAgencyDimensionComparison {
+  source: "agency_database_fact" | "internal_baseline_only" | string;
+  report_count: number;
+  rows: SRIAgencyDimensionComparisonRow[];
+}
+
+export interface SRIProfile {
+  score: number;
+  risk_level: RiskLevel | string;
+  portfolio: SRIPortfolio;
+  dimension_rank: SRIDimensionRank[];
+  heatmap: {
+    columns: Array<{ dimension: keyof DimensionScores; label: string }>;
+    rows: SRIHeatmapRow[];
+    max_value: number;
+  };
+  baseline_segmentation?: SRIBaselineSegmentation;
+  agency_dimension_comparison?: SRIAgencyDimensionComparison;
+  narrative: string[];
+}
+
+export type DashboardAlertSeverity = "info" | "warning" | "critical";
+
+export interface DashboardScope {
+  mode: "admin" | "agency" | "personal";
+  label: string;
+  agency_id: string | null;
+}
+
+export interface DashboardMetrics {
+  total_itineraries: number;
+  pending_count: number;
+  completed_count: number;
+  high_risk_count: number;
+  unsellable_count: number;
+  average_score: number;
+  completion_rate_pct: number;
+  high_risk_rate_pct: number;
+  remediation_total: number;
+  remediation_closed: number;
+  remediation_closure_rate_pct: number;
+  retest_total: number;
+  retest_passed: number;
+  retest_pass_rate_pct: number;
+  remediation_data_source: "database" | "database_empty" | string;
+}
+
+export interface DashboardPortfolio {
+  headline: string;
+  operating_posture: string;
+  average_score: number;
+  completion_rate_pct: number;
+  high_risk_rate_pct: number;
+  top_dimension: keyof DimensionScores;
+  top_dimension_label: string;
+  top_dimension_score: number;
+}
+
+export interface DashboardDistributionItem {
+  risk_level: RiskLevel;
+  count: number;
+  ratio_pct: number;
+}
+
+export interface DashboardAlert {
+  severity: DashboardAlertSeverity;
+  title: string;
+  detail: string;
+}
+
+export interface DashboardRecentItinerary {
+  id: string;
+  title: string;
+  status: ProcessingStatus;
+  created_at: string;
+  risk_level: RiskLevel | null;
+  overall_score: number | null;
+  top_dimension: keyof DimensionScores | null;
+  top_dimension_label: string | null;
+  peak_day: string | null;
+  peak_value: number | null;
+}
+
+export interface DashboardViewStrategy {
+  role: string;
+  scope_mode: DashboardScope["mode"];
+  title: string;
+  permissions: string[];
+  hidden_sections: string[];
+  can_manage_templates: boolean;
+}
+
+export interface DashboardTemplateConfigEntry {
+  enabled: boolean;
+  href: string;
+  label: string;
+  description: string;
+  disabled_reason: string | null;
+}
+
+export interface DashboardSummary {
+  scope: DashboardScope;
+  metrics: DashboardMetrics;
+  portfolio: DashboardPortfolio;
+  risk_distribution: DashboardDistributionItem[];
+  dimension_averages: DimensionScores;
+  alerts: DashboardAlert[];
+  priority_actions: string[];
+  recent_itineraries: DashboardRecentItinerary[];
+  view_strategy: DashboardViewStrategy;
+  template_config_entry: DashboardTemplateConfigEntry;
+}
+
+export interface ExecutiveSummary {
+  headline: string;
+  board_statement: string;
+  top_exposures: string[];
+  recommendation: string;
+}
+
+export interface Methodology {
+  frameworks: string[];
+  data_sources: string[];
+  assumptions: string[];
+  scoring_logic: string[];
+  formula: string;
+}
+
+export interface SRIFactor {
+  name: string;
+  value: number;
+  weight: number;
+  note: string;
+}
+
+export interface EnterpriseSRIProfile {
+  score: number;
+  percentile: number;
+  severity: string;
+  threshold: string;
+  classification: string;
+  formula: string;
+  factors: SRIFactor[];
+}
+
+export interface GovernanceModel {
+  oversight: string[];
+  control_principles: string[];
+  decision_gates: string[];
+}
+
+export interface DestinationIntelligence {
+  profile: string;
+  climate_exposure: string;
+  infrastructure_readiness: string;
+  medical_access_score: string;
+  notes: string;
+}
+
+export interface MedicalAccessibility {
+  status: string;
+  analysis: string;
+  key_points: string[];
+}
+
+export interface TransportationExposure {
+  summary: string;
+  key_points: string[];
+}
+
+export interface InsuranceExposure {
+  title: string;
+  severity: string;
+  description: string;
+  underwriting_note: string;
+}
+
+export interface InsuranceLiability {
+  overview: string;
+  exposures: InsuranceExposure[];
+}
+
+export interface EmergencyResponseTier {
+  tier: string;
+  action: string;
+}
+
+export interface EmergencyResponse {
+  architecture: string;
+  tiers: EmergencyResponseTier[];
+}
+
+export interface HeatmapRisk {
+  risk_id: string;
+  risk: string;
+  category: string;
+  probability: number;
+  impact: number;
+  velocity: number;
+  mitigation_effectiveness: number;
+  control_effectiveness: number;
+  residual_risk: number;
+  priority_rank: number;
+}
+
+export interface KRIMetric {
+  name: string;
+  current: string;
+  threshold: string;
+  status: "stable" | "alert" | "breach" | "monitor";
+  rationale: string;
+}
+
+export interface JourneyRiskStage {
+  stage: string;
+  risk_score: number;
+  key_risks: string[];
+  mitigation_strategy: string;
+  emergency_response: string;
+  insurance_exposure: string;
+  operational_recommendation: string;
+}
+
+export interface ScenarioAnalysis {
+  scenario: string;
+  probability: string;
+  impact: string;
+  narrative: string;
+  controls: string[];
+  residual_risk: string;
+}
+
+export interface BenchmarkMarket {
+  market: string;
+  healthcare_accessibility: number;
+  mobility_readiness: number;
+  emergency_response_maturity: number;
+  aging_friendly_infrastructure: number;
+  insurance_sophistication: number;
+  average_readiness: number;
+}
+
+export interface Benchmarking {
+  note: string;
+  markets: BenchmarkMarket[];
+}
+
+export interface StrategicRecommendation {
+  priority: string;
+  action: string;
+  rationale: string;
+  owner: string;
+}
+
 /** 风险评估报告 */
 export interface RiskReport {
   id: string;
@@ -81,6 +391,28 @@ export interface ReportData extends RiskReport {
   total_days?: number;
   worst_case_warnings: WorstCaseWarning[];
   unsellable_segments: UnsellableSegment[];
+  sri_profile?: SRIProfile | null;
+  report_title?: string;
+  framework_name?: string;
+  executive_summary?: ExecutiveSummary;
+  strategic_context?: { positioning: string; decision_use: string };
+  aging_society_context?: { statement: string; implication: string };
+  methodology?: Methodology;
+  sri?: EnterpriseSRIProfile;
+  risk_governance?: GovernanceModel;
+  destination_intelligence?: DestinationIntelligence;
+  medical_accessibility?: MedicalAccessibility;
+  transportation_exposure?: TransportationExposure;
+  insurance_liability?: InsuranceLiability;
+  emergency_response?: EmergencyResponse;
+  risk_heatmap?: HeatmapRisk[];
+  kri_dashboard?: KRIMetric[];
+  journey_risk_map?: JourneyRiskStage[];
+  scenario_analysis?: ScenarioAnalysis[];
+  benchmarking?: Benchmarking;
+  strategic_recommendations?: StrategicRecommendation[];
+  legal_disclaimer?: string[];
+  format?: string;
   generated_at?: string;
 }
 
@@ -233,7 +565,13 @@ export interface AgentTracePayload {
   status: "running" | "done" | "error" | "fallback";
   progress_pct: number;
   elapsed_ms: number;
-  events: Array<{ agent?: string; step?: string; status: string; timestamp?: number; retry?: number }>;
+  events: Array<{
+    agent?: string;
+    step?: string;
+    status: string;
+    timestamp?: number;
+    retry?: number;
+  }>;
   errors: Array<{ step: string; error: string; timestamp?: number }>;
   decisions?: Array<{ action: string; reason: string; from: string; to: string | null }>;
 }
@@ -285,7 +623,10 @@ export interface LiveCheckinResult {
   realtime_data: {
     altitude: { elevation_meters: number; source: string };
     weather: { temperature: number; humidity: number; condition: string; source: string };
-    hospital: { hospitals: Array<{ name: string; distance_km: number; level: string }>; source: string };
+    hospital: {
+      hospitals: Array<{ name: string; distance_km: number; level: string }>;
+      source: string;
+    };
   };
   fix_suggestions: FixSuggestion[];
   alert_triggered: boolean;
@@ -325,9 +666,9 @@ export interface LiveStatus {
 
 /** Supervisor 决策记录 */
 export interface SupervisorDecision {
-  action: string;       // PROCEED | RETRY | RAG_ENHANCE | SKIP_TO_REPORT | FALLBACK | ABORT | DONE
+  action: string; // PROCEED | RETRY | RAG_ENHANCE | SKIP_TO_REPORT | FALLBACK | ABORT | DONE
   reason: string;
-  from: string;         // agent role
+  from: string; // agent role
   to: string | null;
   metadata?: Record<string, unknown>;
 }
@@ -339,6 +680,23 @@ export interface SupervisorState {
   error_count: number;
   decisions: SupervisorDecision[];
 }
+
+/** 上传输入结果 */
+export interface UploadInputResult {
+  input_text: string;
+  file_name: string | null;
+  text_length: number;
+  source: "text" | "file";
+}
+
+/** 文件类型限制 */
+export const ALLOWED_WORD_EXTENSIONS = [".docx", ".doc"];
+export const ALLOWED_WORD_MIME_TYPES = [
+  "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+  "application/msword",
+];
+export const MAX_WORD_FILE_SIZE_MB = 5;
+export const MAX_WORD_FILE_SIZE_BYTES = MAX_WORD_FILE_SIZE_MB * 1024 * 1024;
 
 /** 年龄组选项 */
 export const AGE_GROUP_OPTIONS = [

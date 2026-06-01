@@ -123,6 +123,20 @@ MCP_TOOL_ERRORS = meter.create_counter(
     unit="1",
 )
 
+# ── DashScope 用量 (Phase C 灰度) ─────────────────────
+
+DASHSCOPE_COST_CNY = meter.create_counter(
+    "dashscope_cost_total_cny",
+    description="DashScope API 累计消费 (CNY)",
+    unit="CNY",
+)
+
+DASHSCOPE_BUDGET_REMAINING = meter.create_gauge(
+    "dashscope_monthly_budget_remaining_cny",
+    description="DashScope 月度预算剩余 (CNY)",
+    unit="CNY",
+)
+
 # ── RAG ───────────────────────────────────────────────────
 
 RAG_SEARCHES = meter.create_counter(

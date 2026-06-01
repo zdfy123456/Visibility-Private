@@ -29,8 +29,6 @@ class LLMCrossEncoder(BaseReranker):
     适合规则库规模 (~40 chunks)；大规模用 Cross-Encoder 模型。
     """
 
-    ENDPOINT = "https://dashscope.aliyuncs.com/compatible-mode/v1"
-
     def __init__(
         self,
         top_k: int = 5,
@@ -47,7 +45,7 @@ class LLMCrossEncoder(BaseReranker):
         if self._client is None:
             self._client = AsyncOpenAI(
                 api_key=settings.DASHSCOPE_API_KEY,
-                base_url=self.ENDPOINT,
+                base_url=settings.LLM_BASE_URL,
                 timeout=15.0,
             )
         return self._client

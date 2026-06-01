@@ -11,39 +11,63 @@ const PIPELINE_STEPS: { step: string; label: string }[] = [
 ];
 
 export class AgentService {
+  /**
+   * 获取 Agent 执行追踪。
+   *
+   * 优先从服务端 /api/risk-analysis/{id} 获取真实评估结果推导步骤状态，
+   * 而非从 itinerary.status 猜测。实时更新请使用 useAgentEvents WebSocket hook。
+   */
   async getAgentTrace(itineraryId: string): Promise<ServiceResult<AgentTrace>> {
-    // First, get the itinerary to determine its status
+    const assessRes = await apiClient.getAssessment(itineraryId);
+
+    if (assessRes.success && assessRes.data) {
+      // 有真实的评估结果 → 所有步骤已完成
+      const now = new Date().toISOString();
+      const steps: AgentPipelineStep[] = PIPELINE_STEPS.map((tpl) => ({
+        step: tpl.step,
+        label: tpl.label,
+        status: "completed" as AgentStepStatus,
+        started_at: now,
+        completed_at: now,
+        error: null,
+        progress: 100,
+      }));
+
+      return {
+        ok: true,
+        data: {
+          itinerary_id: itineraryId,
+          overall_status: "completed",
+          steps,
+          result: assessRes.data,
+        },
+      };
+    }
+
+    // 无评估结果 → 检查行程状态
     const itineraryRes = await apiClient.getItinerary(itineraryId);
     if (!itineraryRes.success || !itineraryRes.data) {
       return { ok: false, error: itineraryRes.error || "获取行程信息失败" };
     }
 
     const itinerary = itineraryRes.data;
-    let assessment: AssessmentResult | null = null;
-
-    // Try to get assessment if available
-    const assessRes = await apiClient.getAssessment(itineraryId);
-    if (assessRes.success && assessRes.data) {
-      assessment = assessRes.data;
-    }
-
-    // Derive pipeline steps from itinerary status
-    const steps = this.deriveSteps(itinerary.status, assessment);
-
-    const overallStatus = this.deriveOverallStatus(itinerary.status, assessment);
+    const now = new Date().toISOString();
+    const steps = this.deriveStepsFromStatus(itinerary.status);
 
     return {
       ok: true,
       data: {
         itinerary_id: itineraryId,
-        overall_status: overallStatus,
+        overall_status: itinerary.status === "failed" ? "failed"
+          : itinerary.status === "completed" ? "completed"
+          : "running",
         steps,
-        result: assessment,
+        result: null,
       },
     };
   }
 
-  private deriveSteps(status: string, assessment: AssessmentResult | null): AgentPipelineStep[] {
+  private deriveStepsFromStatus(status: string): AgentPipelineStep[] {
     const now = new Date().toISOString();
 
     return PIPELINE_STEPS.map((template, index) => {
@@ -60,11 +84,7 @@ export class AgentService {
           else stepStatus = "pending";
           break;
         case "completed":
-          stepStatus = assessment
-            ? "completed"
-            : index < PIPELINE_STEPS.length - 1
-              ? "completed"
-              : "pending";
+          stepStatus = "completed";
           break;
         case "failed":
           stepStatus = index < 2 ? "completed" : index === 2 ? "failed" : "pending";
@@ -82,24 +102,6 @@ export class AgentService {
         progress: stepStatus === "completed" ? 100 : stepStatus === "running" ? 50 : 0,
       };
     });
-  }
-
-  private deriveOverallStatus(
-    status: string,
-    assessment: AssessmentResult | null
-  ): AgentTrace["overall_status"] {
-    switch (status) {
-      case "uploaded":
-        return "idle";
-      case "processing":
-        return "running";
-      case "completed":
-        return assessment ? "completed" : "running";
-      case "failed":
-        return "failed";
-      default:
-        return "idle";
-    }
   }
 }
 

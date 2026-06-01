@@ -1,0 +1,103 @@
+{
+  "scenario": "长途车程",
+  "description": "新疆北疆喀纳斯-伊犁 8 日长途包车游 — 超长车程、偏远地区、医疗可达性差的高风险行程",
+  "trip_type": "long_drive",
+  "example": {
+    "trip_name": "新疆北疆喀纳斯伊犁环线八日游",
+    "total_days": 8,
+    "max_altitude": 2419,
+    "max_daily_walking_meters": 5500,
+    "max_consecutive_active_days": 5,
+    "avg_free_time_hours": 1.0,
+    "daily_avg_sites": 1.5,
+    "earliest_departure_time": "06:30",
+    "has_rest_day": false,
+    "nearest_hospital_km": 45,
+    "medical_access_guaranteed": false,
+    "has_emergency_procedure": false,
+    "has_forced_shopping": false,
+    "room_sharing_forced": true,
+    "has_senior_meal_option": false,
+    "insurance_included": true,
+    "has_24h_service": false,
+    "extraction_confidence": 0.85,
+    "daily_schedules": [
+      {"day": 1, "activities": "乌鲁木齐→天山天池(2h车程)→富蕴(6h车程)", "walking_meters": 2500, "start_time": "07:00"},
+      {"day": 2, "activities": "富蕴→可可托海(1h)→布尔津(5h车程)", "walking_meters": 4000, "start_time": "06:30"},
+      {"day": 3, "activities": "布尔津→喀纳斯(3h车程)，喀纳斯湖游览", "walking_meters": 5500, "start_time": "07:00"},
+      {"day": 4, "activities": "喀纳斯三湾徒步，白哈巴村", "walking_meters": 6500, "start_time": "06:30"},
+      {"day": 5, "activities": "喀纳斯→魔鬼城(5h车程)→奎屯(2h车程)", "walking_meters": 2000, "start_time": "07:00"},
+      {"day": 6, "activities": "奎屯→赛里木湖(3h车程)→果子沟→伊宁(2h车程)", "walking_meters": 3000, "start_time": "07:00"},
+      {"day": 7, "activities": "伊宁→那拉提草原(3h车程)，草原徒步", "walking_meters": 5000, "start_time": "07:30"},
+      {"day": 8, "activities": "那拉提→独库公路→乌鲁木齐(10h车程)，返程", "walking_meters": 1000, "start_time": "06:00"}
+    ],
+    "health_notes": "新疆地域辽阔，日均车程 5–10 小时。喀纳斯和那拉提海拔 2000m+。沿途多为县级医院(二级以下)。天山山区天气变化剧烈，昼夜温差可达 20℃。需自备常用药品。",
+    "max_daily_hours": 12.0,
+    "max_consecutive_drive_hours": 10,
+    "max_daily_sites": 2,
+    "has_night_drive": true,
+    "has_early_flight": false,
+    "has_red_eye_flight": false,
+    "has_water_activity": false,
+    "has_high_altitude_activity": false,
+    "has_first_aid_kit": false,
+    "has_backup_vehicle": false,
+    "has_guide_emergency_training": false,
+    "has_rest_area": false,
+    "has_midway_rest": false,
+    "has_free_time": false,
+    "has_alternative_plan": false,
+    "has_complaint_channel": false,
+    "has_weather_risk_disclosure": false,
+    "has_terrain_risk_disclosure": false,
+    "has_accident_process": false,
+    "has_chronic_disease_warning": false,
+    "has_travel_insurance": true,
+    "has_service_agreement": false,
+    "intensity_disclosed": false,
+    "min_hotel_stars": 2,
+    "hotel_distance_km": 80,
+    "hotel_changes_count": 7,
+    "max_temperature": 38,
+    "min_temperature": 5
+  },
+  "semantic_check_expected": {
+    "passed": false,
+    "warnings": [
+      {"field": "max_consecutive_drive_hours", "severity": "critical", "message": "Day8 独库公路→乌鲁木齐 10h 车程，远超银发安全上限 3h"},
+      {"field": "nearest_hospital_km", "severity": "critical", "message": "最近医院 45km 且多为二级以下，喀纳斯段医疗近乎空白"},
+      {"field": "max_altitude", "severity": "high", "message": "喀纳斯/那拉提海拔 2000m+ 未做慢病提示"},
+      {"field": "max_consecutive_active_days", "severity": "high", "message": "连续 5 天高强度活动无休，体力消耗不可接受"},
+      {"field": "hotel_changes_count", "severity": "high", "message": "8 天换 7 次酒店，极度疲惫"},
+      {"field": "has_night_drive", "severity": "high", "message": "含夜间长途车程，交通事故风险显著升高"},
+      {"field": "has_emergency_procedure", "severity": "high", "message": "偏远山区无应急流程"},
+      {"field": "medical_access_guaranteed", "severity": "high", "message": "无医疗保障承诺，沿途医疗资源匮乏"}
+    ],
+    "consistency_score": 0.32
+  },
+  "contradiction_expected": {
+    "contradictions": [
+      {
+        "type": "medical",
+        "severity": "critical",
+        "fields_involved": ["nearest_hospital_km", "max_consecutive_drive_hours", "has_emergency_procedure"],
+        "description": "偏远山区+超长车程+无应急流程，紧急医疗完全不可达",
+        "resolution": "escalate"
+      },
+      {
+        "type": "physical",
+        "severity": "critical",
+        "fields_involved": ["max_consecutive_drive_hours", "hotel_changes_count", "max_consecutive_active_days"],
+        "description": "10h 车程+每天换酒店+连续 5 天活动，三重叠加远超银发极限",
+        "resolution": "escalate"
+      }
+    ],
+    "needs_manual_review": true
+  },
+  "field_notes": {
+    "max_consecutive_drive_hours": "长途车程行程的核心字段——单日最长车程小时数",
+    "hotel_changes_count": "频繁换酒店数=总天数-晚上住宿地点数+1，8 天 7 换即每天换",
+    "nearest_hospital_km": "偏远地区注意标注沿途最差段的医院距离，而非仅有城市端数据",
+    "daily_schedules": "长途车程行程的 daily_schedules 应明确标注车程时间，而非仅列景点"
+  }
+}

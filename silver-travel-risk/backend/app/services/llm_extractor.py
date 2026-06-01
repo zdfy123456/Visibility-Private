@@ -8,6 +8,7 @@ from app.agent.base import BaseTool, ToolResult
 from app.cache.config import CACHE_POLICIES
 from app.cache.policy import CacheNamespace
 from app.data.llm_prompts import get_system_prompt, get_extraction_prompt
+from app.observability.dashscope_monitor import record_llm_cost, check_budget_alert
 
 LLM_OUTPUT_SCHEMA = {
     "type": "object", "required": ["trip_name", "total_days"],
@@ -45,7 +46,8 @@ ALL_FIELDS = dict.fromkeys([
 ALL_FIELDS["extraction_confidence"] = 0.0
 ALL_FIELDS["daily_schedules"] = []
 
-DASHSCOPE_URL = "https://dashscope.aliyuncs.com/compatible-mode/v1"
+from app.config import settings as _llm_settings
+DASHSCOPE_URL = _llm_settings.LLM_BASE_URL
 CONFIDENCE_THRESHOLD = 0.6
 _llm_semaphore: asyncio.Semaphore | None = None
 
@@ -154,8 +156,18 @@ class LLMExtractorTool(BaseTool):
             c = await self.client.chat.completions.create(
                 model=self.model, messages=messages,
                 max_tokens=self.max_tokens, temperature=0.1)
-        return {"content":c.choices[0].message.content,
-                "usage":{"total_tokens":c.usage.total_tokens if c.usage else 0}}
+        usage = c.usage
+        def _usage_int(name: str) -> int:
+            value = getattr(usage, name, 0) if usage else 0
+            return value if isinstance(value, int) else 0
+        return {
+            "content": c.choices[0].message.content,
+            "usage": {
+                "total_tokens": _usage_int("total_tokens"),
+                "prompt_tokens": _usage_int("prompt_tokens"),
+                "completion_tokens": _usage_int("completion_tokens"),
+            },
+        }
 
     def _extract_json(self, response):
         content = response.get("content","")
@@ -182,12 +194,26 @@ class LLMExtractorTool(BaseTool):
                     last_err = f"Low confidence: {conf:.2f} < {CONFIDENCE_THRESHOLD}"
                     await asyncio.sleep(2 ** i)
                     continue
+                # Phase C: 记录 DashScope 费用 + 预算告警
+                usage = resp.get("usage", {})
+                if not isinstance(usage, dict):
+                    usage = {
+                        "prompt_tokens": getattr(usage, "prompt_tokens", 0) or 0,
+                        "completion_tokens": getattr(usage, "completion_tokens", 0) or 0,
+                        "total_tokens": getattr(usage, "total_tokens", 0) or 0,
+                    }
+                cost = record_llm_cost(
+                    model=self.model,
+                    input_tokens=usage.get("prompt_tokens", 0),
+                    output_tokens=usage.get("completion_tokens", 0),
+                )
+                check_budget_alert()
                 return ToolResult(
                     success=True,
                     data=validated,
                     metadata={
                         "retry_count": attempts,
-                        "tokens_used": resp.get("usage", {}).get("total_tokens", 0),
+                        "tokens_used": usage.get("total_tokens", 0),
                         "cache_hit": False,
                         "needs_review": conf < CONFIDENCE_THRESHOLD,
                     },

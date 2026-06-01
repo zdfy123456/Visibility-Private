@@ -1,155 +1,655 @@
-# 银发行程风险规则库
+# 银发行程风险规则库 (V2 — 扩展版)
+# 基于 gzk.md 100 条核心规则库，覆盖 5 维度 + 一票否决 + 风险叠加
+#
 # 格式说明:
 #   kill_rules: 一票否决规则，触发任一即"不可售"
 #   dimension_rules: 5维评分规则 (physical/medical/dignity/liability/experience)
 #   stacking_rules: 风险叠加规则，多条件同时满足则额外加分
+#   fix_suggestions: 改进建议映射 (维度 → 候选建议列表)
 
 kill_rules:
+  # === 海拔一票否决 ===
   - id: K001
     condition: { field: max_altitude, op: gt, value: 3500 }
     reason: "海拔超过3500米，高原反应风险极高，不适合银发群体"
 
+  # === 强制消费 ===
   - id: K002
     condition: { field: has_forced_shopping, op: eq, value: true }
     reason: "行程含强制购物安排，违反银发旅游服务标准"
+  - id: K002b
+    condition: { field: has_compulsory_language, op: eq, value: true }
+    reason: "行程含'必须参加''统一行动'等强制用语，侵犯银发游客选择权"
 
+  # === 医疗安全 ===
   - id: K003
     condition: { field: medical_access_guaranteed, op: eq, value: false }
     reason: "无医疗可达保障，突发健康事件无法及时救治"
-
   - id: K004
     condition: { field: has_emergency_procedure, op: eq, value: false }
     reason: "缺少应急流程，无法应对突发情况"
-
   - id: K005
     condition: { field: nearest_hospital_km, op: gt, value: 50 }
     reason: "最近医院超过50公里，紧急救治响应时间过长"
 
+  # === 高风险活动 ===
+  - id: K006
+    condition: { field: has_water_activity, op: eq, value: true }
+    reason: "含水上/水下项目但未做银发风险提示，溺水/滑倒风险不可控"
+  - id: K007
+    condition: { field: has_high_altitude_activity, op: eq, value: true }
+    reason: "含高空项目但未限制年龄，银发游客参与风险极高"
+
+  # === 交通红线 ===
+  - id: K008
+    condition: { field: has_red_eye_flight, op: eq, value: true }
+    reason: "含红眼航班，银发游客夜航严重影响休息和健康"
+
+  # === 服务缺失红线 ===
+  - id: K009
+    condition: { field: has_complaint_channel, op: eq, value: false }
+    reason: "无投诉渠道，游客权益无法保障"
+  - id: K010
+    condition: { field: has_emergency_contact, op: eq, value: false }
+    reason: "无应急联系人，突发情况无法及时响应"
+
+
 dimension_rules:
+  # ================================================================
+  # 一、体力风险 (Physical) — 权重 25%
+  # 目标: 避免超出银发身体承受能力的行程
+  # ================================================================
   physical:
+    # --- 步行与活动强度 ---
     - id: P001
-      condition: { field: max_daily_walking_meters, op: gt, value: 3000 }
-      score: 15
-      chronic_bonus: { 关节炎: 5, 心脏病: 8 }
-    - id: P002
-      condition: { field: max_daily_walking_meters, op: gt, value: 5000 }
+      condition: { field: max_daily_walking_meters, op: gt, value: 6000 }
       score: 25
-      chronic_bonus: { 关节炎: 10, 心脏病: 12 }
+      reason: "单日步行 >6000 步 → 高风险"
+      chronic_bonus: { 关节炎: 8, 心脏病: 10 }
+    - id: P002
+      condition: { field: max_daily_walking_meters, op: gt, value: 4000 }
+      score: 15
+      reason: "单日步行 >4000 步 → 中风险"
+      chronic_bonus: { 关节炎: 5, 心脏病: 5 }
     - id: P003
+      condition: { field: max_daily_walking_meters, op: gt, value: 3000 }
+      score: 8
+      reason: "单日步行 >3000 米 → 轻度风险"
+
+    # --- 步行 + 景点叠加 ---
+    - id: P004
+      condition: { field: max_daily_sites, op: gt, value: 4 }
+      score: 20
+      reason: "单日景点 >4 个 → 高风险，行程过于紧凑"
+    - id: P005
+      condition: { field: max_daily_sites, op: gt, value: 3 }
+      score: 10
+      reason: "单日景点 >3 个 → 中风险"
+
+    # --- 连续活动天数 ---
+    - id: P006
+      condition: { field: max_consecutive_active_days, op: gt, value: 3 }
+      score: 25
+      reason: "连续三天景区游览 → 高风险"
+      chronic_bonus: { 关节炎: 10, 心脏病: 8, 高血压: 5 }
+    - id: P007
       condition: { field: max_consecutive_active_days, op: gt, value: 2 }
       score: 10
-      chronic_bonus: { 关节炎: 5 }
-    - id: P004
-      condition: { field: max_consecutive_active_days, op: gt, value: 5 }
-      score: 20
-    - id: P005
-      condition: { field: has_rest_day, op: eq, value: false }
-      score: 10
+      reason: "连续两天活动无休 → 中风险"
 
-  medical:
-    - id: M001
-      condition: { field: nearest_hospital_km, op: gt, value: 10 }
+    # --- 行程时长 ---
+    - id: P008
+      condition: { field: max_daily_hours, op: gt, value: 8 }
+      score: 25
+      reason: "每日行程 >8 小时 → 高风险"
+    - id: P009
+      condition: { field: max_daily_hours, op: gt, value: 6 }
+      score: 12
+      reason: "每日行程 >6 小时 → 中风险"
+
+    # --- 车程风险 ---
+    - id: P010
+      condition: { field: max_consecutive_drive_hours, op: gt, value: 4 }
+      score: 20
+      reason: "连续车程 >4 小时 → 高风险 (两天连续)"
+    - id: P011
+      condition: { field: max_consecutive_drive_hours, op: gt, value: 3 }
+      score: 12
+      reason: "连续车程 >3 小时 → 中风险"
+    - id: P012
+      condition: { field: has_night_drive, op: eq, value: true }
+      score: 12
+      reason: "含夜间长途车程 >2 小时 → 中风险"
+
+    # --- 酒店更换 ---
+    - id: P013
+      condition: { field: hotel_changes_count, op: gte, value: 3 }
+      score: 20
+      reason: "频繁更换酒店(≥3次) → 高风险"
+    - id: P014
+      condition: { field: hotel_changes_count, op: gte, value: 2 }
+      score: 10
+      reason: "3天内更换酒店 ≥2 次 → 中风险"
+
+    # --- 环境强度 ---
+    - id: P015
+      condition: { field: max_temperature, op: gt, value: 35 }
       score: 15
-      chronic_bonus: { 心脏病: 10, 高血压: 8, 糖尿病: 5 }
-    - id: M002
+      reason: "行程期高温 >35℃ → 中风险"
+      chronic_bonus: { 心脏病: 10, 高血压: 8 }
+    - id: P016
+      condition: { field: min_temperature, op: lt, value: -5 }
+      score: 15
+      reason: "行程期低温 <-5℃ → 中风险"
+      chronic_bonus: { 关节炎: 8, 呼吸系统疾病: 8 }
+
+    # --- 交通时间 ---
+    - id: P017
+      condition: { field: has_red_eye_flight, op: eq, value: true }
+      score: 25
+      reason: "含红眼航班 → 高风险"
+    - id: P018
+      condition: { field: has_early_flight, op: eq, value: true }
+      score: 10
+      reason: "含早班机 (<7:00) → 中风险"
+
+  # ================================================================
+  # 二、医疗风险 (Medical) — 权重 30%
+  # 目标: 确保紧急医疗可达性
+  # ================================================================
+  medical:
+    # --- 医院可达 ---
+    - id: M001
       condition: { field: nearest_hospital_km, op: gt, value: 30 }
       score: 30
+      reason: "最近医院 >30 公里 → 高风险"
+      chronic_bonus: { 心脏病: 15, 高血压: 10 }
+    - id: M002
+      condition: { field: nearest_hospital_km, op: gt, value: 10 }
+      score: 15
+      reason: "最近医院 >10 公里 → 中风险"
+      chronic_bonus: { 心脏病: 8, 高血压: 5, 糖尿病: 5 }
+
+    # --- 应急能力 ---
     - id: M003
       condition: { field: medical_access_guaranteed, op: eq, value: false }
       score: 50
+      reason: "未标注医院信息 → 高风险"
     - id: M004
-      condition: { field: max_altitude, op: gt, value: 2000 }
-      score: 10
-      chronic_bonus: { 心脏病: 10, 高血压: 10, 呼吸系统疾病: 15 }
+      condition: { field: has_emergency_contact, op: eq, value: false }
+      score: 15
+      reason: "无急救联系人 → 中风险"
     - id: M005
-      condition: { field: max_altitude, op: gt, value: 3000 }
-      score: 25
+      condition: { field: has_guide_emergency_training, op: eq, value: false }
+      score: 10
+      reason: "导游未标注急救培训 → 中风险"
 
+    # --- 慢病风险 ---
+    - id: M006
+      condition: { field: has_chronic_disease_warning, op: eq, value: false }
+      score: 18
+      reason: "未提示高血压/心血管/糖尿病风险 → 中风险"
+      chronic_bonus: { 心脏病: 10, 高血压: 10, 糖尿病: 8 }
+    - id: M007
+      condition: { field: max_altitude, op: gt, value: 2000 }
+      score: 15
+      reason: "海拔 >2000 米 — 高海拔慢病风险"
+      chronic_bonus: { 心脏病: 12, 高血压: 12, 呼吸系统疾病: 15 }
+    - id: M008
+      condition: { field: max_altitude, op: gt, value: 3000 }
+      score: 30
+      reason: "海拔 >3000 米 — 严重慢病叠加风险"
+      chronic_bonus: { 心脏病: 18, 高血压: 18, 呼吸系统疾病: 20 }
+
+    # --- 意外风险 ---
+    - id: M009
+      condition: { field: has_water_activity, op: eq, value: true }
+      score: 25
+      reason: "含水上项目但未做银发风险提示 → 高风险"
+    - id: M010
+      condition: { field: has_high_altitude_activity, op: eq, value: true }
+      score: 25
+      reason: "含高空项目但未限制年龄 → 高风险"
+    - id: M011
+      condition: { field: max_consecutive_drive_hours, op: gt, value: 3 }
+      score: 8
+      reason: "长时间车程 >3 小时 → 深静脉血栓风险"
+      chronic_bonus: { 心脏病: 5, 糖尿病: 5 }
+
+    # --- 医疗准备 ---
+    - id: M012
+      condition: { field: has_first_aid_kit, op: eq, value: false }
+      score: 12
+      reason: "无随团急救包 → 中风险"
+    - id: M013
+      condition: { field: has_backup_vehicle, op: eq, value: false }
+      score: 10
+      reason: "无备用车辆 → 中风险"
+    - id: M014
+      condition: { field: has_emergency_procedure, op: eq, value: false }
+      score: 30
+      reason: "无医疗应急流程 → 高风险"
+
+    # --- 保险 ---
+    - id: M015
+      condition: { field: has_travel_insurance, op: eq, value: false }
+      score: 15
+      reason: "未建议购买保险 → 中风险"
+    - id: M016
+      condition: { field: insurance_coverage_adequate, op: eq, value: false }
+      score: 12
+      reason: "保险覆盖不足 → 中风险"
+    - id: M017
+      condition: { field: medical_cost_disclosed, op: eq, value: false }
+      score: 25
+      reason: "未说明医疗费用责任 → 高风险"
+    - id: M018
+      condition: { field: escort_responsibility_disclosed, op: eq, value: false }
+      score: 10
+      reason: "未说明陪同责任 → 中风险"
+
+    # --- 年龄段风险 ---
+    - id: M019
+      condition: { field: age_group, op: in, value: ["70-75", "71-75", "75-80", "80+"] }
+      score: 15
+      reason: "70岁以上银发游客 → 慢病与突发医疗风险上升"
+    - id: M020
+      condition: { field: is_overseas, op: eq, value: true }
+      score: 5
+      reason: "出境行程 → 语言、转诊和保险理赔不确定性上升"
+
+  # ================================================================
+  # 三、尊严风险 (Dignity) — 权重 20%
+  # 目标: 确保老人拥有选择权与尊重感
+  # ================================================================
   dignity:
+    # --- 强制行为 ---
     - id: D001
+      condition: { field: has_compulsory_language, op: eq, value: true }
+      score: 30
+      reason: "出现'必须参加''统一行动'等强制用语 → 高风险"
+    - id: D002
+      condition: { field: has_free_time, op: eq, value: false }
+      score: 15
+      reason: "无自由活动时间 → 中风险"
+    - id: D003
+      condition: { field: has_alternative_plan, op: eq, value: false }
+      score: 12
+      reason: "行程无替代方案 → 中风险"
+
+    # --- 休息保障 ---
+    - id: D004
+      condition: { field: has_rest_day, op: eq, value: false }
+      score: 25
+      reason: "每日无休息时间 → 高风险"
+    - id: D005
+      condition: { field: has_rest_area, op: eq, value: false }
+      score: 10
+      reason: "连续景区无休息区 → 中风险"
+
+    # --- 购物相关 ---
+    - id: D006
+      condition: { field: has_forced_shopping, op: eq, value: true }
+      score: 30
+      reason: "强制购物 → 高风险"
+    - id: D007
+      condition: { field: shopping_stops_count, op: gt, value: 2 }
+      score: 12
+      reason: "购物点 >2 个 → 中风险"
+
+    # --- 信息透明 ---
+    - id: D008
+      condition: { field: intensity_disclosed, op: eq, value: false }
+      score: 25
+      reason: "未说明行程强度 → 高风险"
+    - id: D009
+      condition: { field: walking_distance_disclosed, op: eq, value: false }
+      score: 12
+      reason: "未说明步行距离 → 中风险"
+    - id: D010
+      condition: { field: physical_requirement_disclosed, op: eq, value: false }
+      score: 12
+      reason: "未说明体力要求 → 中风险"
+
+    # --- 服务尊严 ---
+    - id: D011
+      condition: { field: has_dedicated_service, op: eq, value: false }
+      score: 10
+      reason: "无专属客服 → 中风险"
+    - id: D012
+      condition: { field: guide_count_sufficient, op: eq, value: false }
+      score: 10
+      reason: "导游人数不足 → 中风险"
+    - id: D013
+      condition: { field: has_escort_service, op: eq, value: false }
+      score: 10
+      reason: "未说明陪同服务 → 中风险"
+
+    # --- 投诉 ---
+    - id: D014
+      condition: { field: has_complaint_channel, op: eq, value: false }
+      score: 25
+      reason: "无投诉渠道 → 高风险"
+
+    # --- 住宿尊严 ---
+    - id: D015
       condition: { field: room_sharing_forced, op: eq, value: true }
       score: 20
-    - id: D002
-      condition: { field: has_senior_meal_option, op: eq, value: false }
-      score: 10
-    - id: D003
-      condition: { field: has_24h_service, op: eq, value: false }
-      score: 15
-    - id: D004
-      condition: { field: daily_avg_sites, op: gt, value: 5 }
-      score: 15
+      reason: "强制拼房 → 高风险"
 
+  # ================================================================
+  # 四、责任风险 (Liability) — 权重 15%
+  # 目标: 防止责任模糊
+  # ================================================================
   liability:
+    # --- 事故责任 ---
     - id: L001
-      condition: { field: insurance_included, op: eq, value: false }
-      score: 20
-    - id: L002
-      condition: { field: has_emergency_procedure, op: eq, value: false }
+      condition: { field: has_accident_process, op: eq, value: false }
       score: 25
+      reason: "未说明事故处理流程 → 高风险"
+    - id: L002
+      condition: { field: has_escort_mechanism, op: eq, value: false }
+      score: 12
+      reason: "未说明陪同机制 → 中风险"
     - id: L003
-      condition: { field: has_24h_service, op: eq, value: false }
-      score: 15
+      condition: { field: has_emergency_contact, op: eq, value: false }
+      score: 12
+      reason: "未说明紧急联系人 → 中风险"
 
+    # --- 费用责任 ---
+    - id: L004
+      condition: { field: medical_cost_disclosed, op: eq, value: false }
+      score: 25
+      reason: "医疗费用责任未说明 → 高风险"
+    - id: L005
+      condition: { field: cancellation_policy_disclosed, op: eq, value: false }
+      score: 12
+      reason: "退团规则未说明 → 中风险"
+    - id: L006
+      condition: { field: change_fee_disclosed, op: eq, value: false }
+      score: 10
+      reason: "改签费用未说明 → 中风险"
+
+    # --- 组织责任 ---
+    - id: L007
+      condition: { field: guide_responsibility_disclosed, op: eq, value: false }
+      score: 10
+      reason: "导游职责未说明 → 中风险"
+    - id: L008
+      condition: { field: local_agent_responsibility_disclosed, op: eq, value: false }
+      score: 10
+      reason: "地接责任未说明 → 中风险"
+    - id: L009
+      condition: { field: insurance_responsibility_disclosed, op: eq, value: false }
+      score: 12
+      reason: "保险责任未说明 → 中风险"
+
+    # --- 信息责任 ---
+    - id: L010
+      condition: { field: has_risk_disclosure, op: eq, value: false }
+      score: 25
+      reason: "未提供风险提示 → 高风险"
+    - id: L011
+      condition: { field: has_weather_risk_disclosure, op: eq, value: false }
+      score: 12
+      reason: "未说明天气风险 → 中风险"
+    - id: L012
+      condition: { field: has_terrain_risk_disclosure, op: eq, value: false }
+      score: 12
+      reason: "未说明地形风险 → 中风险"
+
+    # --- 服务责任 ---
+    - id: L013
+      condition: { field: transfer_responsibility_disclosed, op: eq, value: false }
+      score: 10
+      reason: "未说明接送责任 → 中风险"
+    - id: L014
+      condition: { field: accommodation_standard_disclosed, op: eq, value: false }
+      score: 10
+      reason: "未说明住宿标准 → 中风险"
+    - id: L015
+      condition: { field: meal_standard_disclosed, op: eq, value: false }
+      score: 10
+      reason: "未说明餐饮标准 → 中风险"
+
+    # --- 投诉机制 ---
+    - id: L016
+      condition: { field: complaint_process_disclosed, op: eq, value: false }
+      score: 25
+      reason: "未说明投诉流程 → 高风险"
+    - id: L017
+      condition: { field: has_complaint_channel, op: eq, value: false }
+      score: 25
+      reason: "无客服联系方式 → 高风险"
+    - id: L018
+      condition: { field: has_service_agreement, op: eq, value: false }
+      score: 25
+      reason: "无服务协议 → 高风险"
+
+  # ================================================================
+  # 五、体验风险 (Experience) — 权重 10%
+  # 目标: 避免低品质行程
+  # ================================================================
   experience:
+    # --- 节奏问题 ---
     - id: E001
       condition: { field: daily_avg_sites, op: gt, value: 4 }
-      score: 10
+      score: 20
+      reason: "行程密度过高 → 高风险"
     - id: E002
-      condition: { field: earliest_departure_time, op: lt, value: "07:00" }
-      score: 15
+      condition: { field: daily_avg_sites, op: gt, value: 3 }
+      score: 10
+      reason: "日均景点 >3 个 → 中风险"
     - id: E003
-      condition: { field: avg_free_time_hours, op: lt, value: 2 }
-      score: 10
+      condition: { field: earliest_departure_time, op: lt, value: "06:00" }
+      score: 15
+      reason: "起床时间早于 6:00 → 中风险"
     - id: E004
-      condition: { field: has_rest_day, op: eq, value: false }
+      condition: { field: earliest_departure_time, op: lt, value: "07:00" }
+      score: 8
+      reason: "出发时间早于 7:00 → 轻微风险"
+
+    # --- 住宿问题 ---
+    - id: E005
+      condition: { field: min_hotel_stars, op: lt, value: 3 }
+      score: 15
+      reason: "酒店等级 <3 星 → 中风险"
+    - id: E006
+      condition: { field: hotel_distance_km, op: gt, value: 50 }
+      score: 12
+      reason: "酒店距最远景点 >50km → 中风险"
+
+    # --- 餐饮问题 ---
+    - id: E007
+      condition: { field: has_senior_meal_option, op: eq, value: false }
       score: 10
-      chronic_bonus: { 关节炎: 5 }
+      reason: "无特殊饮食安排 → 中风险"
+    - id: E008
+      condition: { field: has_consecutive_group_meals, op: eq, value: true }
+      score: 8
+      reason: "连续团餐 → 中风险"
+
+    # --- 交通体验 ---
+    - id: E009
+      condition: { field: max_consecutive_drive_hours, op: gt, value: 6 }
+      score: 20
+      reason: "大巴 >6 小时 → 高风险"
+    - id: E010
+      condition: { field: has_midway_rest, op: eq, value: false }
+      score: 10
+      reason: "无中途休息 → 中风险"
+
+    # --- 景区体验 ---
+    - id: E011
+      condition: { field: has_peak_avoidance, op: eq, value: false }
+      score: 8
+      reason: "高峰景区无错峰安排 → 中风险"
+    - id: E012
+      condition: { field: max_daily_walking_meters, op: gt, value: 5000 }
+      score: 8
+      reason: "长距离步行无辅助交通 → 中风险"
+
+    # --- 舒适度 ---
+    - id: E013
+      condition: { field: has_rest_area, op: eq, value: false }
+      score: 5
+      reason: "连续景区无休息 → 轻微风险"
+    - id: E014
+      condition: { field: has_free_time, op: eq, value: false }
+      score: 5
+      reason: "无可选模块/自由时间 → 轻微风险"
+
+    # --- 整体体验 ---
+    - id: E015
+      condition: { field: itinerary_over_commercialized, op: eq, value: true }
+      score: 20
+      reason: "行程过度商业化 → 高风险"
+
 
 stacking_rules:
+  # === 高原叠加 ===
   - id: S001
     conditions:
       - { field: max_altitude, op: gt, value: 2500 }
-      - { field: max_daily_walking_meters, op: gt, value: 5000 }
+      - { field: max_daily_walking_meters, op: gt, value: 4000 }
       - { field: max_consecutive_active_days, op: gt, value: 2 }
-    bonus_score: 20
-    description: "高原+长步行+连续高强度 — 体力叠加风险"
+    bonus_score: 25
+    description: "高原 + 长步行 + 连续高强度 → 高危体力叠加"
 
   - id: S002
     conditions:
       - { field: max_altitude, op: gt, value: 2000 }
       - { field: nearest_hospital_km, op: gt, value: 20 }
       - { field: max_daily_walking_meters, op: gt, value: 3000 }
-    bonus_score: 25
-    description: "高原+远距医疗+高强度活动 — 医疗叠加风险"
+    bonus_score: 30
+    description: "高原 + 远距医疗 + 高强度活动 → 医疗叠加风险"
 
+  # === 体力叠加 ===
   - id: S003
     conditions:
       - { field: earliest_departure_time, op: lt, value: "07:00" }
       - { field: max_consecutive_active_days, op: gt, value: 3 }
       - { field: has_rest_day, op: eq, value: false }
-    bonus_score: 15
-    description: "持续早起+无休息日 — 体力与体验叠加风险"
+    bonus_score: 20
+    description: "持续早起 + 无休息日 → 体力与体验叠加风险"
 
+  - id: S004
+    conditions:
+      - { field: max_daily_hours, op: gt, value: 8 }
+      - { field: max_daily_sites, op: gt, value: 4 }
+      - { field: has_rest_day, op: eq, value: false }
+    bonus_score: 25
+    description: "长时间 + 多景点 + 无休息 → 体力崩溃风险"
+
+  # === 交通叠加 ===
+  - id: S005
+    conditions:
+      - { field: max_consecutive_drive_hours, op: gt, value: 4 }
+      - { field: has_night_drive, op: eq, value: true }
+    bonus_score: 15
+    description: "长途车程 + 夜间驾驶 → 交通安全叠加"
+
+  - id: S006
+    conditions:
+      - { field: has_red_eye_flight, op: eq, value: true }
+      - { field: max_consecutive_active_days, op: gt, value: 2 }
+    bonus_score: 25
+    description: "红眼航班 + 连续活动 → 极度疲劳风险"
+
+  # === 气候叠加 ===
+  - id: S007
+    conditions:
+      - { field: max_temperature, op: gt, value: 35 }
+      - { field: max_daily_hours, op: gt, value: 4 }
+      - { field: has_rest_day, op: eq, value: false }
+    bonus_score: 20
+    description: "高温 + 长时间户外 + 无休息 → 中暑风险"
+    chronic_bonus: { 心脏病: 10, 高血压: 8 }
+
+  - id: S008
+    conditions:
+      - { field: min_temperature, op: lt, value: -5 }
+      - { field: max_daily_walking_meters, op: gt, value: 3000 }
+      - { field: nearest_hospital_km, op: gt, value: 10 }
+    bonus_score: 20
+    description: "低温 + 长步行 + 远医院 → 冻伤/滑倒叠加"
+
+  # === 服务叠加 ===
+  - id: S009
+    conditions:
+      - { field: has_compulsory_language, op: eq, value: true }
+      - { field: has_forced_shopping, op: eq, value: true }
+    bonus_score: 30
+    description: "强制用语 + 强制购物 → 严重尊严叠加，涉嫌违规"
+
+  - id: S010
+    conditions:
+      - { field: hotel_changes_count, op: gte, value: 3 }
+      - { field: earliest_departure_time, op: lt, value: "07:00" }
+      - { field: max_daily_walking_meters, op: gt, value: 4000 }
+    bonus_score: 20
+    description: "频繁换酒店 + 早起 + 长步行 → 综合体力消耗"
+
+  # === 责任叠加 ===
+  - id: S011
+    conditions:
+      - { field: has_accident_process, op: eq, value: false }
+      - { field: has_emergency_procedure, op: eq, value: false }
+      - { field: has_complaint_channel, op: eq, value: false }
+    bonus_score: 30
+    description: "无事故流程 + 无应急流程 + 无投诉渠道 → 严重责任缺失"
+
+  # === 医疗叠加 ===
+  - id: S012
+    conditions:
+      - { field: nearest_hospital_km, op: gt, value: 30 }
+      - { field: has_first_aid_kit, op: eq, value: false }
+      - { field: has_emergency_procedure, op: eq, value: false }
+    bonus_score: 30
+    description: "远距医院 + 无急救包 + 无应急流程 → 致命医疗缺口"
+
+
+# ================================================================
 # 改进建议映射 (维度 → 候选建议列表)
-# 新增维度或调整建议文案只需编辑此文件
+# ================================================================
 fix_suggestions:
   physical:
     - { suggestion: "减少单日最大步行距离至 3000m 以内", expected_score_reduction: 10 }
-    - { suggestion: "将最长连续活动天数控制在 3 天以内", expected_score_reduction: 8 }
-    - { suggestion: "穿插半日休息或自由活动时段", expected_score_reduction: 5 }
+    - { suggestion: "将最长连续活动天数控制在 3 天以内，穿插休息日", expected_score_reduction: 8 }
+    - { suggestion: "减少日均景点数量至 3 个以内", expected_score_reduction: 8 }
+    - { suggestion: "将最长连续车程控制在 3 小时以内", expected_score_reduction: 8 }
+    - { suggestion: "减少酒店更换次数，稳定住宿地点", expected_score_reduction: 6 }
+    - { suggestion: "避免早于 7:00 出发的行程安排", expected_score_reduction: 5 }
+    - { suggestion: "高温/低温天气调整户外活动时段", expected_score_reduction: 5 }
+
   medical:
-    - { suggestion: "确保最近医院距离在 10km 以内", expected_score_reduction: 10 }
-    - { suggestion: "配备随团医护人员", expected_score_reduction: 8 }
-    - { suggestion: "要求游客提供近期体检报告", expected_score_reduction: 5 }
+    - { suggestion: "确保最近医院距离在 10km 以内", expected_score_reduction: 15 }
+    - { suggestion: "配备随团医护人员和急救包", expected_score_reduction: 10 }
+    - { suggestion: "要求游客提供近期体检报告", expected_score_reduction: 8 }
+    - { suggestion: "增加急救联系人和备用车辆", expected_score_reduction: 8 }
+    - { suggestion: "明确标注行程中所有医疗费用责任", expected_score_reduction: 8 }
+    - { suggestion: "为慢病游客提供针对性风险提示", expected_score_reduction: 6 }
+    - { suggestion: "确保旅游保险覆盖高海拔/远程医疗转运", expected_score_reduction: 5 }
+
   dignity:
-    - { suggestion: "取消强制拼房安排", expected_score_reduction: 10 }
-    - { suggestion: "提供适老餐食选择", expected_score_reduction: 8 }
-    - { suggestion: "确认为单人间的私密性和独立卫浴", expected_score_reduction: 5 }
+    - { suggestion: "删除行程中所有强制/统一行动用语", expected_score_reduction: 12 }
+    - { suggestion: "取消强制购物和强制拼房安排", expected_score_reduction: 10 }
+    - { suggestion: "增加每日自由活动时间和替代方案", expected_score_reduction: 8 }
+    - { suggestion: "提供适老餐食选项并标注", expected_score_reduction: 8 }
+    - { suggestion: "明确列出行程强度和步行距离", expected_score_reduction: 6 }
+    - { suggestion: "确保每 15 名游客配备 1 名专属导游", expected_score_reduction: 5 }
+
   liability:
-    - { suggestion: "确保旅游保险覆盖全部行程", expected_score_reduction: 10 }
-    - { suggestion: "建立应急预案 (含急救联系人)", expected_score_reduction: 8 }
-    - { suggestion: "签署知情同意书", expected_score_reduction: 5 }
+    - { suggestion: "补充事故处理流程和紧急联系人信息", expected_score_reduction: 12 }
+    - { suggestion: "明确医疗费用/退团/改签等费用责任归属", expected_score_reduction: 10 }
+    - { suggestion: "增加天气风险和地形风险提示", expected_score_reduction: 8 }
+    - { suggestion: "提供标准服务协议并说明投诉流程", expected_score_reduction: 8 }
+    - { suggestion: "确保旅游保险覆盖全部行程", expected_score_reduction: 6 }
+
   experience:
-    - { suggestion: "减少日均景点数量至 3 个以内", expected_score_reduction: 5 }
-    - { suggestion: "推迟最早出发时间至 8:00 后", expected_score_reduction: 5 }
-    - { suggestion: "增加自由活动时间", expected_score_reduction: 3 }
+    - { suggestion: "降低行程密度，日均景点 ≤3 个", expected_score_reduction: 8 }
+    - { suggestion: "确保酒店最低 3 星级，距景点 ≤30km", expected_score_reduction: 6 }
+    - { suggestion: "提供低盐低糖等特殊饮食安排", expected_score_reduction: 5 }
+    - { suggestion: "长途车程中增加每 2 小时一次的中途休息", expected_score_reduction: 5 }
+    - { suggestion: "高峰景区安排错峰游览时间", expected_score_reduction: 4 }
+    - { suggestion: "增加可选自由模块和社交/休闲活动", expected_score_reduction: 4 }

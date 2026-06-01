@@ -1192,6 +1192,12 @@
 - `TextInputPanel.test.tsx` — onParsed (~983 tok)
 - `WordUploadPanel.test.tsx` — onParsed (~1501 tok)
 
+## silver-travel-risk/frontend/src/data/
+
+- `benchmark-markets.json` — Phase 1 cross-market senior-travel readiness benchmark fixture used by frontend benchmark model utilities. (~220 tok)
+- `insurance-exposures.json` — Phase 1 insurance and liability exposure fixture used by frontend insurance model utilities. (~260 tok)
+- `sri-baselines.json` — Phase 1 SRI baseline segments and heatmap bands used by frontend SRI model utilities. (~420 tok)
+
 ## silver-travel-risk/frontend/src/hooks/
 
 - `useUpload.ts` — Exports useUpload (~631 tok)
@@ -1199,8 +1205,17 @@
 ## silver-travel-risk/frontend/src/lib/
 
 - `api.ts` — API client：上传、线路、评估、报告、PDF 导出和 Dashboard summary. (~2300 tok)
+- `benchmark.ts` — Phase 1 pure benchmark model builder: imports benchmark JSON and returns fresh `Benchmarking` structures with computed readiness averages. (~700 tok)
+- `insurance.ts` — Phase 1 pure insurance-liability model builder: imports exposure JSON and derives deterministic severity from typed route risk inputs. (~850 tok)
+- `sri.ts` — Phase 1 pure SRI model builder: imports baseline JSON and returns stable `SRIProfile` heatmap, baseline and agency comparison structures. (~2600 tok)
 - `types.ts` — Exports RiskLevel, ProcessingStatus, UploadStatus, Itinerary, SRIProfile, DashboardSummary + more. (~3200 tok)
 - `useAgentEvents.ts` — 流水线步骤定义 (~2083 tok)
+
+## silver-travel-risk/frontend/src/lib/__tests__/
+
+- `benchmark.test.ts` — Phase 1 benchmark JSON import and pure builder stability tests. (~450 tok)
+- `insurance.test.ts` — Phase 1 insurance JSON import, deterministic severity and fresh-return tests. (~480 tok)
+- `sri.test.ts` — Phase 1 SRI JSON import, heatmap band and fresh-return stability tests. (~650 tok)
 
 ## silver-travel-risk/frontend/src/services/
 

@@ -178,7 +178,12 @@ class EventEnvelope(BaseModel):
     @classmethod
     def from_stream_entry(cls, entry_data: dict[str, str]) -> EventEnvelope:
         """从 Redis Stream XREAD 结果反序列化."""
-        raw = entry_data.get("data", "{}")
+        normalized = {}
+        for key, value in entry_data.items():
+            if isinstance(key, bytes):
+                key = key.decode("utf-8")
+            normalized[key] = value
+        raw = normalized.get("data", "{}")
         if isinstance(raw, bytes):
             raw = raw.decode("utf-8")
         return cls.model_validate_json(raw)

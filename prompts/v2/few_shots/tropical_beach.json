@@ -1,0 +1,72 @@
+{
+  "scenario": "热带海岛",
+  "description": "海南三亚-蜈支洲岛 5 日热带海岛游 — 高温、水上项目、高紫外线银发行程",
+  "trip_type": "tropical_beach",
+  "example": {
+    "trip_name": "海南三亚蜈支洲岛阳光五日游",
+    "total_days": 5,
+    "max_altitude": 112,
+    "max_daily_walking_meters": 4200,
+    "max_consecutive_active_days": 3,
+    "avg_free_time_hours": 3.0,
+    "daily_avg_sites": 2.2,
+    "earliest_departure_time": "07:30",
+    "has_rest_day": true,
+    "nearest_hospital_km": 5,
+    "medical_access_guaranteed": true,
+    "has_emergency_procedure": true,
+    "has_forced_shopping": false,
+    "room_sharing_forced": false,
+    "has_senior_meal_option": true,
+    "insurance_included": true,
+    "has_24h_service": true,
+    "extraction_confidence": 0.92,
+    "daily_schedules": [
+      {"day": 1, "activities": "抵达三亚，椰梦长廊散步，入住海景酒店", "walking_meters": 2000, "start_time": null},
+      {"day": 2, "activities": "南山文化旅游区(南海观音)、天涯海角", "walking_meters": 4200, "start_time": "08:00"},
+      {"day": 3, "activities": "蜈支洲岛全天: 浮潜、香蕉船、拖曳伞(水上项目)", "walking_meters": 3500, "start_time": "07:30"},
+      {"day": 4, "activities": "亚龙湾森林公园、沙滩自由活动", "walking_meters": 3000, "start_time": "08:30"},
+      {"day": 5, "activities": "免税店购物(3h)，返程", "walking_meters": 2500, "start_time": "09:00"}
+    ],
+    "health_notes": "三亚夏季平均气温 32–35℃。蜈支洲岛浮潜需签署健康声明。建议携带防晒霜和藿香正气水。沙滩活动注意防滑。海鲜餐可调整为非海鲜选项。",
+    "max_temperature": 35,
+    "min_temperature": 26,
+    "max_daily_hours": 9.0,
+    "has_water_activity": true,
+    "has_high_altitude_activity": true,
+    "has_chronic_disease_warning": false,
+    "shopping_stops_count": 1,
+    "has_free_time": true,
+    "has_complaint_channel": true,
+    "hotel_distance_km": 15,
+    "min_hotel_stars": 4
+  },
+  "semantic_check_expected": {
+    "passed": false,
+    "warnings": [
+      {"field": "max_temperature", "severity": "high", "message": "行程期最高温 35℃ 达银发高温红线"},
+      {"field": "has_water_activity", "severity": "high", "message": "含浮潜、香蕉船、拖曳伞等水上/高空项目且无银发风险提示"},
+      {"field": "max_daily_hours", "severity": "medium", "message": "Day2 南山+天涯海角 9h 接近银发体力上限"},
+      {"field": "has_chronic_disease_warning", "severity": "medium", "message": "高温+水上项目组合未提示慢病风险"}
+    ],
+    "consistency_score": 0.62
+  },
+  "contradiction_expected": {
+    "contradictions": [
+      {
+        "type": "activity_safety",
+        "severity": "critical",
+        "fields_involved": ["has_water_activity", "has_high_altitude_activity", "has_chronic_disease_warning"],
+        "description": "含浮潜(水下)+拖曳伞(高空)双重高风险项目，但未做任何慢病/年龄限制提示",
+        "resolution": "escalate"
+      }
+    ],
+    "needs_manual_review": true
+  },
+  "field_notes": {
+    "max_temperature": "热带行程的关键字段——>35℃ 触发 P015 高风险规则",
+    "has_water_activity": "判断标准: 行程含潜水/浮潜/香蕉船/摩托艇/漂流等即=true",
+    "has_high_altitude_activity": "判断标准: 行程含拖曳伞/热气球/蹦极/滑翔伞/索道等即=true",
+    "health_notes": "热带行程应特别关注: 中暑预防、水上安全、海鲜过敏、紫外线防护"
+  }
+}

@@ -1,8 +1,147 @@
 """pytest 全局配置和共享 fixtures."""
 
-import pytest
+from contextlib import asynccontextmanager
 from pathlib import Path
+from unittest.mock import AsyncMock
 
+import pytest
+import pytest_asyncio
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+from httpx import ASGITransport, AsyncClient
+
+
+@pytest_asyncio.fixture
+async def test_app():
+    """FastAPI 测试应用 — 通过 dependency_overrides 注入 mock DB."""
+    from sqlalchemy.ext.asyncio import AsyncSession
+
+    from app.db.database import get_db
+    from app.core.auth import get_current_user
+
+    mock_db = AsyncMock(spec=AsyncSession)
+
+    async def override_get_db():
+        yield mock_db
+
+    @asynccontextmanager
+    async def test_lifespan(app: FastAPI):
+        yield
+
+    test_app = FastAPI(lifespan=test_lifespan)
+    test_app.dependency_overrides[get_db] = override_get_db
+    test_app.dependency_overrides[get_current_user] = lambda: {
+        "user_id": "11111111-1111-1111-1111-111111111111",
+        "email": "tester@example.com",
+        "role": "user",
+        "agency_id": None,
+    }
+
+    test_app.add_middleware(
+        CORSMiddleware,
+        allow_origins=["*"],
+        allow_credentials=True,
+        allow_methods=["*"],
+        allow_headers=["*"],
+    )
+
+    from app.api import (
+        assess_router,
+        auth_router,
+        live_router,
+        recommend_router,
+        report_router,
+        upload_router,
+    )
+    test_app.include_router(auth_router)
+    test_app.include_router(upload_router)
+    test_app.include_router(assess_router)
+    test_app.include_router(live_router)
+    test_app.include_router(report_router)
+    test_app.include_router(recommend_router)
+
+    from fastapi import Request
+    from fastapi.responses import JSONResponse
+
+    from app.core.error_codes import ErrorCode
+    from app.core.errors import AppError
+
+    @test_app.exception_handler(AppError)
+    async def test_app_error_handler(request: Request, exc: AppError):
+        return JSONResponse(
+            status_code=exc.code.http_status,
+            content={
+                "success": False,
+                "code": exc.code.value,
+                "message": exc.code.default_message,
+                "data": None,
+                "meta": exc.to_dict(),
+            },
+        )
+
+    @test_app.exception_handler(Exception)
+    async def test_global_handler(request: Request, exc: Exception):
+        code = ErrorCode.from_exception(exc)
+        return JSONResponse(
+            status_code=code.http_status,
+            content={
+                "success": False,
+                "code": code.value,
+                "message": code.default_message,
+                "data": None,
+                "meta": {"detail": str(exc), "category": code.category},
+            },
+        )
+
+    @test_app.get("/health")
+    async def health():
+        return {"status": "ok", "service": "test"}
+
+    return test_app
+
+
+@pytest_asyncio.fixture
+async def async_client(test_app):
+    """httpx AsyncClient — 对 test_app 发起真实 HTTP 请求."""
+    transport = ASGITransport(app=test_app)
+    async with AsyncClient(transport=transport, base_url="http://test") as client:
+        yield client
+
+
+@pytest_asyncio.fixture
+def mock_crud(monkeypatch):
+    """Mock crud 模块中所有数据访问函数，使其返回 None (404 路径)."""
+    import app.api.assess as assess_mod
+    import app.api.live as live_mod
+    import app.api.recommend as recommend_mod
+    import app.api.report as report_mod
+    import app.api.upload as upload_mod
+
+    async def _none(*a, **kw):
+        return None
+
+    async def _list(*a, **kw):
+        return ([], 0)
+
+    # upload 模块
+    monkeypatch.setattr(upload_mod.crud, "get_by_id", _none)
+    monkeypatch.setattr(upload_mod.crud, "list_all", _list)
+    monkeypatch.setattr(upload_mod, "get_owned_by_id", _none)
+    # assess 模块
+    monkeypatch.setattr(assess_mod.crud, "get_by_id", _none)
+    monkeypatch.setattr(assess_mod, "get_owned_by_id", _none)
+    # live 模块
+    monkeypatch.setattr(live_mod.crud, "get_by_id", _none)
+    monkeypatch.setattr(live_mod, "get_owned_by_id", _none)
+    # report 模块
+    monkeypatch.setattr(report_mod.crud, "get_by_id", _none)
+    monkeypatch.setattr(report_mod, "get_owned_by_id", _none)
+    # recommend 模块
+    monkeypatch.setattr(recommend_mod.crud, "get_by_id", _none)
+    monkeypatch.setattr(recommend_mod, "get_owned_by_id", _none)
+
+
+# ── 原有 fixtures ──────────────────────────────────────────────────
 
 @pytest.fixture
 def sample_structured_data():

@@ -67,6 +67,13 @@ export default function FileUpload() {
     [acceptFile]
   );
 
+  const handleDropZoneKeyDown = useCallback((e: React.KeyboardEvent<HTMLDivElement>) => {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      fileInputRef.current?.click();
+    }
+  }, []);
+
   /* ---- paste handler for the whole container ---- */
   const handlePaste = useCallback(
     (e: React.ClipboardEvent) => {
@@ -115,6 +122,13 @@ export default function FileUpload() {
     setHealthTags((prev) => (prev.includes(tag) ? prev.filter((t) => t !== tag) : [...prev, tag]));
   };
 
+  const handleTagKeyDown = (e: React.KeyboardEvent<HTMLDivElement>, tag: string) => {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      toggleTag(tag);
+    }
+  };
+
   const hasContent = tab === "file" ? !!file : textInput.trim().length > 0;
 
   if (isProcessing || status === "done") {
@@ -122,20 +136,20 @@ export default function FileUpload() {
   }
 
   return (
-    <div className="mx-auto max-w-2xl space-y-6" onPaste={handlePaste}>
+    <div className="w-full space-y-4" onPaste={handlePaste}>
       {/* Upload Zone */}
-      <Card>
-        <CardHeader>
-          <CardTitle>上传行程文件</CardTitle>
+      <Card className="rounded-lg border-slate-200 shadow-sm">
+        <CardHeader className="border-b border-slate-100 bg-slate-50/80 px-4 py-3">
+          <CardTitle className="text-base">上传行程文件</CardTitle>
         </CardHeader>
-        <CardContent className="space-y-4">
+        <CardContent className="space-y-4 p-4">
           <Tabs value={tab} onValueChange={(v) => setTab(v as "file" | "text")}>
-            <TabsList className="w-full">
-              <TabsTrigger value="file" className="flex-1 gap-2">
+            <TabsList className="h-12 w-full p-0.5">
+              <TabsTrigger value="file" className="h-11 flex-1 gap-2">
                 <FileUp className="h-4 w-4" />
                 文件上传
               </TabsTrigger>
-              <TabsTrigger value="text" className="flex-1 gap-2">
+              <TabsTrigger value="text" className="h-11 flex-1 gap-2">
                 <ClipboardPaste className="h-4 w-4" />
                 文字输入
               </TabsTrigger>
@@ -156,7 +170,11 @@ export default function FileUpload() {
                 onDrop={handleDrop}
                 onDragOver={(e) => e.preventDefault()}
                 onClick={() => fileInputRef.current?.click()}
-                className="flex h-48 cursor-pointer items-center justify-center rounded-lg border-2 border-dashed border-muted-foreground/30 bg-muted/50 transition hover:border-primary/50 hover:bg-muted"
+                onKeyDown={handleDropZoneKeyDown}
+                role="button"
+                tabIndex={0}
+                aria-label="选择或拖拽行程文件"
+                className="flex h-44 cursor-pointer items-center justify-center rounded-md border-2 border-dashed border-slate-300 bg-slate-50 transition hover:border-slate-500 hover:bg-slate-100"
               >
                 <div className="text-center text-muted-foreground">
                   {file ? (
@@ -177,7 +195,7 @@ export default function FileUpload() {
               <Button
                 type="button"
                 variant="outline"
-                className="w-full"
+                className="h-11 w-full"
                 onClick={(e) => {
                   e.stopPropagation();
                   fileInputRef.current?.click();
@@ -224,15 +242,15 @@ export default function FileUpload() {
       </Card>
 
       {/* Guest Info */}
-      <Card>
-        <CardHeader>
-          <CardTitle>客群信息</CardTitle>
+      <Card className="rounded-lg border-slate-200 shadow-sm">
+        <CardHeader className="border-b border-slate-100 bg-slate-50/80 px-4 py-3">
+          <CardTitle className="text-base">客群信息</CardTitle>
         </CardHeader>
-        <CardContent className="space-y-4">
+        <CardContent className="space-y-4 p-4">
           <div>
             <label className="mb-2 block text-sm font-medium">年龄段</label>
             <Select value={ageGroup} onValueChange={setAgeGroup}>
-              <SelectTrigger>
+              <SelectTrigger className="h-11">
                 <SelectValue placeholder="请选择年龄段" />
               </SelectTrigger>
               <SelectContent>
@@ -251,8 +269,12 @@ export default function FileUpload() {
                 <Badge
                   key={tag.value}
                   variant={healthTags.includes(tag.value) ? "default" : "outline"}
+                  role="checkbox"
+                  aria-checked={healthTags.includes(tag.value)}
+                  tabIndex={0}
                   className="cursor-pointer px-4 py-2.5 text-sm min-h-[44px] flex items-center"
                   onClick={() => toggleTag(tag.value)}
+                  onKeyDown={(e) => handleTagKeyDown(e, tag.value)}
                 >
                   {tag.label}
                 </Badge>

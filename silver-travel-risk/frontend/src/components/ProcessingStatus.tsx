@@ -3,17 +3,17 @@
 import { CheckCircle2, Loader2, Circle } from "lucide-react";
 import { Progress } from "@/components/ui/progress";
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import type { UploadStatus } from "@/lib/types";
 
 interface Props {
-  status: "idle" | "uploading" | "assessing" | "done" | "error";
+  status: UploadStatus;
   error: string | null;
   itineraryId: string | null;
 }
 
 const STEPS = [
   { key: "uploading", label: "上传文件" },
-  { key: "assessing", label: "AI 解析与风险评估" },
-  { key: "done", label: "完成" },
+  { key: "done", label: "AI 解析与风险评估" },
 ];
 
 export default function ProcessingStatus({ status, error, itineraryId }: Props) {

@@ -1,4 +1,9 @@
-"""风险引擎 Agent — 5 阶段流水线 (Phase 0-4), 调试接口."""
+"""风险引擎 Agent — 5 阶段流水线 (Phase 0-4), 调试接口.
+
+⚠ DEPRECATED: 此模块已被 RiskEngineTool (risk_engine_tool.py) 取代。
+   新代码请使用 ToolRegistry + RiskEngineTool 模式。
+   保留仅用于 test_integration.py 向后兼容, 将在 V3 移除.
+"""
 
 from dataclasses import dataclass, field
 

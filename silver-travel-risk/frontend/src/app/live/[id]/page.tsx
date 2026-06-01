@@ -1,6 +1,6 @@
 "use client";
 
-import LiveRiskView from "@/components/LiveRiskView";
+import LiveRiskView from "@/features/live-risk/LiveRiskView";
 
 export default function LiveAssessmentPage() {
   return <LiveRiskView />;

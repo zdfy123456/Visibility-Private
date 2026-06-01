@@ -5,14 +5,14 @@ AI 驱动的银发旅游行程风险评估平台。
 ## 项目结构
 
 ```
-apps/
-  api/          FastAPI backend (Python)
-  web/          Next.js 15 frontend (TypeScript)
+silver-travel-risk/
+  backend/      FastAPI backend (Python)
+  frontend/     Next.js 15 frontend (TypeScript)
 modules/
-  input_parser/     Document parser Agent interface
-  risk_engine/      Risk assessment Agent interface
-  travel_agent/     Full pipeline orchestrator
-  report_generator/ Report generation Agent interface
+  input_parser/     Legacy document parser Agent interface draft
+  risk_engine/      Legacy risk assessment Agent interface draft
+  travel_agent/     Legacy pipeline orchestrator draft
+  report_generator/ Legacy report generation Agent interface draft
 specs/          Interface specs (JSON Schema)
 ```
 

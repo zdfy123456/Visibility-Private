@@ -7,3 +7,9 @@
 # OS
 .DS_Store
 Thumbs.db
+
+# Local automation artifacts
+.playwright-mcp/
+risk-workbench-home.png
+silver-risk-workbench-desktop.png
+silver-risk-workbench-mobile.png

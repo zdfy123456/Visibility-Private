@@ -29,6 +29,7 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from app.agent.agent_state import AgentState
 from app.agent.safety import strip_pii, validate_file
+from app.application.assessment.structured_enrichment import enrich_structured_data
 from app.core.logging import get_logger
 from app.observability.langgraph_tracer import langgraph_tracer
 from app.observability.metrics import (
@@ -106,7 +107,7 @@ class LangGraphOrchestrator:
         workflow.add_node("extract", self._node_extract)
         workflow.add_node("rag_enhance", self._node_rag_enhance)
         workflow.add_node("assess", self._node_assess)
-        workflow.add_node("report", self._node_report)
+        workflow.add_node("generate_report", self._node_report)
 
         # 入口
         workflow.set_entry_point("validate")
@@ -115,21 +116,21 @@ class LangGraphOrchestrator:
         workflow.add_conditional_edges(
             "validate",
             self._route_after_validate,
-            {"parse": "parse", "report": "report"},
+            {"parse": "parse", "report": "generate_report"},
         )
 
         # parse → extract
         workflow.add_conditional_edges(
             "parse",
             self._route_after_parse,
-            {"extract": "extract", "report": "report"},
+            {"extract": "extract", "report": "generate_report"},
         )
 
         # extract → assess | rag_enhance (retry via conditional routing)
         workflow.add_conditional_edges(
             "extract",
             self._route_after_extract,
-            {"assess": "assess", "rag_enhance": "rag_enhance", "extract": "extract", "report": "report"},
+            {"assess": "assess", "rag_enhance": "rag_enhance", "extract": "extract", "report": "generate_report"},
         )
 
         # rag_enhance → assess (or skip → assess)
@@ -143,11 +144,11 @@ class LangGraphOrchestrator:
         workflow.add_conditional_edges(
             "assess",
             self._route_after_assess,
-            {"report": "report"},
+            {"report": "generate_report"},
         )
 
         # report → END
-        workflow.add_edge("report", END)
+        workflow.add_edge("generate_report", END)
 
         self._compiled_graph = workflow.compile(debug=self.config.graph_debug)
         logger.info("langgraph_orchestrator_compiled",
@@ -265,6 +266,7 @@ class LangGraphOrchestrator:
 
         confidence: float = result.metadata.get("confidence", 0.0)
         structured_data: dict = result.data if isinstance(result.data, dict) else {}
+        structured_data = enrich_structured_data(structured_data, raw_text)
 
         self._log_step(step, "done", state, confidence=confidence)
 
@@ -356,6 +358,7 @@ class LangGraphOrchestrator:
 
         result = await tool.execute(
             structured_data=state.get("structured_data", {}),
+            age_group=state.get("age_group", ""),
             health_tags=state.get("health_tags", []),
             enable_enhanced_analysis=state.get("enable_enhanced_analysis", False),
             rag_context=state.get("rag_context", ""),
@@ -543,10 +546,13 @@ class LangGraphOrchestrator:
 
         try:
             from app.models.report import RiskReport
+            from app.core.ownership import SYSTEM_OWNER_ID
 
             async with self.db_session_factory() as session:
                 report = RiskReport(
                     itinerary_id=itinerary_id,
+                    user_id=state.get("user_id") or SYSTEM_OWNER_ID,
+                    agency_id=state.get("agency_id"),
                     risk_level=report_json.get("risk_level", "未知"),
                     overall_score=report_json.get("overall_score", 0),
                     dimension_scores=report_json.get("dimension_scores", {}),

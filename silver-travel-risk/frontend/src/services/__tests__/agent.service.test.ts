@@ -28,6 +28,9 @@ describe("AgentService", () => {
 
     it("returns error when itinerary fetch fails", async () => {
       server.use(
+        http.get(`${API}/api/risk-analysis/xxx`, () =>
+          HttpResponse.json({ success: true, data: null, error: null, meta: null })
+        ),
         http.get(`${API}/api/itineraries/xxx`, () =>
           HttpResponse.json(
             { success: false, data: null, error: "行程不存在", meta: null },
@@ -65,7 +68,7 @@ describe("AgentService", () => {
       const result = await service.getAgentTrace("uploaded-001");
       expect(result.ok).toBe(true);
       if (result.ok) {
-        expect(result.data.overall_status).toBe("idle");
+        expect(result.data.overall_status).toBe("running");
         expect(result.data.steps[0].status).toBe("completed");
         expect(result.data.steps[1].status).toBe("pending");
       }

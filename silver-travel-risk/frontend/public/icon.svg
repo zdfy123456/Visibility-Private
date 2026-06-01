@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192" role="img" aria-label="银发风险裁判">
+  <rect width="192" height="192" rx="36" fill="#0f766e"/>
+  <path d="M96 28 148 50v38c0 35-21 61-52 76-31-15-52-41-52-76V50l52-22Z" fill="#ecfeff"/>
+  <path d="M96 46 130 61v27c0 23-13 41-34 52-21-11-34-29-34-52V61l34-15Z" fill="#0891b2"/>
+  <path d="M74 95h44M80 76h32M84 114h24" stroke="#ffffff" stroke-width="10" stroke-linecap="round"/>
+</svg>

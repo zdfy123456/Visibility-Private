@@ -10,6 +10,7 @@ interface UseReportReturn {
   error: string | null;
   refetch: () => Promise<void>;
   getHtml: () => Promise<string | null>;
+  getPdf: () => Promise<Blob | null>;
 }
 
 export function useReport(itineraryId: string): UseReportReturn {
@@ -39,9 +40,18 @@ export function useReport(itineraryId: string): UseReportReturn {
     return res.data;
   }, [itineraryId]);
 
+  const getPdf = useCallback(async (): Promise<Blob | null> => {
+    const res = await reportService.getReportPdf(itineraryId);
+    if (!res.ok) {
+      setError(res.error);
+      return null;
+    }
+    return res.data;
+  }, [itineraryId]);
+
   useEffect(() => {
     fetchReport();
   }, [fetchReport]);
 
-  return { report, isLoading, error, refetch: fetchReport, getHtml };
+  return { report, isLoading, error, refetch: fetchReport, getHtml, getPdf };
 }

@@ -33,29 +33,14 @@ export function useUpload(): UseUploadReturn {
       setError(null);
 
       const promise = uploadService.uploadAndAssess(options);
-      toast.promise(
-        promise.then((res) => {
-          if (!res.ok) throw new Error(res.error);
-          return res.data;
-        }),
-        {
-          loading: "正在上传并评估行程...",
-          success: "评估完成！",
-          error: (err: Error) => `处理失败: ${err.message}`,
-        }
-      );
 
-      const uploadResult = await uploadService.upload(options);
-      if (!uploadResult.ok) {
-        setStatus("error");
-        setError(uploadResult.error);
-        return;
-      }
+      toast.promise(promise, {
+        loading: "正在上传并评估行程...",
+        success: "评估完成！",
+        error: (err: Error) => `处理失败: ${err.message}`,
+      });
 
-      setItineraryId(uploadResult.data.itinerary_id);
-      setStatus("assessing");
-
-      const assessResult = await uploadService.uploadAndAssess(options);
+      const assessResult = await promise;
       if (!assessResult.ok) {
         setStatus("error");
         setError(assessResult.error);
@@ -63,9 +48,9 @@ export function useUpload(): UseUploadReturn {
       }
 
       setResult(assessResult.data);
+      setItineraryId(assessResult.data.itinerary_id);
       setStatus("done");
 
-      // Navigate to report page
       router.push(`/report/${assessResult.data.itinerary_id}`);
     },
     [router]
@@ -86,18 +71,9 @@ export function useUpload(): UseUploadReturn {
     upload,
     reset,
     isIdle: status === "idle",
-    isProcessing: status === "uploading" || status === "assessing",
+    isProcessing: status === "uploading",
     isDone: status === "done",
     isError: status === "error",
-    progress:
-      status === "idle"
-        ? 0
-        : status === "uploading"
-          ? 25
-          : status === "assessing"
-            ? 75
-            : status === "done"
-              ? 100
-              : 0,
+    progress: status === "idle" ? 0 : status === "uploading" ? 25 : status === "done" ? 100 : 0,
   };
 }

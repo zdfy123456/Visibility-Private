@@ -1,0 +1,190 @@
+name: Canary Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      canary_version:
+        description: "金丝雀版本标签 (如 v0.3.1-canary)"
+        required: true
+        type: string
+      canary_pct:
+        description: "金丝雀流量百分比 (1-50)"
+        type: number
+        default: 5
+        required: true
+      stable_version:
+        description: "当前稳定版本标签 (如 v0.3.0)"
+        required: true
+        type: string
+      duration_minutes:
+        description: "金丝雀观察期 (分钟)"
+        type: number
+        default: 30
+      confirm:
+        description: "输入 'CANARY' 确认启动金丝雀发布"
+        required: true
+        type: string
+
+env:
+  REGISTRY: ghcr.io
+  IMAGE_BACKEND: ${{ github.repository }}/silver-risk-backend
+  IMAGE_FRONTEND: ${{ github.repository }}/silver-risk-frontend
+
+jobs:
+  # ===================================================================
+  # VALIDATE
+  # ===================================================================
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Confirm canary
+        if: inputs.confirm != 'CANARY'
+        run: |
+          echo "::error::输入 'CANARY' 确认启动金丝雀发布"
+          exit 1
+
+      - name: Validate canary percentage
+        if: inputs.canary_pct < 1 || inputs.canary_pct > 50
+        run: |
+          echo "::error::金丝雀百分比必须在 1-50 之间"
+          exit 1
+
+      - name: Canary plan summary
+        run: |
+          echo "## Canary Release Plan" >> "$GITHUB_STEP_SUMMARY"
+          echo "- **Canary version**: ${{ inputs.canary_version }}" >> "$GITHUB_STEP_SUMMARY"
+          echo "- **Stable version**: ${{ inputs.stable_version }}" >> "$GITHUB_STEP_SUMMARY"
+          echo "- **Traffic split**: ${{ inputs.canary_pct }}% canary / ${{ 100 - inputs.canary_pct }}% stable" >> "$GITHUB_STEP_SUMMARY"
+          echo "- **Observation period**: ${{ inputs.duration_minutes }} min" >> "$GITHUB_STEP_SUMMARY"
+          echo "- **Requested by**: ${{ github.actor }}" >> "$GITHUB_STEP_SUMMARY"
+
+  # ===================================================================
+  # DEPLOY CANARY
+  # ===================================================================
+  deploy-canary:
+    needs: validate
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Login to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push canary backend
+        uses: docker/build-push-action@v6
+        with:
+          context: silver-travel-risk/backend
+          file: silver-travel-risk/backend/Dockerfile.prod
+          push: true
+          tags: |
+            ${{ env.REGISTRY }}/${{ env.IMAGE_BACKEND }}:${{ inputs.canary_version }}
+            ${{ env.REGISTRY }}/${{ env.IMAGE_BACKEND }}:canary
+          build-args: |
+            COMMIT_SHA=${{ github.sha }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Build and push canary frontend
+        uses: docker/build-push-action@v6
+        with:
+          context: silver-travel-risk/frontend
+          file: silver-travel-risk/frontend/Dockerfile.prod
+          push: true
+          tags: |
+            ${{ env.REGISTRY }}/${{ env.IMAGE_FRONTEND }}:${{ inputs.canary_version }}
+            ${{ env.REGISTRY }}/${{ env.IMAGE_FRONTEND }}:canary
+          build-args: |
+            COMMIT_SHA=${{ github.sha }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Deploy canary instructions
+        run: |
+          echo "## Canary Deploy — Server Commands" >> "$GITHUB_STEP_SUMMARY"
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          echo "### Step 1: Start canary instance" >> "$GITHUB_STEP_SUMMARY"
+          echo '```bash' >> "$GITHUB_STEP_SUMMARY"
+          echo "# 在服务器上拉取 canary 镜像" >> "$GITHUB_STEP_SUMMARY"
+          echo "docker pull ${{ env.REGISTRY }}/${{ env.IMAGE_BACKEND }}:canary" >> "$GITHUB_STEP_SUMMARY"
+          echo "docker pull ${{ env.REGISTRY }}/${{ env.IMAGE_FRONTEND }}:canary" >> "$GITHUB_STEP_SUMMARY"
+          echo "# 启动 canary 实例 (不同端口)" >> "$GITHUB_STEP_SUMMARY"
+          echo "BACKEND_IMAGE=${{ env.REGISTRY }}/${{ env.IMAGE_BACKEND }}:canary \\" >> "$GITHUB_STEP_SUMMARY"
+          echo "FRONTEND_IMAGE=${{ env.REGISTRY }}/${{ env.IMAGE_FRONTEND }}:canary \\" >> "$GITHUB_STEP_SUMMARY"
+          echo "NGINX_PORT=8080 \\" >> "$GITHUB_STEP_SUMMARY"
+          echo "docker compose -f docker-compose.prod.yml -p silver-risk-canary up -d" >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          echo "### Step 2: Split traffic (${{ inputs.canary_pct }}% → canary)" >> "$GITHUB_STEP_SUMMARY"
+          echo '```bash' >> "$GITHUB_STEP_SUMMARY"
+          echo "# 更新 Nginx upstream 配置，将 ${{ inputs.canary_pct }}% 流量路由到 canary" >> "$GITHUB_STEP_SUMMARY"
+          echo "cp nginx.prod.conf nginx.prod.conf.bak" >> "$GITHUB_STEP_SUMMARY"
+          echo "sed -i 's/server backend:8000;/server backend:8000 weight=${{ 100 - inputs.canary_pct }};\\n    server localhost:8001 weight=${{ inputs.canary_pct }};/' nginx.prod.conf" >> "$GITHUB_STEP_SUMMARY"
+          echo "docker compose -f docker-compose.prod.yml exec nginx nginx -s reload" >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+
+  # ===================================================================
+  # MONITOR — 观察期监控
+  # ===================================================================
+  monitor:
+    needs: deploy-canary
+    runs-on: ubuntu-latest
+    timeout-minutes: ${{ fromJSON(inputs.duration_minutes) + 5 }}
+    steps:
+      - name: Observation period
+        run: |
+          DURATION=${{ inputs.duration_minutes }}
+          echo "## Observing canary for ${DURATION} minutes..."
+
+          for i in $(seq 1 $DURATION); do
+            sleep 60
+            MINS=$(( DURATION - i ))
+            echo "⏳ ${MINS} min remaining..."
+          done
+
+          echo "## Observation Complete" >> "$GITHUB_STEP_SUMMARY"
+          echo "### Check metrics before promoting:" >> "$GITHUB_STEP_SUMMARY"
+          echo "- [ ] Error rate < 1%" >> "$GITHUB_STEP_SUMMARY"
+          echo "- [ ] P95 latency < 5s" >> "$GITHUB_STEP_SUMMARY"
+          echo "- [ ] No kill rule regressions" >> "$GITHUB_STEP_SUMMARY"
+          echo "- [ ] 5-dimension scores within 5% of baseline" >> "$GITHUB_STEP_SUMMARY"
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          echo "### Decision:" >> "$GITHUB_STEP_SUMMARY"
+          echo "- **PROMOTE**: Run 'Canary Promote' workflow → merge to 100%" >> "$GITHUB_STEP_SUMMARY"
+          echo "- **ROLLBACK**: Run 'Rollback' workflow → revert to ${{ inputs.stable_version }}" >> "$GITHUB_STEP_SUMMARY"
+
+  # ===================================================================
+  # PROMOTE — 全量发布 (手动触发)
+  # ===================================================================
+  promote:
+    needs: monitor
+    if: false  # 始终手动触发 — 取消此行改为 if: always() 可自动推进
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment: production
+    steps:
+      - name: Promote canary to stable
+        run: |
+          echo "## Promote Canary → Stable" >> "$GITHUB_STEP_SUMMARY"
+          echo '```bash' >> "$GITHUB_STEP_SUMMARY"
+          echo "# 1. Tag canary image as stable" >> "$GITHUB_STEP_SUMMARY"
+          echo "docker pull ${{ env.REGISTRY }}/${{ env.IMAGE_BACKEND }}:canary" >> "$GITHUB_STEP_SUMMARY"
+          echo "docker tag ${{ env.REGISTRY }}/${{ env.IMAGE_BACKEND }}:canary ${{ env.REGISTRY }}/${{ env.IMAGE_BACKEND }}:latest" >> "$GITHUB_STEP_SUMMARY"
+          echo "docker push ${{ env.REGISTRY }}/${{ env.IMAGE_BACKEND }}:latest" >> "$GITHUB_STEP_SUMMARY"
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          echo "# 2. Restore Nginx to 100% main backend" >> "$GITHUB_STEP_SUMMARY"
+          echo "cp nginx.prod.conf.bak nginx.prod.conf" >> "$GITHUB_STEP_SUMMARY"
+          echo "docker compose -f docker-compose.prod.yml exec nginx nginx -s reload" >> "$GITHUB_STEP_SUMMARY"
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          echo "# 3. Remove canary stack" >> "$GITHUB_STEP_SUMMARY"
+          echo "docker compose -f docker-compose.prod.yml -p silver-risk-canary down" >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"

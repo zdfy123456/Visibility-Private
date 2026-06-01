@@ -15,8 +15,6 @@ class DashScopeEmbedder(BaseEmbedder):
     维度: 1024 (默认), 支持 512/768/1024/1536/2048。
     """
 
-    ENDPOINT = "https://dashscope.aliyuncs.com/compatible-mode/v1"
-
     def __init__(
         self,
         model_name: str = "text-embedding-v3",
@@ -32,7 +30,7 @@ class DashScopeEmbedder(BaseEmbedder):
         if self._client is None:
             self._client = AsyncOpenAI(
                 api_key=settings.DASHSCOPE_API_KEY,
-                base_url=self.ENDPOINT,
+                base_url=settings.LLM_BASE_URL,
                 timeout=30.0,
             )
         return self._client

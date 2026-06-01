@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach } from "vitest";
 import { render, screen, waitFor } from "@/tests/utils/test-utils";
-import FileUpload from "@/components/FileUpload";
+import FileUpload from "@/features/assessment/FileUpload";
 import { createMockFile } from "@/tests/utils/mock-data";
 import { server } from "@/tests/mocks/server";
 
@@ -19,7 +19,7 @@ describe("FileUpload", () => {
   describe("file tab", () => {
     it("renders the drop zone with instructions", () => {
       render(<FileUpload />);
-      expect(screen.getByText("拖拽文件到此处或点击选择")).toBeInTheDocument();
+      expect(screen.getByText(/点击选择文件（或拖拽到此处）/)).toBeInTheDocument();
     });
 
     it("renders the choose-file button", () => {

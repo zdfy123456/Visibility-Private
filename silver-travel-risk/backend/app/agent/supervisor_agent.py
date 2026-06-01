@@ -54,6 +54,7 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from app.agent.base import BaseTool, ToolResult
 from app.agent.registry import ToolRegistry
 from app.agent.agent_state import AgentState
+from app.application.assessment.structured_enrichment import enrich_structured_data
 from app.core.logging import get_logger
 
 logger = get_logger(__name__)
@@ -705,6 +706,7 @@ class SupervisorAgent:
 
         confidence: float = result.metadata.get("confidence", 0.0)
         structured_data: dict = result.data if isinstance(result.data, dict) else {}
+        structured_data = enrich_structured_data(structured_data, raw_text)
 
         state["confidence"] = confidence
         state["structured_data"] = structured_data
@@ -721,6 +723,7 @@ class SupervisorAgent:
         result = await asyncio.wait_for(
             tool.execute(
                 structured_data=state.get("structured_data", {}),
+                age_group=state.get("age_group", ""),
                 health_tags=state.get("health_tags", []),
                 enable_enhanced_analysis=state.get("enable_enhanced_analysis", False),
                 rag_context=state.get("rag_context", ""),
@@ -933,10 +936,13 @@ class SupervisorAgent:
         report_json: dict = state.get("report_json", {})
         try:
             from app.models.report import RiskReport
+            from app.core.ownership import SYSTEM_OWNER_ID
 
             async with self.db_session_factory() as session:
                 report = RiskReport(
                     itinerary_id=itinerary_id,
+                    user_id=state.get("user_id") or SYSTEM_OWNER_ID,
+                    agency_id=state.get("agency_id"),
                     risk_level=report_json.get("risk_level", "未知"),
                     overall_score=report_json.get("overall_score", 0),
                     dimension_scores=report_json.get("dimension_scores", {}),

@@ -35,6 +35,28 @@ export interface SRIModelInput {
   reportCount?: number | null;
 }
 
+export type SRILevel = "Low" | "Medium" | "High" | "Critical";
+
+export interface SeniorRiskIndexInput {
+  age?: number | null;
+  chronicConditionCount?: number | null;
+  mobilityScore?: number | null;
+  medicalAccessScore?: number | null;
+  dailyWalkingKm?: number | null;
+  consecutiveActiveDays?: number | null;
+  maxAltitudeMeters?: number | null;
+  nearestHospitalKm?: number | null;
+  dimensionScores?: Partial<DimensionScores> | null;
+}
+
+export interface SeniorRiskIndexResult {
+  score: number;
+  level: SRILevel;
+  explanation: string;
+  riskDrivers: string[];
+  mitigationPriorities: string[];
+}
+
 const DIMENSIONS: DimensionKey[] = ["physical", "medical", "dignity", "liability", "experience"];
 
 const DIMENSION_LABELS: Record<DimensionKey, string> = {
@@ -47,6 +69,52 @@ const DIMENSION_LABELS: Record<DimensionKey, string> = {
 
 const baselineSegments: BaselineSegmentData[] = sriBaselineData.segments;
 const heatmapBands: BandData[] = sriBaselineData.bands as BandData[];
+
+export function calculateSRI(input: SeniorRiskIndexInput = {}): SeniorRiskIndexResult {
+  const dimensionScore = average(
+    DIMENSIONS.map((dimension) => input.dimensionScores?.[dimension] ?? 0)
+  );
+  const ageLoad = ageRisk(input.age);
+  const chronicLoad = clampScore((input.chronicConditionCount ?? 0) * 8);
+  const mobilityLoad = normalizeOptional(input.mobilityScore) ?? mobilityRisk(input);
+  const medicalLoad = normalizeOptional(input.medicalAccessScore) ?? medicalAccessRisk(input);
+  const terrainLoad = terrainRisk(input.maxAltitudeMeters);
+
+  const score = round1(
+    ageLoad * 0.16 +
+      chronicLoad * 0.14 +
+      mobilityLoad * 0.24 +
+      medicalLoad * 0.22 +
+      terrainLoad * 0.1 +
+      dimensionScore * 0.14
+  );
+  const level = classifySRILevel(score);
+  const riskDrivers = buildRiskDrivers({
+    ageLoad,
+    chronicLoad,
+    mobilityLoad,
+    medicalLoad,
+    terrainLoad,
+    dimensionScore,
+  });
+  const mitigationPriorities = buildMitigationPriorities(riskDrivers);
+
+  return {
+    score,
+    level,
+    explanation: `SRI score ${score} is ${level}; the main drivers are ${riskDrivers.slice(0, 3).join(", ") || "controlled route exposure"}.`,
+    riskDrivers,
+    mitigationPriorities,
+  };
+}
+
+export function classifySRILevel(score: number): SRILevel {
+  const value = clampScore(score);
+  if (value <= 20) return "Low";
+  if (value <= 45) return "Medium";
+  if (value <= 70) return "High";
+  return "Critical";
+}
 
 export function getSRIBaselines(): SRIBaselineSegmentation[] {
   return baselineSegments.map((segment) => ({
@@ -240,6 +308,75 @@ function comparisonStatus(delta: number): "better" | "aligned" | "worse" {
   return "aligned";
 }
 
+function ageRisk(age?: number | null): number {
+  if (age == null || !Number.isFinite(age)) return 20;
+  if (age >= 80) return 85;
+  if (age >= 75) return 70;
+  if (age >= 70) return 55;
+  if (age >= 65) return 38;
+  if (age >= 60) return 25;
+  return 12;
+}
+
+function mobilityRisk(input: SeniorRiskIndexInput): number {
+  const walkingKm = Math.max(0, input.dailyWalkingKm ?? 0);
+  const activeDays = Math.max(0, input.consecutiveActiveDays ?? 0);
+  return clampScore(walkingKm * 12 + Math.max(0, activeDays - 2) * 8);
+}
+
+function medicalAccessRisk(input: SeniorRiskIndexInput): number {
+  const hospitalKm = input.nearestHospitalKm;
+  if (hospitalKm == null || !Number.isFinite(hospitalKm)) return 45;
+  if (hospitalKm <= 5) return 15;
+  if (hospitalKm <= 10) return 30;
+  if (hospitalKm <= 20) return 58;
+  return 82;
+}
+
+function terrainRisk(maxAltitudeMeters?: number | null): number {
+  if (maxAltitudeMeters == null || !Number.isFinite(maxAltitudeMeters)) return 15;
+  if (maxAltitudeMeters >= 3500) return 88;
+  if (maxAltitudeMeters >= 2500) return 68;
+  if (maxAltitudeMeters >= 1500) return 35;
+  return 12;
+}
+
+function buildRiskDrivers(loads: Record<string, number>): string[] {
+  const labels: Record<string, string> = {
+    ageLoad: "traveler age exposure",
+    chronicLoad: "chronic-condition disclosure burden",
+    mobilityLoad: "mobility and walking intensity",
+    medicalLoad: "medical access uncertainty",
+    terrainLoad: "altitude or terrain exposure",
+    dimensionScore: "rule-engine dimension pressure",
+  };
+
+  return Object.entries(loads)
+    .filter(([, value]) => value >= 45)
+    .sort((left, right) => right[1] - left[1])
+    .map(([key, value]) => `${labels[key]} (${round1(value)})`);
+}
+
+function buildMitigationPriorities(riskDrivers: string[]): string[] {
+  if (riskDrivers.length === 0) {
+    return ["Maintain disclosure, pacing, medical-contact, and insurance checks before launch."];
+  }
+
+  return riskDrivers.map((driver) => {
+    if (driver.includes("medical"))
+      return "Document nearest-care pathway and emergency transfer owner.";
+    if (driver.includes("mobility") || driver.includes("walking"))
+      return "Reduce peak walking load and add scheduled rest windows.";
+    if (driver.includes("chronic"))
+      return "Collect chronic-condition disclosure and medication continuity evidence.";
+    if (driver.includes("altitude") || driver.includes("terrain"))
+      return "Lower altitude exposure or add oxygen and evacuation controls.";
+    if (driver.includes("age"))
+      return "Add suitability gate and senior-assistance staffing before sale.";
+    return "Assign owner for the highest scoring rule-engine dimension.";
+  });
+}
+
 function levelForScore(score: number): RiskLevel {
   if (score >= 80) return "不可售";
   if (score >= 60) return "高风险";
@@ -247,7 +384,7 @@ function levelForScore(score: number): RiskLevel {
   return "可售";
 }
 
-function normalizeOptional(value: number | undefined): number | null {
+function normalizeOptional(value: number | null | undefined): number | null {
   return typeof value === "number" && Number.isFinite(value) ? clampScore(value) : null;
 }
 

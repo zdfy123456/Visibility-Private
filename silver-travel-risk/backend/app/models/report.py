@@ -19,6 +19,8 @@ class RiskReport(Base):
     itinerary_id: Mapped[uuid.UUID] = mapped_column(
         UUID(as_uuid=True), ForeignKey("itineraries.id", ondelete="CASCADE"), nullable=False
     )
+    user_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), nullable=False, index=True)
+    agency_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), nullable=True, index=True)
     risk_level: Mapped[str | None] = mapped_column(String(20))
     overall_score: Mapped[float | None] = mapped_column(Float)
     dimension_scores: Mapped[dict | None] = mapped_column(JSONB)

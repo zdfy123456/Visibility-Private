@@ -1,0 +1,68 @@
+{
+  "scenario": "经典银发",
+  "description": "桂林-阳朔-漓江 5 日经典山水游 — 节奏适中、适老设施完善的银发标准行程",
+  "trip_type": "classic_senior",
+  "example": {
+    "trip_name": "桂林阳朔漓江银发康养五日游",
+    "total_days": 5,
+    "max_altitude": 350,
+    "max_daily_walking_meters": 3000,
+    "max_consecutive_active_days": 2,
+    "avg_free_time_hours": 4.0,
+    "daily_avg_sites": 1.8,
+    "earliest_departure_time": "08:30",
+    "has_rest_day": true,
+    "nearest_hospital_km": 4,
+    "medical_access_guaranteed": true,
+    "has_emergency_procedure": true,
+    "has_forced_shopping": false,
+    "room_sharing_forced": false,
+    "has_senior_meal_option": true,
+    "insurance_included": true,
+    "has_24h_service": true,
+    "extraction_confidence": 0.96,
+    "daily_schedules": [
+      {"day": 1, "activities": "抵达桂林，象鼻山公园、日月双塔外观", "walking_meters": 2000, "start_time": null},
+      {"day": 2, "activities": "漓江竹筏漂流(杨堤→兴坪)、兴坪古镇", "walking_meters": 2500, "start_time": "08:30"},
+      {"day": 3, "activities": "阳朔十里画廊骑行(可选电瓶车)、西街自由漫步，下午休息", "walking_meters": 3000, "start_time": "09:00"},
+      {"day": 4, "activities": "银子岩溶洞(全程电瓶车+步行道)、遇龙河竹筏", "walking_meters": 2000, "start_time": "09:00"},
+      {"day": 5, "activities": "阳朔→桂林，独秀峰王城(电梯登顶)，返程", "walking_meters": 1500, "start_time": "08:30"}
+    ],
+    "health_notes": "全程配备无障碍巴士和随团医护。漓江竹筏配备救生衣和专人陪护。餐饮提供低盐低糖清真选项。十里画廊可选电瓶车替代骑行。酒店配备无障碍卫浴和紧急呼叫按钮。",
+    "max_daily_hours": 6.0,
+    "max_daily_sites": 2,
+    "has_rest_area": true,
+    "has_free_time": true,
+    "has_alternative_plan": true,
+    "has_first_aid_kit": true,
+    "has_backup_vehicle": true,
+    "has_guide_emergency_training": true,
+    "has_complaint_channel": true,
+    "has_weather_risk_disclosure": true,
+    "has_chronic_disease_warning": true,
+    "has_travel_insurance": true,
+    "has_service_agreement": true,
+    "intensity_disclosed": true,
+    "walking_distance_disclosed": true,
+    "min_hotel_stars": 4,
+    "hotel_distance_km": 5,
+    "hotel_changes_count": 1,
+    "max_temperature": 30,
+    "min_temperature": 22
+  },
+  "semantic_check_expected": {
+    "passed": true,
+    "warnings": [],
+    "consistency_score": 0.94
+  },
+  "contradiction_expected": {
+    "contradictions": [],
+    "needs_manual_review": false
+  },
+  "field_notes": {
+    "max_daily_walking_meters": "银发理想标准 ≤3000m，此行程控制在边界值",
+    "has_rest_day": "Day3 下午休息 + 可选的骑行替代 = 有效的弹性休息设计",
+    "daily_schedules": "经典银发行程特征: 上午 1 景点 + 下午(可选)1 景点 + 晚上自由",
+    "health_notes": "标准银发团需覆盖: 无障碍 + 医护 + 饮食 + 保险 + 应急预案 + 投诉渠道"
+  }
+}

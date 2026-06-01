@@ -11,13 +11,13 @@ import type {
 } from "@/lib/types";
 import { RISK_LEVEL_HEX } from "@/lib/types";
 import { submitCheckin, getLiveStatus } from "@/lib/api";
-import RiskBadge from "./RiskBadge";
-import KillRuleAlert from "./KillRuleAlert";
-import StackingRiskCard from "./StackingRiskCard";
-import DimensionChart from "./DimensionChart";
+import RiskBadge from "@/components/RiskBadge";
+import KillRuleAlert from "@/components/KillRuleAlert";
+import StackingRiskCard from "@/components/StackingRiskCard";
+import DimensionChart from "@/components/DimensionChart";
 import { toast } from "sonner";
-import { Card, CardContent, CardHeader, CardTitle } from "./ui/card";
-import { Button } from "./ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
 
 // ── 输入框辅助 ──────────────────────────────────────────────────
 
