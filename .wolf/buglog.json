@@ -1840,6 +1840,25 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-06-01T13:58:00+08:00"
+    },
+    {
+      "id": "bug-112",
+      "timestamp": "2026-06-02T00:00:00+08:00",
+      "error_message": "Backend verification was blocked because global Python had fastapi==0.115.6 with incompatible starlette==1.2.1, and mypy was not installed.",
+      "file": "silver-travel-risk/backend/requirements.txt, silver-travel-risk/backend/.venv",
+      "root_cause": "The project relied on transitive Starlette resolution and did not list mypy even though pyproject.toml defines a mypy check. The shared global interpreter also mixed unrelated MCP packages with backend dependencies.",
+      "fix": "Pinned starlette==0.41.3 and mypy==1.14.1 in backend requirements, rebuilt a clean backend .venv, and verified pip check passes. Pytest collection now succeeds; remaining failures are code/test issues, not dependency resolution.",
+      "tags": [
+        "backend",
+        "environment",
+        "fastapi",
+        "starlette",
+        "mypy",
+        "verification"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-06-02T00:00:00+08:00"
     }
   ]
 }
