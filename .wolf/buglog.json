@@ -1859,6 +1859,41 @@
       "related_bugs": [],
       "occurrences": 1,
       "last_seen": "2026-06-02T00:00:00+08:00"
+    },
+    {
+      "id": "bug-113",
+      "timestamp": "2026-06-02T18:07:03+08:00",
+      "error_message": "tests/test_api_errors.py and tests/test_api_upload.py failed with 8 setup errors: AttributeError: module 'app.api.live' has no attribute 'crud'; then module 'app.api.report' has no attribute 'crud'.",
+      "file": "silver-travel-risk/backend/tests/conftest.py",
+      "root_cause": "The shared mock_crud fixture assumed every API module exposes a crud import, but live.py and report.py now use get_owned_by_id directly and do not import app.db.crud.",
+      "fix": "Guarded the live_mod.crud and report_mod.crud monkeypatches with hasattr while keeping get_owned_by_id patched for those modules.",
+      "tags": [
+        "backend",
+        "pytest",
+        "fixture",
+        "api",
+        "crud"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-06-02T18:07:03+08:00"
+    },
+    {
+      "id": "bug-114",
+      "timestamp": "2026-06-02T18:07:03+08:00",
+      "error_message": "app\\agent\\travel_agent.py:33: error: invalid character '。' (U+3002) [syntax]",
+      "file": "silver-travel-risk/backend/app/agent/travel_agent.py",
+      "root_cause": "The deprecated module header closed the module docstring before a Chinese explanatory block, leaving prose and a later triple quote as invalid Python syntax.",
+      "fix": "Removed the stray closing triple quote after the commented deprecation notes so the top module docstring closes normally and the following Chinese notes remain comments.",
+      "tags": [
+        "backend",
+        "mypy",
+        "syntax",
+        "travel_agent"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-06-02T18:07:03+08:00"
     }
   ]
 }

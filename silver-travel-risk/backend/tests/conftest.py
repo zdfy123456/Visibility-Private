@@ -131,10 +131,12 @@ def mock_crud(monkeypatch):
     monkeypatch.setattr(assess_mod.crud, "get_by_id", _none)
     monkeypatch.setattr(assess_mod, "get_owned_by_id", _none)
     # live 模块
-    monkeypatch.setattr(live_mod.crud, "get_by_id", _none)
+    if hasattr(live_mod, "crud"):
+        monkeypatch.setattr(live_mod.crud, "get_by_id", _none)
     monkeypatch.setattr(live_mod, "get_owned_by_id", _none)
     # report 模块
-    monkeypatch.setattr(report_mod.crud, "get_by_id", _none)
+    if hasattr(report_mod, "crud"):
+        monkeypatch.setattr(report_mod.crud, "get_by_id", _none)
     monkeypatch.setattr(report_mod, "get_owned_by_id", _none)
     # recommend 模块
     monkeypatch.setattr(recommend_mod.crud, "get_by_id", _none)

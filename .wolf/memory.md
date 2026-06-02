@@ -1265,3 +1265,4 @@
 | 13:29 | Phase 2 业务逻辑层：补充 SRI 评分、国家 benchmark 对比和保险风险评估纯函数 | `silver-travel-risk/frontend/src/lib/sri.ts`, `silver-travel-risk/frontend/src/lib/benchmark.ts`, `silver-travel-risk/frontend/src/lib/insurance.ts` | npm run build 通过；目标 lib Vitest 10/10 通过；Prettier 通过（build 仍输出既有 ESLint patch warning） | ~3600 |
 | 13:39 | 新增 Phase 2 SRI 最小自测脚本 | `silver-travel-risk/frontend/src/lib/phase2-self-test.ts` | esbuild+node 执行成功，输出 score/level/riskDrivers/mitigationPriorities；Prettier 通过 | ~900 |
 | 13:58 | 整理脏工作区并准备提交 | `.gitignore`, `silver-travel-risk/.gitignore`, staged project files | 清理未跟踪生成物，恢复 tracked coverage/tsbuildinfo 和本地状态文件；前端 build 通过，后端目标 pytest 20 passed | ~4200 |
+| 18:07 | 修复后端验证基线阻断 | `silver-travel-risk/backend/tests/conftest.py`, `silver-travel-risk/backend/app/agent/travel_agent.py`, `.wolf/buglog.json` | 8 个 pytest fixture setup error 修复；`travel_agent.py` py_compile 通过；后端 pytest 390 passed；mypy 语法阻断解除但仍有既有 strict typing 债务 | ~2600 |

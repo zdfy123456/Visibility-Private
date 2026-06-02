@@ -41,6 +41,7 @@
 - **RiskWorkbench Data Source (2026-05-28):** 首页 `RiskWorkbench` 不能再依赖硬编码指标或占位线路；真实工作台应先读 `/api/itineraries`，再对最近已完成线路补读 `/api/risk-analysis/{id}`，从而生成真实指标、风险信号和评估/报告/行中/Agent 入口。
 - **SRI Reporting Layer (2026-05-28):** 咨询式热力图、管理摘要和 Dashboard 指标应优先从 `silver-travel-risk/backend/app/application/reporting/sri.py` 统一生成，再由报告 API 和前端展示层消费，避免在 PDF、页面和 Dashboard 各自重复拼装风险数据。
 - **Backend Test Bootstrap (2026-05-28):** 某些后端单测即使只验证纯报表逻辑，也会在 import 链路中实例化 `Settings()`；直接跑这类测试前需要先提供 `DATABASE_URL` 环境变量，否则会在收集阶段报 `Field required`。
+- **Backend API Test Fixture (2026-06-02):** `tests/conftest.py` 的 `mock_crud` 不能假设所有 `app.api.*` 模块都暴露 `crud`；`live.py` 和 `report.py` 直接使用 `get_owned_by_id`，fixture 应优先 patch 实际调用点，只有模块存在 `crud` 时才 patch `crud.get_by_id`。
 - **Enterprise Report JSON (2026-05-28):** `/api/report/{id}` 和 `/api/report/generate/{id}` 的 JSON 输出现在直接复用 `ReportGeneratorTool.execute(...).data["report_json"]`，所以前端页面、HTML/PDF 导出和 API 拿到的是同一份 SILVERSHIELD 报表结构，而不是各自拼装的字段子集。
 - **SILVERSHIELD Sections (2026-05-28):** `report_generator.py` 现在在原始规则引擎结果之上运行时生成 `report_title`、`sri`、`risk_heatmap`、`kri_dashboard`、`scenario_analysis`、`journey_risk_map`、`benchmarking`、`insurance_liability` 等企业级模块；这些字段不落库，属于展示与决策支持层。
 - **Dashboard Feature Split (2026-05-28):** Dashboard 场景代码已迁入 `frontend/src/features/dashboard/`，`RiskWorkbench` 只保留兼容壳；后续新增工作台 UI、hook 和页面状态应优先放在 feature 目录，避免继续把首页组件变成聚合大文件。
