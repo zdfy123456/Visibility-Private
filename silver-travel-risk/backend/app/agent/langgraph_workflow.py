@@ -12,9 +12,9 @@
 #   - 结构化日志追踪
 #   - 可测试的独立编译单元
 
-from typing import Any, TypedDict
+from typing import TypedDict
 
-from langgraph.graph import StateGraph, END
+from langgraph.graph import END, StateGraph
 
 from app.core.logging import get_logger
 

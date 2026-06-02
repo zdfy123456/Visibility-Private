@@ -4,7 +4,6 @@ import json
 
 from app.agent.base import ToolResult
 
-
 RECOMMENDATION_TEMPLATES = [
     {
         "target": "行程",

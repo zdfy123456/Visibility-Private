@@ -16,7 +16,6 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Any
 
-
 # ── 仪表抽象 (无需 OTel 即可工作) ──────────────────────────────────
 
 

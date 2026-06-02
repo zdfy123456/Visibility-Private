@@ -14,7 +14,7 @@ from collections import defaultdict
 
 from app.config import settings
 from app.core.logging import get_logger
-from app.observability.metrics import DASHSCOPE_COST_CNY, DASHSCOPE_BUDGET_REMAINING
+from app.observability.metrics import DASHSCOPE_BUDGET_REMAINING, DASHSCOPE_COST_CNY
 
 logger = get_logger(__name__)
 

@@ -4,8 +4,7 @@
 部分更新 (partial updates).
 """
 
-import operator
-from typing import Annotated, Any, TypedDict
+from typing import Annotated, TypedDict
 
 
 def _append_list(left: list, right: list) -> list:

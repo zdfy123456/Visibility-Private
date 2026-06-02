@@ -2,13 +2,11 @@
 
 from __future__ import annotations
 
-import uuid
 from typing import Any
 
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.models.rag import DocumentChunk, RuleEmbedding
 from app.rag.embedder.base import BaseEmbedder
 from app.rag.retriever.base import BaseRetriever, RetrievalResult
 

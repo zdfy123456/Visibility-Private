@@ -75,7 +75,6 @@ class WordParserTool(BaseTool):
         """解析 .doc 文件 (尝试 antiword / textract 回退)."""
         # .doc 是旧格式，python-docx 不支持。尝试多种方式解析。
         import subprocess
-        import sys
 
         # 方式 1: 尝试 antiword (Linux/Mac)
         try:

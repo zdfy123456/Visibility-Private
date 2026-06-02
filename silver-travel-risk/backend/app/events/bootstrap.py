@@ -13,8 +13,6 @@
 
 from __future__ import annotations
 
-from typing import Any
-
 from redis.asyncio import Redis
 
 from app.core.logging import get_logger

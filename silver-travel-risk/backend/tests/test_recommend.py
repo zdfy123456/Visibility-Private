@@ -1,9 +1,9 @@
 """Recommend agent tests."""
-import pytest
 from unittest.mock import AsyncMock, MagicMock
 
+import pytest
+
 from app.agent.recommend_agent import RecommendAgent
-from app.agent.base import ToolResult
 
 
 @pytest.fixture

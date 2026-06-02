@@ -1,22 +1,21 @@
 """SupervisorAgent 集成测试 — 决策逻辑 + 降级路径 + ReAct 循环."""
 
-import pytest
-from unittest.mock import AsyncMock, MagicMock, patch
+from unittest.mock import AsyncMock, MagicMock
 
+import pytest
+
+from app.agent.base import ToolResult
+from app.agent.registry import ToolRegistry
 from app.agent.supervisor_agent import (
-    SupervisorAgent,
-    DecisionPolicy,
+    DEFAULT_MAX_RETRIES,
     AgentRole,
     DecisionAction,
-    Decision,
+    DecisionPolicy,
+    SupervisorAgent,
     SupervisorState,
     build_supervisor_initial_state,
     create_supervisor,
-    DEFAULT_MAX_RETRIES,
 )
-from app.agent.registry import ToolRegistry
-from app.agent.base import ToolResult
-
 
 # ── Fixtures ────────────────────────────────────────────────────
 

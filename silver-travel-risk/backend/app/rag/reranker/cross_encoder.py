@@ -10,7 +10,6 @@ from app.config import settings
 from app.rag.reranker.base import BaseReranker
 from app.rag.retriever.base import RetrievalResult
 
-
 RERANK_PROMPT = """评估以下文档与查询的相关性。
 查询: {query}
 文档: {document}

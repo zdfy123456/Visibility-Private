@@ -16,8 +16,8 @@ async def test_app():
     """FastAPI 测试应用 — 通过 dependency_overrides 注入 mock DB."""
     from sqlalchemy.ext.asyncio import AsyncSession
 
-    from app.db.database import get_db
     from app.core.auth import get_current_user
+    from app.db.database import get_db
 
     mock_db = AsyncMock(spec=AsyncSession)
 
@@ -123,23 +123,25 @@ def mock_crud(monkeypatch):
     async def _list(*a, **kw):
         return ([], 0)
 
+    def _patch_crud_get(module):
+        if hasattr(module, "crud"):
+            monkeypatch.setattr(module.crud, "get_by_id", _none)
+
     # upload 模块
-    monkeypatch.setattr(upload_mod.crud, "get_by_id", _none)
+    _patch_crud_get(upload_mod)
     monkeypatch.setattr(upload_mod.crud, "list_all", _list)
     monkeypatch.setattr(upload_mod, "get_owned_by_id", _none)
     # assess 模块
-    monkeypatch.setattr(assess_mod.crud, "get_by_id", _none)
+    _patch_crud_get(assess_mod)
     monkeypatch.setattr(assess_mod, "get_owned_by_id", _none)
     # live 模块
-    if hasattr(live_mod, "crud"):
-        monkeypatch.setattr(live_mod.crud, "get_by_id", _none)
+    _patch_crud_get(live_mod)
     monkeypatch.setattr(live_mod, "get_owned_by_id", _none)
     # report 模块
-    if hasattr(report_mod, "crud"):
-        monkeypatch.setattr(report_mod.crud, "get_by_id", _none)
+    _patch_crud_get(report_mod)
     monkeypatch.setattr(report_mod, "get_owned_by_id", _none)
     # recommend 模块
-    monkeypatch.setattr(recommend_mod.crud, "get_by_id", _none)
+    _patch_crud_get(recommend_mod)
     monkeypatch.setattr(recommend_mod, "get_owned_by_id", _none)
 
 

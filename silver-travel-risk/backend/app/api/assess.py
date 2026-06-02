@@ -14,15 +14,15 @@ import tempfile
 import uuid
 
 from fastapi import APIRouter, Depends, File, Form, UploadFile
-from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
+from app.agent.safety import strip_pii_with_audit
 from app.application.assessment.events import log_pii_audit as _log_pii_audit
 from app.application.assessment.service import select_assessment_pipeline
-from app.agent.safety import strip_pii, strip_pii_with_audit
-from app.core.auth import get_current_user
 from app.config import settings
+from app.core.auth import get_current_user
 from app.core.error_codes import ErrorCode
 from app.core.errors import AppError
 from app.core.file_validation import read_limited_upload, validate_magic_bytes

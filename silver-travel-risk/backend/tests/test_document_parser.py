@@ -1,5 +1,9 @@
 """Document parser tests."""
-import os, pytest, tempfile
+import os
+import tempfile
+
+import pytest
+
 from app.services.document_parser import DocumentParserTool
 
 

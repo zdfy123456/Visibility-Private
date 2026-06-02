@@ -51,9 +51,7 @@ from typing import Any
 
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-from app.agent.base import BaseTool, ToolResult
 from app.agent.registry import ToolRegistry
-from app.agent.agent_state import AgentState
 from app.application.assessment.structured_enrichment import enrich_structured_data
 from app.core.logging import get_logger
 
@@ -835,8 +833,8 @@ class SupervisorAgent:
         query = "; ".join(query_parts)
 
         try:
-            from app.rag.retrieval_pipeline import RetrievalPipeline
             from app.rag.embedder.base import BaseEmbedder
+            from app.rag.retrieval_pipeline import RetrievalPipeline
 
             async with self.db_session_factory() as session:
                 embedder = BaseEmbedder()
@@ -935,8 +933,8 @@ class SupervisorAgent:
 
         report_json: dict = state.get("report_json", {})
         try:
-            from app.models.report import RiskReport
             from app.core.ownership import SYSTEM_OWNER_ID
+            from app.models.report import RiskReport
 
             async with self.db_session_factory() as session:
                 report = RiskReport(

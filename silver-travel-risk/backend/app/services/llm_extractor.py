@@ -2,13 +2,18 @@
 
 缓存策略: L1(in-memory) + L2(Redis) 24h TTL, 1h SWR.
 """
-import asyncio, hashlib, json, re
-from openai import AsyncOpenAI, APIStatusError, APITimeoutError, APIConnectionError
+import asyncio
+import hashlib
+import json
+import re
+
+from openai import APIConnectionError, APIStatusError, APITimeoutError, AsyncOpenAI
+
 from app.agent.base import BaseTool, ToolResult
 from app.cache.config import CACHE_POLICIES
 from app.cache.policy import CacheNamespace
-from app.data.llm_prompts import get_system_prompt, get_extraction_prompt
-from app.observability.dashscope_monitor import record_llm_cost, check_budget_alert
+from app.data.llm_prompts import get_extraction_prompt, get_system_prompt
+from app.observability.dashscope_monitor import check_budget_alert, record_llm_cost
 
 LLM_OUTPUT_SCHEMA = {
     "type": "object", "required": ["trip_name", "total_days"],
@@ -47,6 +52,7 @@ ALL_FIELDS["extraction_confidence"] = 0.0
 ALL_FIELDS["daily_schedules"] = []
 
 from app.config import settings as _llm_settings
+
 DASHSCOPE_URL = _llm_settings.LLM_BASE_URL
 CONFIDENCE_THRESHOLD = 0.6
 _llm_semaphore: asyncio.Semaphore | None = None
@@ -202,7 +208,7 @@ class LLMExtractorTool(BaseTool):
                         "completion_tokens": getattr(usage, "completion_tokens", 0) or 0,
                         "total_tokens": getattr(usage, "total_tokens", 0) or 0,
                     }
-                cost = record_llm_cost(
+                record_llm_cost(
                     model=self.model,
                     input_tokens=usage.get("prompt_tokens", 0),
                     output_tokens=usage.get("completion_tokens", 0),

@@ -12,16 +12,16 @@ from app.cache.l1_memory import L1MemoryCache
 from app.cache.l2_redis import L2RedisCache
 from app.cache.l3_postgres import L3PostgresCache
 from app.cache.metrics import (
-    record_cache_hit,
-    record_cache_miss,
-    record_cache_refresh,
-    record_cache_invalidation,
-    record_stale_hit,
     L1_ENTRIES,
     L2_ENTRIES,
     L3_ENTRIES,
+    record_cache_hit,
+    record_cache_invalidation,
+    record_cache_miss,
+    record_cache_refresh,
+    record_stale_hit,
 )
-from app.cache.policy import CacheEntry, CachePolicy, CacheTier
+from app.cache.policy import CachePolicy, CacheTier
 from app.core.logging import get_logger
 
 logger = get_logger(__name__)

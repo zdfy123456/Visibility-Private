@@ -14,8 +14,6 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
-from app.agent.supervisor_agent import AgentRole
-
 
 def agent_topology_mermaid() -> str:
     """Agent 拓扑图 — 5 worker + 1 Supervisor."""

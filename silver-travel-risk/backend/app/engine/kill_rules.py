@@ -1,7 +1,7 @@
 """Kill Rules 评估器 — 一票否决规则."""
 
-from app.engine.rule_loader import RuleLoader
 from app.engine.condition_matcher import match_condition
+from app.engine.rule_loader import RuleLoader
 
 
 class KillRuleEvaluator:

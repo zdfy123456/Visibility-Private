@@ -8,8 +8,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.rag.embedder.base import BaseEmbedder
 from app.rag.retriever.base import BaseRetriever, RetrievalResult
-from app.rag.retriever.vector_retriever import VectorRetriever
 from app.rag.retriever.bm25_retriever import BM25Retriever
+from app.rag.retriever.vector_retriever import VectorRetriever
 
 
 class HybridRetriever(BaseRetriever):

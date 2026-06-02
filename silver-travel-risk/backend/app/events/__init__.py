@@ -16,6 +16,10 @@ Usage:
     app.include_router(ws_router)
 """
 
+from app.events.consumer import EventConsumer
+from app.events.publisher import EventPublisher
+from app.events.retry import DeadLetterQueue, RetryQueue
+from app.events.router import ws_router
 from app.events.schemas import (
     AgentErrorPayload,
     AgentStepPayload,
@@ -28,11 +32,7 @@ from app.events.schemas import (
     ReportReadyPayload,
     event_to_envelope,
 )
-from app.events.publisher import EventPublisher
-from app.events.consumer import EventConsumer
-from app.events.retry import DeadLetterQueue, RetryQueue
 from app.events.websocket_manager import WebSocketManager
-from app.events.router import ws_router
 
 __all__ = [
     "EventEnvelope",

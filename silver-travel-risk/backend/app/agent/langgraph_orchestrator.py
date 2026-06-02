@@ -20,7 +20,7 @@ from __future__ import annotations
 
 import time
 import uuid
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
@@ -31,13 +31,10 @@ from app.agent.agent_state import AgentState
 from app.agent.safety import strip_pii, validate_file
 from app.application.assessment.structured_enrichment import enrich_structured_data
 from app.core.logging import get_logger
-from app.observability.langgraph_tracer import langgraph_tracer
 from app.observability.metrics import (
     record_agent_error,
     record_agent_execution,
     record_kill_rule,
-    record_llm_call,
-    record_rag_search,
     record_risk_assessment,
 )
 
@@ -321,8 +318,8 @@ class LangGraphOrchestrator:
         query = "; ".join(query_parts)
 
         try:
-            from app.rag.retrieval_pipeline import RetrievalPipeline
             from app.rag.embedder.base import BaseEmbedder
+            from app.rag.retrieval_pipeline import RetrievalPipeline
 
             async with self.db_session_factory() as session:
                 embedder = BaseEmbedder()
@@ -545,8 +542,8 @@ class LangGraphOrchestrator:
             return
 
         try:
-            from app.models.report import RiskReport
             from app.core.ownership import SYSTEM_OWNER_ID
+            from app.models.report import RiskReport
 
             async with self.db_session_factory() as session:
                 report = RiskReport(

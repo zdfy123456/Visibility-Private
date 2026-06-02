@@ -12,7 +12,6 @@ from app.core.auth import get_current_user
 from app.core.error_codes import ErrorCode
 from app.core.errors import AppError
 from app.core.ownership import get_owned_by_id
-from app.db import crud
 from app.db.database import get_db
 from app.models.itinerary import Itinerary
 from app.schemas.common import APIResponse

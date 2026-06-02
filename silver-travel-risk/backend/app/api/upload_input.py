@@ -7,12 +7,11 @@ POST /api/upload-input
 
 from __future__ import annotations
 
-import json
 import os
 import tempfile
 from typing import Any
 
-from fastapi import APIRouter, Depends, File, Form, Request, UploadFile
+from fastapi import APIRouter, Depends, Request, UploadFile
 
 from app.core.auth import get_current_user
 from app.core.error_codes import ErrorCode

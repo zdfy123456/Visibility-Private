@@ -18,7 +18,7 @@ import json
 import time
 from typing import Any
 
-from fastapi import WebSocket, WebSocketDisconnect
+from fastapi import WebSocket
 from starlette.websockets import WebSocketState
 
 from app.core.logging import get_logger

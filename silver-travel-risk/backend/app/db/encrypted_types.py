@@ -10,10 +10,10 @@
 
 import json
 
-from sqlalchemy import String, Text
+from sqlalchemy import Text
 from sqlalchemy.types import TypeDecorator
 
-from app.core.encryption import encrypt, decrypt
+from app.core.encryption import decrypt, encrypt
 
 
 class EncryptedText(TypeDecorator):

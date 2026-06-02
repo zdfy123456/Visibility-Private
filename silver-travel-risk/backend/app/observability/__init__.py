@@ -12,31 +12,31 @@
   - 结构化日志 → Loki (通过 docker log driver + Promtail)
 """
 
-from app.observability.otel import init_observability, shutdown_observability
 from app.observability.instrumentation import setup_instrumentation
+from app.observability.langgraph_tracer import LangGraphTracer, trace_node
+from app.observability.mcp_tracer import MCPTracer, mcp_tracer
 from app.observability.metrics import (
-    AGENT_EXECUTIONS,
     AGENT_DURATION,
     AGENT_ERRORS,
+    AGENT_EXECUTIONS,
+    ASSESSMENT_DURATION,
     KILL_RULE_TRIGGERS,
     LLM_CALLS,
-    LLM_TOKENS,
     LLM_DURATION,
+    LLM_TOKENS,
     MCP_TOOL_CALLS,
     MCP_TOOL_DURATION,
     MCP_TOOL_ERRORS,
-    RAG_SEARCHES,
     RAG_DURATION,
+    RAG_SEARCHES,
     RISK_LEVEL_DISTRIBUTION,
-    ASSESSMENT_DURATION,
     record_agent_execution,
     record_llm_call,
     record_mcp_tool_call,
     record_rag_search,
     record_risk_assessment,
 )
-from app.observability.langgraph_tracer import LangGraphTracer, trace_node
-from app.observability.mcp_tracer import MCPTracer, mcp_tracer
+from app.observability.otel import init_observability, shutdown_observability
 
 __all__ = [
     "init_observability",

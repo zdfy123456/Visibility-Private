@@ -1,6 +1,5 @@
 """共享条件匹配器 — 所有引擎模块共用的规则条件评估逻辑."""
 
-from typing import Any
 
 
 # 完整操作符集合 (kill_rules + dimension_scorer + stacking_engine 的超集)

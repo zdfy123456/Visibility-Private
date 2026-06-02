@@ -1,7 +1,7 @@
 """RiskAssessor 集成测试."""
 
-from app.engine.rule_loader import RuleLoader
 from app.engine.assessor import RiskAssessor
+from app.engine.rule_loader import RuleLoader
 
 
 class TestRiskAssessor:

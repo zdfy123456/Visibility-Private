@@ -8,12 +8,11 @@ from __future__ import annotations
 
 import asyncio
 import json
-import uuid
 from dataclasses import dataclass, field
 from typing import Any
 
-from app.mcp.config import MCPServerConfig
 from app.core.logging import get_logger
+from app.mcp.config import MCPServerConfig
 
 logger = get_logger(__name__)
 

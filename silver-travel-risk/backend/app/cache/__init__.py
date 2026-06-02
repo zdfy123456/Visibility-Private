@@ -16,8 +16,8 @@ L3: PostgreSQL (持久化, 24h+ TTL)
         await manager.set(key, result, policy)
 """
 
-from app.cache.policy import CacheNamespace, CachePolicy, CacheTier
 from app.cache.manager import CacheManager
+from app.cache.policy import CacheNamespace, CachePolicy, CacheTier
 
 __all__ = [
     "CacheManager",

@@ -15,13 +15,13 @@ from app.agent.supervisor_agent import (
     build_supervisor_initial_state,
 )
 from app.application.assessment.events import emit_agent_trace, emit_event
+from app.application.assessment.structured_enrichment import enrich_structured_data
 from app.composition.tool_registry import (
     build_tool_registry,
     load_orchestrator_config,
 )
 from app.core.logging import get_logger
 from app.core.ownership import current_agency_uuid, current_user_uuid
-from app.application.assessment.structured_enrichment import enrich_structured_data
 from app.events.schemas import (
     AgentErrorPayload,
     AgentStepPayload,

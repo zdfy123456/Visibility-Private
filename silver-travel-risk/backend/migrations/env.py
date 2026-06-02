@@ -6,11 +6,10 @@ from logging.config import fileConfig
 from alembic import context
 from sqlalchemy.ext.asyncio import create_async_engine
 
-from app.config import settings
-from app.db.database import Base
-
 import app.models.itinerary  # noqa: F401
 import app.models.report  # noqa: F401
+from app.config import settings
+from app.db.database import Base
 
 config = context.config
 if config.config_file_name is not None:

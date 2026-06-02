@@ -18,8 +18,8 @@ from pydantic import BaseModel
 
 from app.cache.config import CACHE_POLICIES, MCP_TOOL_TTL
 from app.cache.policy import CacheNamespace, CachePolicy
-from app.mcp.client import MCPCallResult, MCPClient
 from app.core.logging import get_logger
+from app.mcp.client import MCPCallResult, MCPClient
 
 logger = get_logger(__name__)
 

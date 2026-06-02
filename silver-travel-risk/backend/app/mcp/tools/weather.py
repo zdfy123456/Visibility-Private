@@ -10,7 +10,7 @@ from __future__ import annotations
 
 from datetime import date
 
-from app.mcp.schemas import WeatherRequest, WeatherResult
+from app.mcp.schemas import WeatherResult
 
 # 中国主要旅游城市月度平均气候 (temp°C, humidity%, wind_kmh, precip_mm, condition)
 _MONTHLY_CLIMATE: dict[str, dict[int, tuple[float, float, float, float, str]]] = {

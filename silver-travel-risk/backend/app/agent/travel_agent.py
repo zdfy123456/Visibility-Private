@@ -14,15 +14,12 @@
 #
 # API 层通过 TravelAgent.run() 调用，不直接接触 AgentRunner。
 
-import json
 from dataclasses import dataclass, field
-from pathlib import Path
 from typing import Any
 
 from app.agent.base import ToolResult
 from app.agent.registry import ToolRegistry
-from app.agent.safety import validate_file, strip_pii, check_rate_limit
-
+from app.agent.safety import check_rate_limit, strip_pii, validate_file
 
 # ---- 请求/响应数据结构 ----
 

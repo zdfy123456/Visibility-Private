@@ -16,16 +16,15 @@ from __future__ import annotations
 
 import hashlib
 from dataclasses import dataclass, field
-from typing import Any
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.cache.config import CACHE_POLICIES
 from app.cache.policy import CacheNamespace
 from app.rag.embedder.base import BaseEmbedder
+from app.rag.reranker.cross_encoder import LLMCrossEncoder
 from app.rag.retriever.base import RetrievalResult
 from app.rag.retriever.hybrid_retriever import HybridRetriever
-from app.rag.reranker.cross_encoder import LLMCrossEncoder
 
 
 @dataclass

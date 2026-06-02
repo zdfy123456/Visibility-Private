@@ -8,21 +8,20 @@
 5. semantic_check 和 contradiction_handling 输出格式校验
 """
 import json
-import pytest
 from pathlib import Path
 
-from app.data.llm_prompts import (
-    PromptLoader,
-    set_prompt_version,
-    get_prompt_version,
-    get_system_prompt,
-    get_extraction_prompt,
-    get_all_few_shots,
-    get_semantic_check_prompt,
-    get_contradiction_handling_prompt,
-    _KNOWN_FEW_SHOT_SCENARIOS,
-)
+import pytest
 
+from app.data.llm_prompts import (
+    _KNOWN_FEW_SHOT_SCENARIOS,
+    PromptLoader,
+    get_all_few_shots,
+    get_contradiction_handling_prompt,
+    get_extraction_prompt,
+    get_prompt_version,
+    get_semantic_check_prompt,
+    set_prompt_version,
+)
 
 PROMPTS_ROOT = Path(__file__).parent.parent.parent.parent / "prompts"
 V2_ROOT = PROMPTS_ROOT / "v2"

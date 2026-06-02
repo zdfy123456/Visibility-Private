@@ -4,18 +4,16 @@ from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 
-from app.agent.base import ToolResult
-from app.mcp.schemas import AltitudeRequest, AltitudeResult
+from app.mcp.config import MCPConfig, MCPServerConfig
+from app.mcp.config import load_config as load_mcp_config
+from app.mcp.registry import MCPBridgeTool, MCPToolRegistry
 from app.mcp.tools.altitude import (
     FALLBACK_ALTITUDES,
     LOCATION_ALTITUDES,
     get_altitude,
 )
-from app.mcp.tools.weather import get_weather_history, WeatherResult
-from app.mcp.tools.hospital import find_nearest_hospital, HospitalResult
-from app.mcp.registry import MCPBridgeTool, MCPToolRegistry
-from app.mcp.config import MCPServerConfig, MCPConfig, load_config as load_mcp_config
-
+from app.mcp.tools.hospital import HospitalResult, find_nearest_hospital
+from app.mcp.tools.weather import WeatherResult, get_weather_history
 
 # ═════════════════════════════════════════════════════════════
 # Altitude

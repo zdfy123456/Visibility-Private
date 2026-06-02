@@ -13,17 +13,15 @@
 from __future__ import annotations
 
 import asyncio
-import json
 import statistics
 import time
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from typing import Any
 
 from app.rag.embedder.dashscope_embedder import DashScopeEmbedder
-from app.rag.retriever.base import RetrievalResult
-from app.rag.retriever.vector_retriever import VectorRetriever
 from app.rag.retriever.bm25_retriever import BM25Retriever
 from app.rag.retriever.hybrid_retriever import HybridRetriever
+from app.rag.retriever.vector_retriever import VectorRetriever
 
 BENCHMARK_QUERIES = [
     {
@@ -109,7 +107,6 @@ def ndcg_at_k(relevant_ids: set[str], retrieved_ids: list[str], k: int) -> float
 async def _run_benchmark(
     retriever, name: str, queries: list[dict[str, Any]]
 ) -> BenchmarkResult:
-    import math
 
     latencies: list[float] = []
     recall1_vals: list[float] = []

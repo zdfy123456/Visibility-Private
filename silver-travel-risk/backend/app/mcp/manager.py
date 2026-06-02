@@ -14,7 +14,7 @@ from redis.asyncio import Redis
 from app.core.logging import get_logger
 from app.mcp.cache import MCPCache
 from app.mcp.client import MCPCallResult, MCPClient
-from app.mcp.config import MCPConfig, MCPServerConfig, load_config
+from app.mcp.config import MCPConfig, load_config
 from app.mcp.registry import MCPToolRegistry
 from app.mcp.router import MCPRouter
 

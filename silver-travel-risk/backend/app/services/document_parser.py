@@ -82,8 +82,8 @@ class DocumentParserTool(BaseTool):
     def _parse_pdf_ocr(self, path: Path) -> str:
         """使用 pytesseract 对扫描件 PDF 进行 OCR (逐页处理，避免全量内存加载)."""
         try:
-            from pdf2image import convert_from_path
             import pytesseract
+            from pdf2image import convert_from_path
 
             texts = []
             # 逐页处理以避免大 PDF 全量内存加载

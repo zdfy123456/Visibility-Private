@@ -30,6 +30,7 @@ def setup_instrumentation() -> None:
     # SQLAlchemy — 查询延迟/连接池
     try:
         from opentelemetry.instrumentation.sqlalchemy import SQLAlchemyInstrumentor
+
         from app.db.database import engine
         SQLAlchemyInstrumentor().instrument(engine=engine.sync_engine)
         logger.info("otel_instrumentation_sqlalchemy_ok")

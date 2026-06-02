@@ -1894,6 +1894,42 @@
       "related_bugs": [],
       "occurrences": 1,
       "last_seen": "2026-06-02T18:07:03+08:00"
+    },
+    {
+      "id": "bug-115",
+      "timestamp": "2026-06-02T18:19:00+08:00",
+      "error_message": "After ruff F401 auto-fix, backend targeted pytest failed with ImportError: cannot import name 'AltitudeRequest' from 'app.mcp.tools.altitude'.",
+      "file": "silver-travel-risk/backend/app/mcp/tools/__init__.py",
+      "root_cause": "AltitudeRequest, WeatherRequest, and HospitalRequest were schema re-exports. Ruff removed their unused imports from the concrete tool modules, while app.mcp.tools.__init__ still imported those schema names from the concrete modules.",
+      "fix": "Changed app.mcp.tools.__init__ to import request/result schema classes directly from app.mcp.schemas and import only tool functions from concrete modules.",
+      "tags": [
+        "backend",
+        "ruff",
+        "f401",
+        "mcp",
+        "re-export"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-06-02T18:19:00+08:00"
+    },
+    {
+      "id": "bug-116",
+      "timestamp": "2026-06-02T18:19:00+08:00",
+      "error_message": "After F841 cleanup, tests/test_langgraph_orchestrator.py failed with NameError: name 'result' is not defined.",
+      "file": "silver-travel-risk/backend/tests/test_langgraph_orchestrator.py",
+      "root_cause": "A repeated manual replacement changed graph.ainvoke assignments that were still used by later result assertions, while only one low-confidence retry test had a truly unused result variable.",
+      "fix": "Restored result assignments in assertion-bearing tests and kept a bare await only in the test that does not inspect the returned state.",
+      "tags": [
+        "backend",
+        "ruff",
+        "f841",
+        "pytest",
+        "langgraph"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-06-02T18:19:00+08:00"
     }
   ]
 }

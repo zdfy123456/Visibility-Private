@@ -1,8 +1,7 @@
 """Kill Rules 评估器单元测试."""
 
-import pytest
-from app.engine.rule_loader import RuleLoader
 from app.engine.kill_rules import KillRuleEvaluator
+from app.engine.rule_loader import RuleLoader
 
 
 class TestKillRules:

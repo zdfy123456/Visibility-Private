@@ -5,12 +5,10 @@
 
 import math
 import re
-from unittest.mock import MagicMock
 
 import pytest
 
 from app.rag.retriever.base import BaseRetriever, RetrievalResult
-
 
 # ═════════════════════════════════════════════════════════════
 # BM25 Tokenizer (纯 Python, 无需 DB)

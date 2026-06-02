@@ -4,9 +4,9 @@ import json
 from pathlib import Path
 
 from fastapi import APIRouter, Depends
-from pydantic import BaseModel, Field
+from pydantic import BaseModel
 
-from app.core.auth import get_current_user, require_role
+from app.core.auth import require_role
 from app.core.logging import get_logger
 from app.observability.dashscope_monitor import get_usage_summary
 from app.schemas.common import APIResponse

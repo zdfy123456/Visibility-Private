@@ -1266,3 +1266,4 @@
 | 13:39 | 新增 Phase 2 SRI 最小自测脚本 | `silver-travel-risk/frontend/src/lib/phase2-self-test.ts` | esbuild+node 执行成功，输出 score/level/riskDrivers/mitigationPriorities；Prettier 通过 | ~900 |
 | 13:58 | 整理脏工作区并准备提交 | `.gitignore`, `silver-travel-risk/.gitignore`, staged project files | 清理未跟踪生成物，恢复 tracked coverage/tsbuildinfo 和本地状态文件；前端 build 通过，后端目标 pytest 20 passed | ~4200 |
 | 18:07 | 修复后端验证基线阻断 | `silver-travel-risk/backend/tests/conftest.py`, `silver-travel-risk/backend/app/agent/travel_agent.py`, `.wolf/buglog.json` | 8 个 pytest fixture setup error 修复；`travel_agent.py` py_compile 通过；后端 pytest 390 passed；mypy 语法阻断解除但仍有既有 strict typing 债务 | ~2600 |
+| 18:19 | 后端质量任务阶段 0-1：盘点 mypy/ruff 基线并清理机械 ruff 债务 | `silver-travel-risk/backend/app`, `silver-travel-risk/backend/tests`, `.wolf/buglog.json`, `.wolf/cerebrum.md` | `I001/F401/F841/E401/F821` 清零；pytest 390 passed；mypy 从 568 降到 561；全量 ruff 剩余为策略项 | ~5200 |

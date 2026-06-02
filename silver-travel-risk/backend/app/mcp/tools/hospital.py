@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import math
 
-from app.mcp.schemas import HospitalInfo, HospitalRequest, HospitalResult
+from app.mcp.schemas import HospitalInfo, HospitalResult
 
 # 中国主要旅游城市/区域 三甲医院预置数据
 _PRESET_HOSPITALS: dict[str, list[tuple[str, str, float, float, str, bool, str]]] = {

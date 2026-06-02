@@ -1,7 +1,7 @@
 """风险叠加引擎 — 多条件组合风险检测."""
 
-from app.engine.rule_loader import RuleLoader
 from app.engine.condition_matcher import match_condition
+from app.engine.rule_loader import RuleLoader
 
 
 class StackingEngine:

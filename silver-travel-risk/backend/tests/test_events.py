@@ -4,17 +4,16 @@
 """
 
 import json
-from datetime import datetime, timezone
-from unittest.mock import AsyncMock, MagicMock, patch
+from unittest.mock import AsyncMock
 
 import pytest
 
+from app.events.publisher import EventPublisher
 from app.events.schemas import (
     ALL_STREAMS,
-    CONSUMER_GROUP,
     EVENT_STREAM_MAP,
-    STREAM_ASSESSMENT,
     STREAM_AGENT,
+    STREAM_ASSESSMENT,
     STREAM_DLQ,
     STREAM_FEEDBACK,
     STREAM_REPORT,
@@ -30,8 +29,6 @@ from app.events.schemas import (
     ReportReadyPayload,
     event_to_envelope,
 )
-from app.events.publisher import DEFAULT_MAX_LEN, EventPublisher
-
 
 # ═════════════════════════════════════════════════════════════
 # EventType & Stream Constants
@@ -263,7 +260,7 @@ class TestEventPublisher:
             event_type=EventType.AGENT_ERROR, trace_id="t", payload={},
             retry_count=0,
         )
-        event_id = await publisher.publish_to_retry(envelope)
+        await publisher.publish_to_retry(envelope)
         assert envelope.retry_count == 1
         call_args = mock_redis.xadd.call_args
         assert call_args[0][0] == STREAM_RETRY
@@ -274,7 +271,7 @@ class TestEventPublisher:
         envelope = EventEnvelope(
             event_type=EventType.AGENT_ERROR, trace_id="t", payload={},
         )
-        event_id = await publisher.publish_to_dlq(envelope, failure_reason="max retries")
+        await publisher.publish_to_dlq(envelope, failure_reason="max retries")
         call_args = mock_redis.xadd.call_args
         assert call_args[0][0] == STREAM_DLQ
         assert envelope.payload["_dlq_failure_reason"] == "max retries"

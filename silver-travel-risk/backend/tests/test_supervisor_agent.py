@@ -5,11 +5,10 @@
 """
 
 import time
-from unittest.mock import AsyncMock, MagicMock
-
-import pytest
+from unittest.mock import MagicMock
 
 from app.agent.supervisor_agent import (
+    DEFAULT_MAX_RETRIES,
     AgentRole,
     Decision,
     DecisionAction,
@@ -18,11 +17,7 @@ from app.agent.supervisor_agent import (
     SupervisorState,
     build_supervisor_initial_state,
     create_supervisor,
-    DEFAULT_CONFIDENCE_THRESHOLD,
-    DEFAULT_MAX_RETRIES,
-    DEFAULT_TIMEOUT_SECONDS,
 )
-
 
 # ═════════════════════════════════════════════════════════════
 # DecisionPolicy

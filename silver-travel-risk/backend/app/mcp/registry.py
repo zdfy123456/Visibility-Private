@@ -9,9 +9,9 @@ from __future__ import annotations
 from typing import Any
 
 from app.agent.base import BaseTool, ToolResult
-from app.mcp.client import MCPCallResult, MCPClient
-from app.mcp.router import MCPRouter
 from app.core.logging import get_logger
+from app.mcp.client import MCPClient
+from app.mcp.router import MCPRouter
 
 logger = get_logger(__name__)
 

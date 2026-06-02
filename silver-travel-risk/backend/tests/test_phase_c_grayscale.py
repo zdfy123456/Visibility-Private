@@ -8,10 +8,13 @@
 
 import pytest
 
-from app.core.ip_whitelist import _parse_allowed_networks, _ip_matches, _client_ip
-from app.observability.dashscope_monitor import calculate_cost, get_usage_summary, check_budget_alert
-from app.services.accuracy_validator import AccuracyValidator, FieldAccuracyResult
-
+from app.core.ip_whitelist import _ip_matches, _parse_allowed_networks
+from app.observability.dashscope_monitor import (
+    calculate_cost,
+    check_budget_alert,
+    get_usage_summary,
+)
+from app.services.accuracy_validator import AccuracyValidator
 
 # ── IP 白名单 ──────────────────────────────────────────────
 

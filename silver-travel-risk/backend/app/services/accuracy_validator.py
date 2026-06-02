@@ -4,7 +4,7 @@
 支持逐字段匹配 (精确 / 数值容差 / 布尔 / 枚举).
 """
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 
 NUMERIC_TOLERANCE = 0.10  # ±10%
 NUMERIC_FIELDS = {

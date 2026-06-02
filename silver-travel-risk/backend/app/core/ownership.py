@@ -8,7 +8,6 @@ from fastapi import HTTPException, status
 from sqlalchemy import or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-
 SYSTEM_OWNER_ID = uuid.UUID("00000000-0000-0000-0000-000000000000")
 
 

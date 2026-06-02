@@ -11,13 +11,11 @@ from __future__ import annotations
 
 import asyncio
 from collections.abc import Awaitable, Callable
-from typing import Any
 
 from redis.asyncio import Redis
 
 from app.core.logging import get_logger
 from app.events.schemas import (
-    ALL_STREAMS,
     CONSUMER_GROUP,
     CONSUMER_GROUPS,
     EventEnvelope,

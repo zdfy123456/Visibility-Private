@@ -130,8 +130,6 @@ class L1MemoryCache:
 
     def _evict_one(self) -> None:
         """淘汰最不重要的条目: 过期 > 冷藏 > LRU."""
-        now = time.monotonic()
-
         # 1. 优先淘汰已硬过期的
         for k in list(self._store):
             if self._store[k].is_hard_expired:

@@ -1,6 +1,5 @@
 """AgentState 状态机单元测试."""
 
-import pytest
 from app.agent.agent_state import AgentState, _append_list
 
 

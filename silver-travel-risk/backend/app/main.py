@@ -10,19 +10,29 @@ from redis.asyncio import Redis
 from slowapi import _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
 from slowapi.middleware import SlowAPIMiddleware
-
 from sqlalchemy import text
 
-from app.api import admin_router, assess_router, auth_router, dashboard_router, feature_flags_router, live_router, recommend_router, report_router, upload_router, upload_input_router
-from app.core.rate_limit import limiter
-from app.cache.bootstrap import init_cache, close_cache, get_cache
+from app.api import (
+    admin_router,
+    assess_router,
+    auth_router,
+    dashboard_router,
+    feature_flags_router,
+    live_router,
+    recommend_router,
+    report_router,
+    upload_input_router,
+    upload_router,
+)
+from app.cache.bootstrap import close_cache, get_cache, init_cache
 from app.cache.manager import CacheManager
 from app.config import settings
 from app.core.auth import require_role
 from app.core.error_codes import ErrorCode
 from app.core.errors import AppError
 from app.core.logging import get_logger, setup_logging, setup_middleware
-from app.db.database import engine, async_session
+from app.core.rate_limit import limiter
+from app.db.database import async_session, engine
 from app.events.bootstrap import init_events, shutdown_events
 from app.events.router import ws_router
 from app.observability import init_observability, setup_instrumentation, shutdown_observability
@@ -87,6 +97,7 @@ app.add_middleware(
 
 # ── IP 白名单 (Phase C 灰度) ── 必须在 CORS 之后、其他中间件之前
 from app.core.ip_whitelist import setup_ip_whitelist
+
 setup_ip_whitelist(app)
 
 setup_middleware(app)

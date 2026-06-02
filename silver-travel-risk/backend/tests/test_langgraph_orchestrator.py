@@ -1,18 +1,18 @@
 """LangGraph Orchestrator 单元测试 — 6 节点 StateGraph + 条件边"""
 
+from unittest.mock import AsyncMock, MagicMock
+
 import pytest
-from unittest.mock import AsyncMock, MagicMock, patch
 
 from app.agent.base import ToolResult
-from app.agent.registry import ToolRegistry
-from app.agent.agent_state import AgentState
-from app.agent.risk_engine_tool import RiskEngineTool
 from app.agent.langgraph_orchestrator import (
     LangGraphOrchestrator,
     OrchestratorConfig,
     build_initial_state,
     create_orchestrator,
 )
+from app.agent.registry import ToolRegistry
+from app.agent.risk_engine_tool import RiskEngineTool
 
 
 @pytest.fixture
@@ -350,7 +350,7 @@ async def test_confidence_below_threshold_retry(mock_registry, basic_config, ini
     graph = orch.compile()
 
     state = {**initial_state, "raw_text": "test", "current_step": "extract", "max_retries": 2}
-    result = await graph.ainvoke(state)
+    await graph.ainvoke(state)
 
     # 重试了 2 次后 confidence 仍是 0.3, 但 max_retries 用完, 继续 to assess
     assert call_count[0] == 2

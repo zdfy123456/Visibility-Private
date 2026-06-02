@@ -5,7 +5,7 @@
    保留仅用于 test_integration.py 向后兼容, 将在 V3 移除.
 """
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 
 
 @dataclass

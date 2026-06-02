@@ -1,8 +1,8 @@
 """RiskEngine 主编排器 — 所有评估阶段的统一入口."""
 
-from app.engine.rule_loader import RuleLoader
+from app.engine.dimension_scorer import DIMENSION_WEIGHTS, DimensionScorer
 from app.engine.kill_rules import KillRuleEvaluator
-from app.engine.dimension_scorer import DimensionScorer, DIMENSION_WEIGHTS
+from app.engine.rule_loader import RuleLoader
 from app.engine.stacking_engine import StackingEngine
 
 RISK_THRESHOLDS = [

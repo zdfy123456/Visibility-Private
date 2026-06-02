@@ -1,7 +1,7 @@
 """5 维评分器 — 体力/医疗/尊严/责任/体验."""
 
-from app.engine.rule_loader import RuleLoader
 from app.engine.condition_matcher import match_condition
+from app.engine.rule_loader import RuleLoader
 
 DIMENSION_WEIGHTS = {
     "physical": 0.25,

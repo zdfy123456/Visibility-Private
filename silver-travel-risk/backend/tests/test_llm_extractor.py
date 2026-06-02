@@ -4,14 +4,13 @@
 置信度标记, 空输入, Pydantic校验, 缓存行为.
 """
 import json
-import pytest
 from unittest.mock import AsyncMock, MagicMock
+
+import pytest
 
 pytestmark = pytest.mark.asyncio
 
-from app.agent.base import ToolResult
 from app.services.llm_extractor import LLMExtractorTool
-
 
 VALID_LLM_DATA = {
     "trip_name": "云南丽江五日游",

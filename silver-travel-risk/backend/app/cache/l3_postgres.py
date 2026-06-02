@@ -8,7 +8,6 @@ import time
 from typing import Any
 
 from sqlalchemy import text
-from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.cache.policy import CacheEntry, CachePolicy
 from app.core.logging import get_logger

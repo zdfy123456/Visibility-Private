@@ -1,7 +1,7 @@
 """5维评分器单元测试."""
 
-from app.engine.rule_loader import RuleLoader
 from app.engine.dimension_scorer import DimensionScorer
+from app.engine.rule_loader import RuleLoader
 
 
 class TestDimensionScorer:

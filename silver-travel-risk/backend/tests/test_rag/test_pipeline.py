@@ -1,9 +1,8 @@
 """RAG 流水线测试 — 纯逻辑，无 DB 依赖."""
 
-import pytest
 
 from app.rag.chunker.rule_chunker import RuleChunker
-from app.rag.retrieval_pipeline import RetrievalPipeline, RAGResult
+from app.rag.retrieval_pipeline import RAGResult, RetrievalPipeline
 from app.rag.retriever.base import RetrievalResult
 
 

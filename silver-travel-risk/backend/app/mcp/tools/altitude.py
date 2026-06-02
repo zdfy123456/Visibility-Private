@@ -8,7 +8,7 @@ Cache TTL: 86400s (海拔数据极少变化)
 
 from __future__ import annotations
 
-from app.mcp.schemas import AltitudeRequest, AltitudeResult
+from app.mcp.schemas import AltitudeResult
 
 FALLBACK_ALTITUDES: dict[str, float] = {
     # 云南

@@ -1,10 +1,11 @@
 """LangGraph workflow tests."""
+from unittest.mock import AsyncMock
+
 import pytest
-from unittest.mock import AsyncMock, MagicMock
 
 from app.agent.base import ToolResult
+from app.agent.langgraph_workflow import TravelAssessState, create_assessment_workflow
 from app.agent.registry import ToolRegistry
-from app.agent.langgraph_workflow import create_assessment_workflow, TravelAssessState
 
 
 @pytest.fixture

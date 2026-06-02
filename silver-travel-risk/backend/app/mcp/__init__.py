@@ -11,12 +11,12 @@ MCP Servers:
   - postgres    — 数据库查询 (RAG 检索, 向量查询, 评估日志)
 """
 
-from app.mcp.config import MCPServerConfig, load_config
-from app.mcp.client import MCPClient
 from app.mcp.cache import MCPCache
-from app.mcp.router import MCPRouter
-from app.mcp.registry import MCPToolRegistry
+from app.mcp.client import MCPClient
+from app.mcp.config import MCPServerConfig, load_config
 from app.mcp.manager import MCPManager, get_mcp_manager
+from app.mcp.registry import MCPToolRegistry
+from app.mcp.router import MCPRouter
 
 __all__ = [
     "MCPServerConfig",

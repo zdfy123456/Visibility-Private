@@ -13,7 +13,6 @@ PromptLoader 支持 v1/v2 版本切换，由 agent_config.yaml 中的 prompt_ver
 
 import json
 from pathlib import Path
-from functools import lru_cache
 
 # prompts/ 目录相对于项目根目录的路径
 # 从 backend/app/data/ 向上 5 级到项目根目录 (银发AI项目/), 再进入 prompts/

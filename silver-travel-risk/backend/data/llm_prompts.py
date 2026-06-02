@@ -6,7 +6,6 @@
 
 import json
 from pathlib import Path
-from functools import lru_cache
 
 # prompts/ 目录相对于项目根目录的路径
 _PROMPTS_ROOT = Path(__file__).resolve().parent.parent.parent.parent / "prompts"

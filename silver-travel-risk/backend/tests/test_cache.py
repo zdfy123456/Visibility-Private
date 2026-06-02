@@ -13,7 +13,7 @@
 from __future__ import annotations
 
 import time
-from unittest.mock import AsyncMock, MagicMock, patch
+from unittest.mock import AsyncMock
 
 import pytest
 
@@ -21,10 +21,10 @@ from app.cache.l1_memory import L1MemoryCache
 from app.cache.manager import CacheManager
 from app.cache.metrics import (
     CACHE_HITS,
-    CACHE_MISSES,
-    CACHE_STALE_HITS,
-    CACHE_REFRESH,
     CACHE_INVALIDATION,
+    CACHE_MISSES,
+    CACHE_REFRESH,
+    CACHE_STALE_HITS,
 )
 from app.cache.policy import CacheEntry, CacheNamespace, CachePolicy, CacheTier
 
@@ -355,7 +355,6 @@ def asyncio_run(coro):
     except RuntimeError:
         return asyncio.run(coro)
     else:
-        import concurrent.futures
         future = asyncio.run_coroutine_threadsafe(coro, loop)
         return future.result(timeout=10)
 

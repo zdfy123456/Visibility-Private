@@ -1,6 +1,5 @@
 """规则分块器单元测试 — 纯 Python，无 DB 依赖."""
 
-import pytest
 
 from app.rag.chunker.rule_chunker import RuleChunker
 
