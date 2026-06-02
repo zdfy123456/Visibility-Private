@@ -1147,9 +1147,14 @@
 
 ## silver-travel-risk/frontend/src/app/
 
+- `benchmark/page.tsx` — Phase 3 Country Benchmark Dashboard 静态入口页，展示 SRI 摘要、雷达图和国家成熟度对标. (~420 tok)
 - `dashboard/page.tsx` — Dashboard 路由，复用 AuthGate + RiskWorkbench. (~70 tok)
 - `dashboard/templates/page.tsx` — Dashboard 模板配置入口页：承接整改主题、复测闸门和报告输出模板分区. (~620 tok)
+- `government/page.tsx` — Phase 3 Government Dashboard 静态入口页，展示监管治理视角的热力图、benchmark 和生命周期. (~430 tok)
+- `insurance/page.tsx` — Phase 3 Insurance Dashboard 静态入口页，展示保险责任暴露矩阵和相对风险指数. (~650 tok)
+- `investor/page.tsx` — Phase 3 Investor Dashboard 静态入口页，展示投资人视角风险质量和增长/赔付暴露. (~600 tok)
 - `layout.tsx` — metadata (~562 tok)
+- `report/page.tsx` — Phase 3 报告前置 Dashboard 入口页，只展示风险情报看板，不生成 PDF/PPT，不替代 `/report/[id]`. (~360 tok)
 
 ## silver-travel-risk/frontend/src/features/report/
 
@@ -1158,7 +1163,7 @@
 
 ## silver-travel-risk/frontend/src/features/dashboard/
 
-- `DashboardView.tsx` — Dashboard 场景主视图：机构组合指标、整改/复测事实、权限模板入口、风险雷达、上传入口、告警、最近线路和优先动作. (~6100 tok)
+- `DashboardView.tsx` — Dashboard 场景主视图：保留原工作台，并在底部追加 Phase 3 企业风险咨询层（SRI、Top risks、热力图、benchmark、保险、旅程生命周期）. (~7200 tok)
 - `useDashboard.ts` — Dashboard summary hook：调用 `getDashboardSummary` 并管理 loading/error/data 状态. (~500 tok)
 - `index.ts` — Dashboard feature barrel export. (~40 tok)
 
@@ -1169,11 +1174,19 @@
 ## silver-travel-risk/frontend/src/components/
 
 - `AlertBanner.tsx` — AlertBanner (~764 tok)
+- `BenchmarkTable.tsx` — Phase 3 国家成熟度对标表格组件，内部按 average_readiness 计算最高成熟度市场. (~720 tok)
+- `dashboardLabels.ts` — Phase 3 Dashboard 展示层中文 label 映射 helper，集中 baseline、market、heatmap、insurance 文案翻译. (~520 tok)
+- `ExecutiveSummary.tsx` — Phase 3 企业级 Dashboard 摘要组件，展示 SRI 总分、峰值暴露、基准偏离和 Top 5 risks. (~900 tok)
 - `FileUpload.tsx` — ALLOWED_EXTS (~2664 tok)
+- `InsuranceExposureMatrix.tsx` — Phase 3 保险与责任暴露矩阵组件，按 severity 展示承保关注点. (~650 tok)
+- `JourneyLifecycleMap.tsx` — Phase 3 旅程生命周期风险闭环图组件，展示准入、售前、行中、收尾、复盘阶段. (~560 tok)
 - `LiveRiskView.tsx` — Field (~4332 tok)
 - `MobileNav.tsx` — NAV_ITEMS (~815 tok)
 - `ProcessingStatus.tsx` — STEPS (~566 tok)
 - `RealtimeAgentTraceView.tsx` — 事件流展示面板 (~931 tok)
+- `RiskHeatmap.tsx` — Phase 3 SRI 按天和五维度风险热力图组件. (~760 tok)
+- `RiskMatrix.tsx` — Phase 3 Top 5 残余风险矩阵组件，导出 `RiskMatrixItem` 类型，UI 标注相对指数. (~760 tok)
+- `RiskRadar.tsx` — Phase 3 Recharts 五维风险雷达组件，不新增图表依赖. (~520 tok)
 - `SupervisorDecisionPanel.tsx` — ACTION_ICONS (~1160 tok)
 - `TextInputPanel.tsx` — TextInputPanel (~988 tok)
 - `WordUploadPanel.tsx` — formatSize (~1878 tok)
@@ -1184,6 +1197,7 @@
 - `FileUpload.test.tsx` — getFileInput (~1182 tok)
 - `LiveRiskView.test.tsx` — Mock useParams from next/navigation (already global-mocked, but we need "id") (~786 tok)
 - `MobileNav.test.tsx` — mocks (~806 tok)
+- `Phase3DashboardComponents.test.tsx` — Phase 3 Dashboard 组件最小回归测试：ExecutiveSummary 基准持平、Benchmark leader、RiskMatrix 相对指数文案. (~780 tok)
 - `ProcessingStatus.test.tsx` — progress (~600 tok)
 - `RealtimeAgentTraceView.test.tsx` — Mock the useAgentEvents hook (~1195 tok)
 - `ReportView.test.tsx` — skeletons (~1078 tok)
