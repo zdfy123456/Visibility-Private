@@ -1,24 +1,24 @@
 import { calculateSRI } from "./sri";
 
-const yunnanSeniorTraveler = {
+const beijingSeniorTraveler = {
   age: 78,
   chronicConditionCount: 2,
-  dailyWalkingKm: 3.8,
-  consecutiveActiveDays: 5,
-  maxAltitudeMeters: 2400,
-  nearestHospitalKm: 16,
+  dailyWalkingKm: 3.2,
+  consecutiveActiveDays: 7,
+  maxAltitudeMeters: 80,
+  nearestHospitalKm: 6,
   dimensionScores: {
-    physical: 68,
-    medical: 62,
-    dignity: 28,
-    liability: 45,
-    experience: 36,
+    physical: 58,
+    medical: 48,
+    dignity: 24,
+    liability: 38,
+    experience: 34,
   },
 };
 
-const result = calculateSRI(yunnanSeniorTraveler);
+const result = calculateSRI(beijingSeniorTraveler);
 
-console.log("Phase 2 SRI self-test: 78-year-old chronic-condition traveler, Yunnan 7 days");
+console.log("Phase 2 SRI self-test: 78-year-old chronic-condition traveler, Beijing 7 days");
 console.log({
   score: result.score,
   level: result.level,
