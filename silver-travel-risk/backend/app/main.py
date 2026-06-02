@@ -30,6 +30,7 @@ from app.config import settings
 from app.core.auth import require_role
 from app.core.error_codes import ErrorCode
 from app.core.errors import AppError
+from app.core.ip_whitelist import setup_ip_whitelist
 from app.core.logging import get_logger, setup_logging, setup_middleware
 from app.core.rate_limit import limiter
 from app.db.database import async_session, engine
@@ -94,9 +95,6 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
-
-# ── IP 白名单 (Phase C 灰度) ── 必须在 CORS 之后、其他中间件之前
-from app.core.ip_whitelist import setup_ip_whitelist
 
 setup_ip_whitelist(app)
 

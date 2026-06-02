@@ -136,7 +136,7 @@ class MCPClient:
             try:
                 self._process.terminate()
                 await asyncio.wait_for(self._process.wait(), timeout=5.0)
-            except asyncio.TimeoutError:
+            except TimeoutError:
                 self._process.kill()
                 await self._process.wait()
             except Exception:
@@ -227,7 +227,7 @@ class MCPClient:
         try:
             self._writer.write(payload.encode("utf-8"))
             await asyncio.wait_for(self._writer.drain(), timeout=5.0)
-        except (BrokenPipeError, ConnectionResetError, asyncio.TimeoutError) as exc:
+        except (TimeoutError, BrokenPipeError, ConnectionResetError) as exc:
             logger.error("mcp_write_failed",
                          name=self.config.name,
                          method=method,
@@ -237,7 +237,7 @@ class MCPClient:
 
         try:
             line = await asyncio.wait_for(self._reader.readline(), timeout=timeout)
-        except asyncio.TimeoutError:
+        except TimeoutError:
             logger.warning("mcp_read_timeout",
                           name=self.config.name,
                           method=method,

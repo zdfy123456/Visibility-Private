@@ -5,11 +5,11 @@ from app.engine.rule_loader import RuleLoader
 from app.engine.stacking_engine import StackingEngine
 
 __all__ = [
-    "RuleLoader",
-    "KillRuleEvaluator",
-    "DimensionScorer",
     "DIMENSION_WEIGHTS",
-    "StackingEngine",
-    "RiskAssessor",
     "RISK_THRESHOLDS",
+    "DimensionScorer",
+    "KillRuleEvaluator",
+    "RiskAssessor",
+    "RuleLoader",
+    "StackingEngine",
 ]

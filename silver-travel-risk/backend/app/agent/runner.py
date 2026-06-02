@@ -31,7 +31,7 @@ class AgentRunner:
                 result = await asyncio.wait_for(
                     tool.execute(**context), timeout=timeout
                 )
-            except asyncio.TimeoutError:
+            except TimeoutError:
                 result = ToolResult(
                     success=False,
                     error=f"Tool '{tool_name}' timed out after {timeout}s"

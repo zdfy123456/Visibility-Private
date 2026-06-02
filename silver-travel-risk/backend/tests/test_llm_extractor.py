@@ -8,9 +8,9 @@ from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 
-pytestmark = pytest.mark.asyncio
-
 from app.services.llm_extractor import LLMExtractorTool
+
+pytestmark = pytest.mark.asyncio
 
 VALID_LLM_DATA = {
     "trip_name": "云南丽江五日游",

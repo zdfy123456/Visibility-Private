@@ -6,6 +6,9 @@ from app.rag.retriever.hybrid_retriever import HybridRetriever
 from app.rag.retriever.vector_retriever import VectorRetriever
 
 __all__ = [
-    "BaseRetriever", "RetrievalResult",
-    "VectorRetriever", "BM25Retriever", "HybridRetriever",
+    "BM25Retriever",
+    "BaseRetriever",
+    "HybridRetriever",
+    "RetrievalResult",
+    "VectorRetriever",
 ]

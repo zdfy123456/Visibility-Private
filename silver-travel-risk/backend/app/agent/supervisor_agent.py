@@ -47,7 +47,7 @@ import time
 import uuid
 from dataclasses import dataclass, field
 from enum import Enum, auto
-from typing import Any
+from typing import Any, ClassVar
 
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
@@ -191,7 +191,7 @@ class SupervisorAgent:
     """
 
     # worker agent → tool name 映射
-    AGENT_TOOL_MAP: dict[AgentRole, str] = {
+    AGENT_TOOL_MAP: ClassVar[dict[AgentRole, str]] = {
         AgentRole.SAFETYGUARD: "safety_guard",    # 可被忽略 (用 safety.py 函数)
         AgentRole.EXTRACTOR: "llm_extractor",
         AgentRole.ASSESSOR: "risk_engine",
@@ -625,7 +625,7 @@ class SupervisorAgent:
             })
             state["events"] = events
 
-        except asyncio.TimeoutError:
+        except TimeoutError:
             sup.error_count += 1
             sup.last_error = f"{agent.value} 超时"
             self._add_error(state, agent, sup.last_error)
@@ -820,7 +820,7 @@ class SupervisorAgent:
                     locs = d.get("locations") or d.get("destinations") or []
                     locations.extend(locs if isinstance(locs, list) else [locs])
             if locations:
-                query_parts.append("目的地: " + ", ".join(str(l) for l in locations[:5]))
+                query_parts.append("目的地: " + ", ".join(str(location) for location in locations[:5]))
 
         activities = structured_data.get("activities") or structured_data.get("highlights") or []
         if activities:

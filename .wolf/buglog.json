@@ -1,4 +1,4 @@
-{
+﻿{
   "version": 1,
   "bugs": [
     {
@@ -1930,6 +1930,24 @@
       "related_bugs": [],
       "occurrences": 1,
       "last_seen": "2026-06-02T18:19:00+08:00"
+    },
+    {
+      "id": "bug-117",
+      "timestamp": "2026-06-02T19:34:04+08:00",
+      "error_message": "Backend ruff check reported remaining B008/RUF001/RUF002/RUF003/RUF012/B904/B905/E701/E702/E402/E741 and related style errors after the initial mechanical cleanup.",
+      "file": "silver-travel-risk/backend/ruff.toml",
+      "root_cause": "The baseline mixed intentional Chinese fullwidth punctuation and FastAPI dependency defaults with fixable Python style issues, so strict Ruff needed both project-level ignores and targeted code fixes.",
+      "fix": "Ignored intentional B008 and RUF001/RUF002/RUF003 in ruff.toml; fixed mutable class defaults with ClassVar, exception chaining with raise-from, zip strictness, import placement, semicolon compound statements, ambiguous variable names, and a dangling heartbeat task.",
+      "tags": [
+        "backend",
+        "ruff",
+        "quality",
+        "lint",
+        "fastapi"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-06-02T19:34:04+08:00"
     }
   ]
 }

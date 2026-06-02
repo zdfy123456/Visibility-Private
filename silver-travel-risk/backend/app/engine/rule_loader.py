@@ -16,7 +16,7 @@ class RuleLoader:
         mtime = self.rules_path.stat().st_mtime
         if self._cache is not None and mtime == self._cache_mtime:
             return self._cache
-        with open(self.rules_path, "r", encoding="utf-8") as f:
+        with open(self.rules_path, encoding="utf-8") as f:
             self._cache = yaml.safe_load(f) or {}
         self._cache_mtime = mtime
         return self._cache

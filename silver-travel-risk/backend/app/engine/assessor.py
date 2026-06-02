@@ -23,7 +23,7 @@ class RiskAssessor:
     def assess(
         self,
         structured_data: dict,
-        health_tags: list[str] = None,
+        health_tags: list[str] | None = None,
         age_group: str | None = None,
     ) -> dict:
         if age_group and not structured_data.get("age_group"):

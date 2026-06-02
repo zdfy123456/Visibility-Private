@@ -32,8 +32,8 @@ def init_encryption(key: str) -> None:
         return
     try:
         key_bytes = base64.b64decode(key)
-    except Exception:
-        raise ValueError("ENCRYPTION_KEY 必须是 Base64 编码的 32 字节密钥")
+    except Exception as e:
+        raise ValueError("ENCRYPTION_KEY 必须是 Base64 编码的 32 字节密钥") from e
     if len(key_bytes) != 32:
         raise ValueError(
             f"ENCRYPTION_KEY 解码后长度必须为 32 字节 (实际 {len(key_bytes)})"

@@ -18,6 +18,6 @@ __all__ = [
     "live_router",
     "recommend_router",
     "report_router",
-    "upload_router",
     "upload_input_router",
+    "upload_router",
 ]

@@ -1,6 +1,6 @@
 """规则分块器 — 将 rules.yaml 条目转为语义化 Chunk."""
 
-from typing import Any
+from typing import Any, ClassVar
 
 import yaml
 
@@ -67,7 +67,7 @@ class RuleChunker(BaseChunker):
             idx += 1
         return idx
 
-    DIMENSION_ZH = {
+    DIMENSION_ZH: ClassVar[dict[str, str]] = {
         "physical": "体力", "medical": "医疗", "dignity": "尊严",
         "liability": "责任", "experience": "体验",
     }

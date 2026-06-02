@@ -1,6 +1,6 @@
 """JWT 认证 — Token 签发/验证 + FastAPI 依赖注入."""
 
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 import bcrypt
 from fastapi import Depends, HTTPException, status
@@ -40,7 +40,7 @@ def create_access_token(
     role: str = "user",
     agency_id: str | None = None,
 ) -> str:
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     payload = {
         "sub": user_id,
         "email": email,

@@ -305,7 +305,7 @@ class LangGraphOrchestrator:
                     locs = d.get("locations") or d.get("destinations") or []
                     locations.extend(locs if isinstance(locs, list) else [locs])
             if locations:
-                query_parts.append("目的地: " + ", ".join(str(l) for l in locations[:5]))
+                query_parts.append("目的地: " + ", ".join(str(location) for location in locations[:5]))
 
         activities = structured_data.get("activities") or structured_data.get("highlights") or []
         if activities:

@@ -6,12 +6,14 @@ import asyncio
 import hashlib
 import json
 import re
+from typing import ClassVar
 
 from openai import APIConnectionError, APIStatusError, APITimeoutError, AsyncOpenAI
 
 from app.agent.base import BaseTool, ToolResult
 from app.cache.config import CACHE_POLICIES
 from app.cache.policy import CacheNamespace
+from app.config import settings as _llm_settings
 from app.data.llm_prompts import get_extraction_prompt, get_system_prompt
 from app.observability.dashscope_monitor import check_budget_alert, record_llm_cost
 
@@ -51,8 +53,6 @@ ALL_FIELDS = dict.fromkeys([
 ALL_FIELDS["extraction_confidence"] = 0.0
 ALL_FIELDS["daily_schedules"] = []
 
-from app.config import settings as _llm_settings
-
 DASHSCOPE_URL = _llm_settings.LLM_BASE_URL
 CONFIDENCE_THRESHOLD = 0.6
 _llm_semaphore: asyncio.Semaphore | None = None
@@ -68,7 +68,7 @@ def _get_llm_semaphore(max_concurrent: int = 5) -> asyncio.Semaphore:
 class LLMExtractorTool(BaseTool):
     name = "llm_extractor"
     description = "LLM 提取结构化行程数据"
-    input_schema = {
+    input_schema: ClassVar[dict[str, object]] = {
         "type": "object",
         "properties": {
             "raw_text": {"type": "string"},
@@ -78,9 +78,12 @@ class LLMExtractorTool(BaseTool):
     def __init__(self, api_key="", model="qwen-plus", max_tokens=4000,
                  max_retries=2, redis_client=None, cache_ttl=3600,
                  cache_manager=None):
-        self.api_key = api_key; self.model = model
-        self.max_tokens = max_tokens; self.max_retries = max_retries
-        self.redis_client = redis_client; self.cache_ttl = cache_ttl
+        self.api_key = api_key
+        self.model = model
+        self.max_tokens = max_tokens
+        self.max_retries = max_retries
+        self.redis_client = redis_client
+        self.cache_ttl = cache_ttl
         self._cache_manager = cache_manager  # CacheManager (L1+L2+L3)
         self._client = None
 
@@ -178,9 +181,11 @@ class LLMExtractorTool(BaseTool):
     def _extract_json(self, response):
         content = response.get("content","")
         m = re.search(r"<extracted_data>\s*(.*?)\s*</extracted_data>", content, re.DOTALL)
-        if m: return json.loads(m.group(1))
+        if m:
+            return json.loads(m.group(1))
         m = re.search(r"```(?:json)?\s*(.*?)\s*```", content, re.DOTALL)
-        if m: return json.loads(m.group(1))
+        if m:
+            return json.loads(m.group(1))
         return json.loads(content)
 
     async def _do_extract(self, raw_text: str, health_tags: list | None = None) -> ToolResult:
@@ -254,11 +259,14 @@ class LLMExtractorTool(BaseTool):
         )
 
     def _validate_output(self, raw):
-        r = dict(ALL_FIELDS); r.update(raw)
+        r = dict(ALL_FIELDS)
+        r.update(raw)
         c = r.get("extraction_confidence", 0)
-        if c is not None: r["extraction_confidence"] = max(0.0, min(1.0, float(c)))
+        if c is not None:
+            r["extraction_confidence"] = max(0.0, min(1.0, float(c)))
         td = r.get("total_days")
-        if td is not None and not isinstance(td, int): r["total_days"] = int(td)
+        if td is not None and not isinstance(td, int):
+            r["total_days"] = int(td)
         return r
 
     async def _cache_get(self, key):

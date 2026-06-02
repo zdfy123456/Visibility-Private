@@ -27,7 +27,7 @@ def is_retryable(exception: BaseException) -> bool:
     try:
         from openai import APIConnectionError, APITimeoutError, RateLimitError
 
-        if isinstance(exception, (RateLimitError, APIConnectionError, APITimeoutError)):
+        if isinstance(exception, RateLimitError | APIConnectionError | APITimeoutError):
             return True
     except ImportError:
         pass

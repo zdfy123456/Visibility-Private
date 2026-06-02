@@ -16,7 +16,7 @@ class DimensionScorer:
     def __init__(self, rule_loader: RuleLoader):
         self.rule_loader = rule_loader
 
-    def score(self, structured_data: dict, health_tags: list[str] = None) -> dict:
+    def score(self, structured_data: dict, health_tags: list[str] | None = None) -> dict:
         health_tags = health_tags or []
         rules = self.rule_loader.load().get("dimension_rules", {})
         scores = {}

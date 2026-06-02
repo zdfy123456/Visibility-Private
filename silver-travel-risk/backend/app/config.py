@@ -1,6 +1,10 @@
 """应用配置 — 从环境变量加载."""
 
+import warnings
+
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+from app.core.encryption import init_encryption
 
 
 class Settings(BaseSettings):
@@ -60,17 +64,14 @@ class Settings(BaseSettings):
                 "JWT_SECRET 长度不足 (< 32 字符) — 请使用至少 32 字符的随机字符串"
             )
         if not self.ENCRYPTION_KEY:
-            import warnings
             warnings.warn(
                 "ENCRYPTION_KEY 未配置 — 健康数据将明文存储。"
                 "生产环境必须设置 Base64 编码的 32 字节密钥。"
-                "生成方式: python -c \"import base64,os; print(base64.b64encode(os.urandom(32)).decode())\""
+                "生成方式: python -c \"import base64,os; print(base64.b64encode(os.urandom(32)).decode())\"",
+                stacklevel=2,
             )
 
 
 settings = Settings()
-
-# 加密层初始化 (必须在 settings 创建之后)
-from app.core.encryption import init_encryption
 
 init_encryption(settings.ENCRYPTION_KEY)

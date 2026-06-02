@@ -156,7 +156,7 @@ class EventConsumer:
                     min_idle_time=DEFAULT_CLAIM_IDLE_MS,
                 )
                 if claimed and claimed[1]:
-                    for msg_id, msg_data in claimed[1]:
+                    for msg_id, _msg_data in claimed[1]:
                         logger.info("consumer_claimed",
                                     stream=stream,
                                     msg_id=msg_id)
@@ -171,9 +171,7 @@ class EventConsumer:
     ) -> None:
         """处理单条消息."""
         try:
-            envelope = EventEnvelope.from_stream_entry(
-                {k: v for k, v in msg_data.items()}
-            )
+            envelope = EventEnvelope.from_stream_entry(dict(msg_data))
         except Exception as exc:
             logger.error("consumer_decode_failed",
                          stream=stream, msg_id=msg_id, error=str(exc))

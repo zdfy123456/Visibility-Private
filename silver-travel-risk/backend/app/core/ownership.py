@@ -15,7 +15,7 @@ def current_user_uuid(user: dict) -> uuid.UUID:
     try:
         return uuid.UUID(str(user.get("user_id", "")))
     except ValueError:
-        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="无效用户")
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="无效用户") from None
 
 
 def current_agency_uuid(user: dict) -> uuid.UUID | None:

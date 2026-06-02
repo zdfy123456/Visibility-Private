@@ -15,7 +15,7 @@
 # API 层通过 TravelAgent.run() 调用，不直接接触 AgentRunner。
 
 from dataclasses import dataclass, field
-from typing import Any
+from typing import Any, ClassVar
 
 from app.agent.base import ToolResult
 from app.agent.registry import ToolRegistry
@@ -89,7 +89,7 @@ class TravelAgent:
         ))
     """
 
-    PIPELINE_STEPS = [
+    PIPELINE_STEPS: ClassVar[list[dict[str, object]]] = [
         {"step": 1, "tool": "document_parser",  "label": "解析文档"},
         {"step": 2, "tool": "llm_extractor",    "label": "AI 提取结构化数据"},
         {"step": 3, "tool": "risk_engine",       "label": "评估风险"},

@@ -1,6 +1,7 @@
 """通用异步 CRUD 辅助函数."""
 
-from typing import Any, Optional, Sequence
+from collections.abc import Sequence
+from typing import Any
 from uuid import UUID
 
 from sqlalchemy import func, select
@@ -9,7 +10,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.db.database import Base
 
 
-async def get_by_id(db: AsyncSession, model: type[Base], entity_id: UUID) -> Optional[Base]:
+async def get_by_id(db: AsyncSession, model: type[Base], entity_id: UUID) -> Base | None:
     result = await db.execute(select(model).where(model.id == entity_id))
     return result.scalar_one_or_none()
 

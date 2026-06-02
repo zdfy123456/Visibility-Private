@@ -26,7 +26,7 @@ class MCPServerConfig:
 
     @property
     def full_command(self) -> list[str]:
-        return [self.command] + self.args
+        return [self.command, *self.args]
 
 
 @dataclass

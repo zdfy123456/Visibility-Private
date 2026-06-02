@@ -13,7 +13,7 @@ DeadLetterQueue:
 from __future__ import annotations
 
 import asyncio
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import Any
 
 from redis.asyncio import Redis
@@ -41,9 +41,7 @@ class DeadLetterQueue:
         entries: list[dict[str, Any]] = []
         for msg_id, msg_data in results:
             try:
-                envelope = EventEnvelope.from_stream_entry(
-                    {k: v for k, v in msg_data.items()}
-                )
+                envelope = EventEnvelope.from_stream_entry(dict(msg_data))
                 entries.append({
                     "msg_id": msg_id,
                     "envelope": envelope.model_dump(),
@@ -67,15 +65,13 @@ class DeadLetterQueue:
 
         _mid, msg_data = results[0]
         try:
-            envelope = EventEnvelope.from_stream_entry(
-                {k: v for k, v in msg_data.items()}
-            )
+            envelope = EventEnvelope.from_stream_entry(dict(msg_data))
         except Exception:
             return False
 
         # 重置重试计数
         envelope.retry_count = 0
-        envelope.timestamp = datetime.now(timezone.utc).isoformat()
+        envelope.timestamp = datetime.now(UTC).isoformat()
         # 清除 DLQ 标记
         envelope.payload.pop("_dlq_failure_reason", None)
         envelope.payload.pop("_dlq_timestamp", None)
@@ -166,9 +162,7 @@ class RetryQueue:
     async def _process_retry(self, msg_id: str, msg_data: dict) -> None:
         """处理单条重试消息."""
         try:
-            envelope = EventEnvelope.from_stream_entry(
-                {k: v for k, v in msg_data.items()}
-            )
+            envelope = EventEnvelope.from_stream_entry(dict(msg_data))
         except Exception:
             await self._redis.xdel("retry:events", msg_id)
             return

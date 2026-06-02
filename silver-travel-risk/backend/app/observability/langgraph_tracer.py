@@ -26,8 +26,9 @@ Span 事件 (时间线标记):
 from __future__ import annotations
 
 import time
+from collections.abc import Callable
 from contextlib import asynccontextmanager
-from typing import Any, Callable
+from typing import Any
 
 from opentelemetry.trace import SpanKind, Status, StatusCode, get_tracer
 

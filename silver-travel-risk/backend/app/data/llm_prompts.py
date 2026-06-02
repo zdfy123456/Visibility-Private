@@ -38,7 +38,7 @@ class PromptLoader:
     version="v2"  → 加载 prompts/v2/ 下的文件，对 v2 独有的文件直接从 v2/ 加载
     """
 
-    def __init__(self, root: Path = None, version: str = "v1"):
+    def __init__(self, root: Path | None = None, version: str = "v1"):
         self.root = root or _PROMPTS_ROOT
         self.version = version
         self._v2_root = self.root / "v2"
@@ -128,7 +128,7 @@ class PromptLoader:
                 return shot
         return None
 
-    def build_few_shot_context(self, trip_type_hint: str = None) -> str:
+    def build_few_shot_context(self, trip_type_hint: str | None = None) -> str:
         """构建 few-shot 上下文字符串，用于注入 extraction prompt。
 
         优先使用匹配的 trip_type 示例，否则使用所有示例的摘要。

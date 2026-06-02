@@ -58,8 +58,7 @@ class _MockCollector:
         ))
 
     def collect(self):
-        for p in self._points:
-            yield p
+        yield from self._points
 
 
 class _MockMeter:
@@ -93,7 +92,7 @@ def _get_testable_meter() -> _MockMeter:
             try:
                 test_counter.collect()
             except (AttributeError, TypeError):
-                raise RuntimeError("OTel proxy detected — falling back to mock")
+                raise RuntimeError("OTel proxy detected — falling back to mock") from None
         return m
     except Exception:
         return _MockMeter()

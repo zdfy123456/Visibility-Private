@@ -9,7 +9,7 @@
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Any
+from typing import Any, ClassVar
 
 from app.agent.base import BaseTool, ToolResult
 from app.engine.assessor import RiskAssessor
@@ -25,7 +25,7 @@ class RiskEngineTool(BaseTool):
         "Phase 2 5维评分 → Phase 3 风险叠加 → Phase 4 等级映射."
     )
 
-    input_schema: dict[str, object] = {
+    input_schema: ClassVar[dict[str, object]] = {
         "type": "object",
         "properties": {
             "structured_data": {"type": "object", "description": "LLM 提取的结构化行程数据"},

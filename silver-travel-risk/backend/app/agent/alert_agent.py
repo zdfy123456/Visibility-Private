@@ -189,9 +189,7 @@ class AlertAgent:
             ))
 
         has_critical = any(r.severity == AlertSeverity.CRITICAL for r in triggered)
-        severity = AlertSeverity.CRITICAL if has_critical else (
-            AlertSeverity.WARNING if triggered else AlertSeverity.WARNING
-        )
+        severity = AlertSeverity.CRITICAL if has_critical else AlertSeverity.WARNING
 
         # 构建消息
         if triggered:
@@ -292,7 +290,7 @@ class AlertAgent:
                     right = right.strip().strip("'\"")
                     if left not in env:
                         return False
-                    lhs = float(env[left]) if isinstance(env[left], (int, float)) else str(env[left])
+                    lhs = float(env[left]) if isinstance(env[left], int | float) else str(env[left])
                     rhs = float(right) if right.replace(".", "", 1).lstrip("-").isdigit() else right
                     if op == ">":
                         return float(lhs) > float(rhs)  # type: ignore[arg-type]

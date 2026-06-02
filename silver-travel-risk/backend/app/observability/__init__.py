@@ -39,34 +39,30 @@ from app.observability.metrics import (
 from app.observability.otel import init_observability, shutdown_observability
 
 __all__ = [
-    "init_observability",
-    "shutdown_observability",
-    "setup_instrumentation",
-    # Metrics constants
-    "AGENT_EXECUTIONS",
     "AGENT_DURATION",
     "AGENT_ERRORS",
+    "AGENT_EXECUTIONS",
+    "ASSESSMENT_DURATION",
     "KILL_RULE_TRIGGERS",
     "LLM_CALLS",
-    "LLM_TOKENS",
     "LLM_DURATION",
+    "LLM_TOKENS",
     "MCP_TOOL_CALLS",
     "MCP_TOOL_DURATION",
     "MCP_TOOL_ERRORS",
-    "RAG_SEARCHES",
     "RAG_DURATION",
+    "RAG_SEARCHES",
     "RISK_LEVEL_DISTRIBUTION",
-    "ASSESSMENT_DURATION",
-    # Metric recorders
+    "LangGraphTracer",
+    "MCPTracer",
+    "init_observability",
+    "mcp_tracer",
     "record_agent_execution",
     "record_llm_call",
     "record_mcp_tool_call",
     "record_rag_search",
     "record_risk_assessment",
-    # LangGraph tracer
-    "LangGraphTracer",
+    "setup_instrumentation",
+    "shutdown_observability",
     "trace_node",
-    # MCP tracer
-    "MCPTracer",
-    "mcp_tracer",
 ]

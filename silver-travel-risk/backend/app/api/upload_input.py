@@ -82,11 +82,11 @@ async def upload_input(request: Request, user: dict = Depends(get_current_user))
         try:
             payload = await request.json()
             body = UploadInputRequest.model_validate(payload)
-        except Exception:
+        except Exception as e:
             raise AppError(
                 ErrorCode.VALIDATION_ERROR,
                 detail="请提供有效的 JSON 请求体: { \"input_text\": \"...\" }",
-            )
+            ) from e
         if not body.input_text.strip():
             raise AppError(
                 ErrorCode.VALIDATION_ERROR,

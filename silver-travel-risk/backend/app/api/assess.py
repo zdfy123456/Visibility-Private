@@ -68,7 +68,8 @@ async def upload_and_assess(file: UploadFile = File(...), age_group: str = Form(
         )
     else:
         with tempfile.NamedTemporaryFile(suffix=suffix, delete=False) as tmp:
-            tmp.write(content); tmp_path = tmp.name
+            tmp.write(content)
+            tmp_path = tmp.name
         try:
             parser = DocumentParserTool()
             pr = await parser.execute(file_path=tmp_path)
@@ -82,7 +83,7 @@ async def upload_and_assess(file: UploadFile = File(...), age_group: str = Form(
         except AppError:
             raise
         except Exception as e:
-            raise AppError(ErrorCode.FILE_PARSE_FAILED, detail=str(e), cause=e)
+            raise AppError(ErrorCode.FILE_PARSE_FAILED, detail=str(e), cause=e) from e
 
     # ── 共享: PII 审计 / 行程持久化 / 流水线 ──
     if pii_audit.total_replacements > 0:
@@ -114,7 +115,7 @@ async def upload_and_assess(file: UploadFile = File(...), age_group: str = Form(
     except AppError:
         raise
     except Exception as e:
-        raise AppError(ErrorCode.RISK_ASSESSMENT_FAILED, detail=str(e), cause=e)
+        raise AppError(ErrorCode.RISK_ASSESSMENT_FAILED, detail=str(e), cause=e) from e
     finally:
         if tmp_path and os.path.exists(tmp_path):
             os.unlink(tmp_path)
@@ -157,7 +158,7 @@ async def trigger_assessment(itinerary_id: uuid.UUID, db: AsyncSession = Depends
     except AppError:
         raise
     except Exception as e:
-        raise AppError(ErrorCode.RISK_ASSESSMENT_FAILED, detail=str(e), cause=e)
+        raise AppError(ErrorCode.RISK_ASSESSMENT_FAILED, detail=str(e), cause=e) from e
 
     return APIResponse(success=True, code="OK", message="评估完成", data=result["data"])
 

@@ -87,7 +87,7 @@ async def validate_golden(user: dict = Depends(require_role("admin"))):
             message=f"Golden dataset 未找到: {GOLDEN_DATASET_PATH}",
         )
 
-    with open(GOLDEN_DATASET_PATH, "r", encoding="utf-8") as f:
+    with open(GOLDEN_DATASET_PATH, encoding="utf-8") as f:
         golden = json.load(f)
 
     samples = golden.get("samples", [])

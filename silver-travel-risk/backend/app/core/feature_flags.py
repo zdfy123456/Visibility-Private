@@ -52,7 +52,7 @@ class FeatureFlags:
 
     def _load_from_yaml(self, path: str) -> None:
         try:
-            with open(path, "r", encoding="utf-8") as f:
+            with open(path, encoding="utf-8") as f:
                 data = yaml.safe_load(f) or {}
             for item in data.get("flags", []):
                 fd = FlagDefinition(**item)

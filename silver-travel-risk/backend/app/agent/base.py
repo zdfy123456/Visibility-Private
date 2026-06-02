@@ -2,7 +2,7 @@
 
 from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
-from typing import Any
+from typing import Any, ClassVar
 
 
 @dataclass
@@ -16,7 +16,7 @@ class ToolResult:
 class BaseTool(ABC):
     name: str = ""
     description: str = ""
-    input_schema: dict[str, Any] = {}
+    input_schema: ClassVar[dict[str, Any]] = {}
 
     @abstractmethod
     async def execute(self, **kwargs) -> ToolResult:

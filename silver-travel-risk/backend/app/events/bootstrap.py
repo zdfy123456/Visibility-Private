@@ -13,6 +13,9 @@
 
 from __future__ import annotations
 
+import asyncio
+from contextlib import suppress
+
 from redis.asyncio import Redis
 
 from app.core.logging import get_logger
@@ -28,6 +31,7 @@ event_publisher: EventPublisher | None = None
 ws_manager: WebSocketManager = WebSocketManager()
 event_consumer: EventConsumer | None = None
 retry_queue: RetryQueue | None = None
+heartbeat_task: asyncio.Task[None] | None = None
 
 
 async def init_events(redis_client: Redis) -> None:
@@ -35,7 +39,7 @@ async def init_events(redis_client: Redis) -> None:
 
     应在 FastAPI startup/lifespan 中调用.
     """
-    global event_publisher, event_consumer, retry_queue
+    global event_publisher, event_consumer, retry_queue, heartbeat_task
 
     # 1. Publisher
     event_publisher = EventPublisher(redis_client)
@@ -55,13 +59,18 @@ async def init_events(redis_client: Redis) -> None:
     logger.info("retry_queue_initialized")
 
     # 4. 启动 WebSocket 心跳
-    import asyncio
-    asyncio.create_task(ws_manager.heartbeat_loop())
+    heartbeat_task = asyncio.create_task(ws_manager.heartbeat_loop())
 
 
 async def shutdown_events() -> None:
     """关闭事件基础设施."""
-    global event_consumer, retry_queue
+    global event_consumer, retry_queue, heartbeat_task
+
+    if heartbeat_task:
+        heartbeat_task.cancel()
+        with suppress(asyncio.CancelledError):
+            await heartbeat_task
+        heartbeat_task = None
 
     if event_consumer:
         await event_consumer.stop()

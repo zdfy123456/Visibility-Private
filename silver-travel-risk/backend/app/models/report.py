@@ -2,12 +2,16 @@
 
 import uuid
 from datetime import datetime
+from typing import TYPE_CHECKING
 
 from sqlalchemy import DateTime, Float, ForeignKey, String, Text, func
 from sqlalchemy.dialects.postgresql import JSONB, UUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db.database import Base
+
+if TYPE_CHECKING:
+    from app.models.itinerary import Itinerary
 
 
 class RiskReport(Base):
@@ -35,6 +39,6 @@ class RiskReport(Base):
         DateTime(timezone=True), server_default=func.now()
     )
 
-    itinerary: Mapped["Itinerary"] = relationship(  # noqa: F821
+    itinerary: Mapped["Itinerary"] = relationship(
         "Itinerary", back_populates="risk_report"
     )

@@ -78,7 +78,7 @@ async def get_altitude(
             )
             if result.success and isinstance(result.data, dict):
                 elevation = result.data.get("elevation")
-                if elevation is not None and isinstance(elevation, (int, float, list)):
+                if elevation is not None and isinstance(elevation, int | float | list):
                     if isinstance(elevation, list) and len(elevation) > 0:
                         elevation = float(elevation[0])
                     return AltitudeResult(

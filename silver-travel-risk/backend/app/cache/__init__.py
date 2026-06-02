@@ -21,7 +21,7 @@ from app.cache.policy import CacheNamespace, CachePolicy, CacheTier
 
 __all__ = [
     "CacheManager",
+    "CacheNamespace",
     "CachePolicy",
     "CacheTier",
-    "CacheNamespace",
 ]

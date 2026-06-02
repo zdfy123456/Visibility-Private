@@ -82,7 +82,7 @@ class RuleEmbedding(Base):
         DateTime(timezone=True), server_default=func.now()
     )
 
-    chunk: Mapped["DocumentChunk"] = relationship(  # noqa: F821
+    chunk: Mapped["DocumentChunk"] = relationship(
         "DocumentChunk", back_populates="embedding"
     )
 

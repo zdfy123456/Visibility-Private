@@ -95,7 +95,7 @@ class IngestionPipeline:
             vectors = await self.embedder.embed(texts)
             stats.embeddings_generated = len(vectors)
 
-            for chunk_data, vector in zip(chunks, vectors):
+            for chunk_data, vector in zip(chunks, vectors, strict=True):
                 await self._write_chunk(chunk_data, vector)
 
             await self.session.commit()

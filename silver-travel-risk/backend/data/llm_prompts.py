@@ -21,7 +21,7 @@ class PromptLoader:
         few_shot = loader.load_json_data("llm_extractor/few_shot.json")
     """
 
-    def __init__(self, root: Path = None):
+    def __init__(self, root: Path | None = None):
         self.root = root or _PROMPTS_ROOT
 
     def _read_file(self, relative_path: str) -> str:

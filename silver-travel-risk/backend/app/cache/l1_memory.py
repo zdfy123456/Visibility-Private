@@ -104,7 +104,7 @@ class L1MemoryCache:
         total = 0
         for e in self._store.values():
             v = e.value
-            if isinstance(v, (str, bytes)):
+            if isinstance(v, str | bytes):
                 total += len(v)
             else:
                 total += 256  # 粗略估算

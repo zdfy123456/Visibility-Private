@@ -43,7 +43,7 @@ class Itinerary(Base):
     risk_report: Mapped["RiskReport | None"] = relationship(
         "RiskReport", back_populates="itinerary", cascade="all, delete-orphan", uselist=False
     )
-    remediation_records: Mapped[list["RemediationRecord"]] = relationship(  # noqa: F821
+    remediation_records: Mapped[list["RemediationRecord"]] = relationship(
         "RemediationRecord", back_populates="itinerary", cascade="all, delete-orphan"
     )
 
