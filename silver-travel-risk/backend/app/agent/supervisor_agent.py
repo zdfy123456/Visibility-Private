@@ -650,13 +650,13 @@ class SupervisorAgent:
             return
 
         if file_path:
-            valid, reason = validate_file(file_path)
+            valid = validate_file(file_path)
             if not valid:
-                raise ValueError(f"文件验证失败: {reason}")
+                raise ValueError("文件验证失败")
 
         # 速率限制
         if self.redis_client:
-            client_ip = state.get("client_ip", "unknown")
+            client_ip = str(state.get("client_ip", "unknown"))
             if not await check_rate_limit(client_ip, self.redis_client):
                 raise RuntimeError("请求频率超限")
 
@@ -833,11 +833,11 @@ class SupervisorAgent:
         query = "; ".join(query_parts)
 
         try:
-            from app.rag.embedder.base import BaseEmbedder
+            from app.rag.embedder.dashscope_embedder import DashScopeEmbedder
             from app.rag.retrieval_pipeline import RetrievalPipeline
 
             async with self.db_session_factory() as session:
-                embedder = BaseEmbedder()
+                embedder = DashScopeEmbedder()
                 pipeline = RetrievalPipeline(session, embedder, top_k=5)
                 rag_result = await pipeline.retrieve(query)
                 rag_context = pipeline.format_context(rag_result)

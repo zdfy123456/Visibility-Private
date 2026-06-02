@@ -3,6 +3,7 @@ import json
 import os
 import tempfile
 import uuid
+from typing import cast
 
 from fastapi import APIRouter, Depends, File, Form, UploadFile
 from pydantic import BaseModel, Field
@@ -75,7 +76,7 @@ async def upload_file(
             health_tags=health_list,
             status="uploaded")
         assign_owner(it, user)
-        it = await crud.create(db, it)
+        it = cast(Itinerary, await crud.create(db, it))
         logger.info("upload_success",
                     itinerary_id=str(it.id),
                     filename=file.filename,

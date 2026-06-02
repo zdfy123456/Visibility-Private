@@ -50,7 +50,7 @@ async def run_pipeline(
     raw_text: str,
     health_tags: list,
     db: AsyncSession,
-    itinerary: Itinerary = None,
+    itinerary: Itinerary | None = None,
     original_filename: str = "",
     enable_enhanced_analysis: bool = False,
     user: dict | None = None,

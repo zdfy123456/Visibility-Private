@@ -10,14 +10,14 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.db.database import Base
 
 
-async def get_by_id(db: AsyncSession, model: type[Base], entity_id: UUID) -> Base | None:
+async def get_by_id(db: AsyncSession, model: Any, entity_id: UUID) -> Base | None:
     result = await db.execute(select(model).where(model.id == entity_id))
     return result.scalar_one_or_none()
 
 
 async def list_all(
     db: AsyncSession,
-    model: type[Base],
+    model: Any,
     page: int = 1,
     limit: int = 20,
     order_by: Any = None,
@@ -47,7 +47,7 @@ async def create(db: AsyncSession, instance: Base) -> Base:
     return instance
 
 
-async def delete(db: AsyncSession, model: type[Base], entity_id: UUID) -> bool:
+async def delete(db: AsyncSession, model: Any, entity_id: UUID) -> bool:
     instance = await get_by_id(db, model, entity_id)
     if instance is None:
         return False

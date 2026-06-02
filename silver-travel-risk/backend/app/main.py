@@ -1,6 +1,7 @@
 """银发行程风险裁判系统 — FastAPI 入口."""
 
 from contextlib import asynccontextmanager
+from typing import Any, cast
 
 from fastapi import Depends, FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
@@ -54,14 +55,15 @@ async def lifespan(app: FastAPI):
     setup_instrumentation()
 
     # 初始化 Redis
-    redis_client = Redis.from_url(settings.REDIS_URL, decode_responses=False)
-    await redis_client.ping()
+    active_redis = Redis.from_url(settings.REDIS_URL, decode_responses=False)
+    redis_client = active_redis
+    await active_redis.ping()
 
     # 初始化事件驱动基础设施
-    await init_events(redis_client)
+    await init_events(active_redis)
 
     # 初始化 L1/L2/L3 缓存体系
-    await init_cache(redis=redis_client, session_factory=async_session)
+    await init_cache(redis=active_redis, session_factory=async_session)
     logger.info("cache_initialized", tiers="L1(memory)+L2(redis)+L3(postgres)")
 
     logger.info("app_startup", env=settings.DASHSCOPE_MODEL,
@@ -70,7 +72,7 @@ async def lifespan(app: FastAPI):
     yield
 
     await shutdown_events()
-    await shutdown_observability()
+    shutdown_observability()
     await close_cache()
     if redis_client:
         await redis_client.close()
@@ -107,7 +109,7 @@ if not settings.is_production:
 
 # ── 速率限制 (Redis-backed, 分布式) ──────────────────────────
 app.state.limiter = limiter
-app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
+app.add_exception_handler(RateLimitExceeded, cast(Any, _rate_limit_exceeded_handler))
 
 # 注册 API 路由
 app.include_router(admin_router)

@@ -1,13 +1,17 @@
 """结构化日志 — structlog JSON 格式输出 (含 OTel Trace 关联)."""
 
 import uuid
+from collections.abc import Mapping, MutableMapping
+from typing import Any
 
 import structlog
 from fastapi import FastAPI, Request
 from starlette.middleware.base import BaseHTTPMiddleware
 
 
-def _otel_trace_context(_, __, event_dict: dict) -> dict:
+def _otel_trace_context(
+    _: Any, __: str, event_dict: MutableMapping[str, Any]
+) -> Mapping[str, Any]:
     """注入当前 OTel trace_id + span_id 到 structlog 事件中."""
     try:
         from opentelemetry import trace

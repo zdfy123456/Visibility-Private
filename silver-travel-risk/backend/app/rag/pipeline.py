@@ -10,7 +10,8 @@
 from __future__ import annotations
 
 import time
-from dataclasses import dataclass
+from collections.abc import Callable
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
@@ -28,11 +29,7 @@ class IngestionStats:
     chunks_created: int = 0
     embeddings_generated: int = 0
     elapsed_ms: float = 0.0
-    errors: list[str] = None
-
-    def __post_init__(self) -> None:
-        if self.errors is None:
-            self.errors = []
+    errors: list[str] = field(default_factory=list)
 
 
 class IngestionPipeline:
@@ -63,7 +60,7 @@ class IngestionPipeline:
         metadata: dict[str, Any],
     ) -> IngestionStats:
         """入库通用文本 (法规、医学指南等)."""
-        source_type = metadata.get("source_type", "unknown")
+        source_type = str(metadata.get("source_type", "unknown"))
         return await self._ingest(
             text=text,
             metadata=metadata,
@@ -79,7 +76,7 @@ class IngestionPipeline:
         self,
         text: str,
         metadata: dict[str, Any],
-        stats_factory: callable,
+        stats_factory: Callable[[], IngestionStats],
     ) -> IngestionStats:
         stats = stats_factory()
         t0 = time.perf_counter()

@@ -38,7 +38,7 @@ async def build_dashboard_summary(
         stmt = stmt.where(clause)
     result = await db.execute(stmt)
     records = result.scalars().unique().all()
-    return summarize_dashboard_records(records, user, limit=limit)
+    return summarize_dashboard_records(list(records), user, limit=limit)
 
 
 def summarize_dashboard_records(
@@ -76,7 +76,11 @@ def summarize_dashboard_records(
         key: round(dimension_totals[key] / completed_count, 1) if completed_count else 0.0
         for key in DIMENSIONS
     }
-    top_dimension = max(dimension_averages, key=dimension_averages.get) if dimension_averages else "physical"
+    top_dimension = (
+        max(dimension_averages, key=lambda key: dimension_averages[key])
+        if dimension_averages
+        else "physical"
+    )
 
     recent_items = [
         _serialize_recent_item(

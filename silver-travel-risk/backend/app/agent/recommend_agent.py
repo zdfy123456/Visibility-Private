@@ -1,10 +1,11 @@
 """AI 行程改进建议 Agent — 规则驱动 + 可选 LLM 增强."""
 
 import json
+from typing import Any
 
 from app.agent.base import ToolResult
 
-RECOMMENDATION_TEMPLATES = [
+RECOMMENDATION_TEMPLATES: list[dict[str, Any]] = [
     {
         "target": "行程",
         "keywords": ["physical", "altitude", "walk"],
@@ -71,16 +72,16 @@ RECOMMENDATION_TEMPLATES = [
 class RecommendAgent:
     """规则驱动优先 + LLM 增强的行程改进建议 Agent."""
 
-    def __init__(self, llm_client=None, model=None):
+    def __init__(self, llm_client: Any = None, model: str | None = None) -> None:
         self._llm = llm_client
         self._model = model or "qwen-plus"
 
     async def execute(
         self,
-        risk_result=None,
-        use_llm=False,
-        structured_data=None,
-        **kwargs,
+        risk_result: dict[str, Any] | None = None,
+        use_llm: bool = False,
+        structured_data: dict[str, Any] | None = None,
+        **kwargs: Any,
     ) -> ToolResult:
         if not risk_result:
             risk_result = {}
@@ -89,7 +90,7 @@ class RecommendAgent:
             return await self._llm_recommend(risk_result, structured_data or {})
         return self._rule_recommend(risk_result)
 
-    def _rule_recommend(self, risk_result: dict) -> ToolResult:
+    def _rule_recommend(self, risk_result: dict[str, Any]) -> ToolResult:
         dimension_scores = risk_result.get("dimension_scores", {})
         triggered = risk_result.get("triggered_kill_rules", [])
         stacking = risk_result.get("stacking_risks", [])
@@ -127,7 +128,9 @@ class RecommendAgent:
             },
         )
 
-    async def _llm_recommend(self, risk_result: dict, structured_data: dict) -> ToolResult:
+    async def _llm_recommend(
+        self, risk_result: dict[str, Any], structured_data: dict[str, Any]
+    ) -> ToolResult:
         prompt = self._build_llm_prompt(risk_result, structured_data)
         try:
             resp = await self._llm.chat.completions.create(
@@ -158,7 +161,9 @@ class RecommendAgent:
             },
         )
 
-    def _build_llm_prompt(self, risk_result: dict, structured_data: dict) -> str:
+    def _build_llm_prompt(
+        self, risk_result: dict[str, Any], structured_data: dict[str, Any]
+    ) -> str:
         return (
             "你是一位银发旅游风险管理专家。根据以下风险评估结果，"
             "提供最多 5 条可执行的行程改进建议。\n\n"

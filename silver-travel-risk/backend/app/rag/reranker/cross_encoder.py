@@ -69,7 +69,7 @@ class LLMCrossEncoder(BaseReranker):
                         max_tokens=10,
                         temperature=0.0,
                     )
-                    raw = response.choices[0].message.content.strip()
+                    raw = (response.choices[0].message.content or "").strip()
                     score = float(raw)
                 except (ValueError, Exception):
                     score = candidate.score

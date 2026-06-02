@@ -6,6 +6,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterator
 from typing import Any
 
 from app.agent.base import BaseTool, ToolResult
@@ -33,12 +34,12 @@ class MCPBridgeTool(BaseTool):
     ) -> None:
         self.name = name
         self.description = description
-        self.input_schema = input_schema
+        self.__dict__["input_schema"] = input_schema
         self._server_name = server_name
         self._tool_name = tool_name
         self._router = router
 
-    async def execute(self, **kwargs) -> ToolResult:
+    async def execute(self, **kwargs: Any) -> ToolResult:
         result = await self._router.call(
             server_name=self._server_name,
             tool_name=self._tool_name,
@@ -113,5 +114,5 @@ class MCPToolRegistry:
     def list_tools(self) -> list[str]:
         return list(self._tools.keys())
 
-    def iter_tools(self):
+    def iter_tools(self) -> Iterator[MCPBridgeTool]:
         yield from self._tools.values()

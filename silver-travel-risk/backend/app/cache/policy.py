@@ -19,6 +19,7 @@ class CacheNamespace(str, enum.Enum):
     RAG_RETRIEVAL = "rag:retrieval"
     REPORT_HTML = "report:html"
     MCP_RESPONSE = "mcp:response"
+    LIVE_SNAPSHOT = "live:snapshot"
 
 
 @dataclass(frozen=True)

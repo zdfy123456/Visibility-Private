@@ -114,6 +114,16 @@ async def validate_golden(user: dict = Depends(require_role("admin"))):
         actual = result.data if result.success else {}
 
         field_results = validator.validate(expected, actual)
+        api_field_results = [
+            AccuracyFieldResult(
+                field=fr.field,
+                value_expected=fr.value_expected,
+                value_actual=fr.value_actual,
+                match=fr.match,
+                category=fr.category,
+            )
+            for fr in field_results
+        ]
 
         matches = sum(1 for fr in field_results if fr.match)
         total = len(field_results)
@@ -128,7 +138,7 @@ async def validate_golden(user: dict = Depends(require_role("admin"))):
         sample_results.append(GoldenSetResult(
             index=idx,
             source=sample.get("source", "unknown"),
-            field_results=field_results,
+            field_results=api_field_results,
             accuracy=matches / max(total, 1),
         ))
 

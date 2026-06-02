@@ -5,6 +5,7 @@
 """
 
 from dataclasses import dataclass
+from typing import SupportsFloat, SupportsIndex, cast
 
 NUMERIC_TOLERANCE = 0.10  # ±10%
 NUMERIC_FIELDS = {
@@ -52,8 +53,8 @@ class AccuracyValidator:
 
         if category == "numeric_tolerance":
             try:
-                exp = float(expected)
-                act = float(actual)
+                exp = float(cast(str | SupportsFloat | SupportsIndex, expected))
+                act = float(cast(str | SupportsFloat | SupportsIndex, actual))
                 if exp == 0:
                     return act == 0
                 return abs(exp - act) / abs(exp) <= self.tolerance

@@ -87,11 +87,11 @@ class LangGraphOrchestrator:
         self.config = config or OrchestratorConfig()
         self.db_session_factory = db_session_factory
         self.redis_client = redis_client
-        self._compiled_graph = None
+        self._compiled_graph: Any | None = None
 
     # ── 编译 ──────────────────────────────────────────────────
 
-    def compile(self) -> StateGraph:
+    def compile(self) -> Any:
         """构建并编译 StateGraph, 缓存编译结果."""
         if self._compiled_graph is not None:
             return self._compiled_graph
@@ -171,7 +171,7 @@ class LangGraphOrchestrator:
             return self._fail_step(step, "缺少 file_path", state)
 
         try:
-            valid, reason = validate_file(file_path)
+            valid = validate_file(file_path)
         except FileNotFoundError:
             self._log_step(step, "warn", state, reason=f"文件不存在: {file_path}")
             return {"current_step": step}  # 非致命 — 继续流水线
@@ -180,10 +180,10 @@ class LangGraphOrchestrator:
             return {"current_step": step}
 
         if not valid:
-            return self._fail_step(step, f"文件验证失败: {reason}", state)
+            return self._fail_step(step, "文件验证失败", state)
 
         # 速率限制 (可选)
-        client_ip = state.get("client_ip", "unknown")
+        client_ip = str(state.get("client_ip", "unknown"))
         if self.redis_client:
             try:
                 from app.agent.safety import check_rate_limit
@@ -316,13 +316,16 @@ class LangGraphOrchestrator:
             return {"current_step": step, "rag_context": ""}
 
         query = "; ".join(query_parts)
+        if self.db_session_factory is None:
+            self._log_step(step, "skipped", state, reason="db_session_factory_missing")
+            return {"current_step": step, "rag_context": ""}
 
         try:
-            from app.rag.embedder.base import BaseEmbedder
+            from app.rag.embedder.dashscope_embedder import DashScopeEmbedder
             from app.rag.retrieval_pipeline import RetrievalPipeline
 
             async with self.db_session_factory() as session:
-                embedder = BaseEmbedder()
+                embedder = DashScopeEmbedder()
                 pipeline = RetrievalPipeline(session, embedder, top_k=5)
                 rag_result = await pipeline.retrieve(query)
                 rag_context = pipeline.format_context(rag_result)
@@ -689,7 +692,7 @@ graph TD
         return mermaid
 
     @property
-    def graph(self):
+    def graph(self) -> Any:
         """获取编译后的图 (惰性编译)."""
         if self._compiled_graph is None:
             self.compile()

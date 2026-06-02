@@ -9,7 +9,7 @@
 
 from __future__ import annotations
 
-from typing import Any
+from typing import Any, cast
 
 from redis.asyncio import Redis
 
@@ -70,7 +70,7 @@ class EventPublisher:
         try:
             event_id = await self._redis.xadd(
                 stream,
-                entry,
+                cast(Any, entry),
                 maxlen=self._max_len,
                 approximate=True,
             )
@@ -109,7 +109,7 @@ class EventPublisher:
         entry = envelope.to_stream_entry()
         event_id = await self._redis.xadd(
             "retry:events",
-            entry,
+            cast(Any, entry),
             maxlen=self._max_len,
             approximate=True,
         )
@@ -126,7 +126,7 @@ class EventPublisher:
         entry = envelope.to_stream_entry()
         event_id = await self._redis.xadd(
             "dlq:events",
-            entry,
+            cast(Any, entry),
             maxlen=self._max_len,
             approximate=True,
         )

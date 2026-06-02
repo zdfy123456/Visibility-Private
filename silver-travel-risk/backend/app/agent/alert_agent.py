@@ -293,13 +293,13 @@ class AlertAgent:
                     lhs = float(env[left]) if isinstance(env[left], int | float) else str(env[left])
                     rhs = float(right) if right.replace(".", "", 1).lstrip("-").isdigit() else right
                     if op == ">":
-                        return float(lhs) > float(rhs)  # type: ignore[arg-type]
+                        return float(lhs) > float(rhs)
                     if op == "<":
-                        return float(lhs) < float(rhs)  # type: ignore[arg-type]
+                        return float(lhs) < float(rhs)
                     if op == ">=":
-                        return float(lhs) >= float(rhs)  # type: ignore[arg-type]
+                        return float(lhs) >= float(rhs)
                     if op == "<=":
-                        return float(lhs) <= float(rhs)  # type: ignore[arg-type]
+                        return float(lhs) <= float(rhs)
                     if op == "!=":
                         return str(lhs) != str(rhs)
                     if op == "==":

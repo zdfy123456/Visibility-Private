@@ -122,17 +122,17 @@ async def upload_input(request: Request, user: dict = Depends(get_current_user))
 
         _validate_word_file(filename, content)
         parse_data = await _parse_word_file(filename, content)
-        text: str = parse_data["raw_text"]
+        parsed_text = str(parse_data["raw_text"])
 
-        logger.info("upload_input_file", filename=filename, text_length=len(text))
+        logger.info("upload_input_file", filename=filename, text_length=len(parsed_text))
         return APIResponse(
             success=True,
             code="OK",
             message="文件解析成功",
             data=UploadInputResponse(
-                input_text=text,
+                input_text=parsed_text,
                 file_name=filename,
-                text_length=len(text),
+                text_length=len(parsed_text),
                 source="file",
             ).model_dump(mode="json"),
         )

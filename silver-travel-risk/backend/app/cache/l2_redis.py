@@ -5,7 +5,8 @@ from __future__ import annotations
 import hashlib
 import json
 import time
-from typing import Any
+from collections.abc import Awaitable
+from typing import Any, cast
 
 from redis.asyncio import Redis
 
@@ -47,7 +48,7 @@ class L2RedisCache:
             return None
         rkey = _policy_key(namespace, key)
         try:
-            raw = await self._redis.hgetall(rkey)
+            raw = await cast(Awaitable[dict[Any, Any]], self._redis.hgetall(rkey))
             if not raw:
                 return None
             created = float(raw.get(b"ca", 0))
@@ -86,7 +87,7 @@ class L2RedisCache:
                 "ea": str(now + policy.ttl_seconds),
                 "sa": str(now + policy.stale_seconds),
             }
-            await self._redis.hset(rkey, mapping=payload)
+            await cast(Awaitable[int], self._redis.hset(rkey, mapping=payload))
             await self._redis.expire(rkey, ttl + 60)  # +60s 缓冲
         except Exception as exc:
             logger.debug("redis_cache_set_error", namespace=namespace, error=str(exc))

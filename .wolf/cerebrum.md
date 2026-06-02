@@ -46,6 +46,8 @@
 - **Backend API Test Fixture (2026-06-02):** `tests/conftest.py` 的 `mock_crud` 不能假设所有 `app.api.*` 模块都暴露 `crud`；`live.py` 和 `report.py` 直接使用 `get_owned_by_id`，fixture 应优先 patch 实际调用点，只有模块存在 `crud` 时才 patch `crud.get_by_id`。
 - **Backend Ruff Phase 1 Baseline (2026-06-02):** 后端机械 ruff 清理已验证可先收敛 `I001/F401/F841/E401/F821`；清理后 `pytest` 应保持 390 passed，剩余 ruff 主要是 RUF 全角标点、B008、UP007/RUF013 等策略项。
 - **Backend Ruff Full Baseline (2026-06-02):** 后端全量 `ruff check .` 已可清零；FastAPI 默认参数中的 `Depends/Form/File` 统一在 `ruff.toml` 忽略 `B008`，中文产品文案/注释/文档字符串统一忽略 `RUF001/RUF002/RUF003`，其余问题用 Python 3.12 typing、显式异常链和 import/re-export 修复。
+- **Backend Mypy Baseline (2026-06-02):** 后端 `mypy app` 已恢复通过；本轮先修清真实类型错误，再在 `pyproject.toml` 显式 baseline 历史 strict 注解债务 `type-arg/no-untyped-def/no-untyped-call/no-any-return`。后续恢复更严格 mypy 时应按模块逐步移除这些 `disable_error_code`。
+- **Safety validate_file Contract (2026-06-02):** `app.agent.safety.validate_file()` 返回 bool，不返回 `(valid, reason)` tuple；LangGraph/Supervisor 编排器调用时必须直接判断 bool，否则会在文件路径评估分支触发不可迭代 bool。
 - **Enterprise Report JSON (2026-05-28):** `/api/report/{id}` 和 `/api/report/generate/{id}` 的 JSON 输出现在直接复用 `ReportGeneratorTool.execute(...).data["report_json"]`，所以前端页面、HTML/PDF 导出和 API 拿到的是同一份 SILVERSHIELD 报表结构，而不是各自拼装的字段子集。
 - **SILVERSHIELD Sections (2026-05-28):** `report_generator.py` 现在在原始规则引擎结果之上运行时生成 `report_title`、`sri`、`risk_heatmap`、`kri_dashboard`、`scenario_analysis`、`journey_risk_map`、`benchmarking`、`insurance_liability` 等企业级模块；这些字段不落库，属于展示与决策支持层。
 - **Dashboard Feature Split (2026-05-28):** Dashboard 场景代码已迁入 `frontend/src/features/dashboard/`，`RiskWorkbench` 只保留兼容壳；后续新增工作台 UI、hook 和页面状态应优先放在 feature 目录，避免继续把首页组件变成聚合大文件。

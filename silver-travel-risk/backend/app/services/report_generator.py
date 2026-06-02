@@ -6,19 +6,19 @@ import html as _html_module
 from datetime import UTC, datetime
 from io import BytesIO
 from pathlib import Path
-from typing import ClassVar
+from typing import Any, ClassVar
 
 from app.agent.base import BaseTool, ToolResult
 from app.application.reporting import build_sri_profile
 from app.engine.rule_loader import RuleLoader
 
-DIMENSION_LABELS = {
+DIMENSION_LABELS: dict[str, str] = {
     "physical": "体力风险", "medical": "医疗风险",
     "dignity": "尊严风险", "liability": "责任风险",
     "experience": "体验风险"
 }
 
-ENTERPRISE_RISK_CATEGORIES = [
+ENTERPRISE_RISK_CATEGORIES: list[tuple[str, str, str, int]] = [
     ("physiological_risk", "Physiological Risk", "physical", 0),
     ("cardiovascular_risk", "Cardiovascular Risk", "medical", 1),
     ("cognitive_risk", "Cognitive Risk", "dignity", 1),
@@ -36,7 +36,7 @@ ENTERPRISE_RISK_CATEGORIES = [
     ("digital_literacy_risk", "Digital Literacy Risk", "dignity", 0),
 ]
 
-JOURNEY_STAGES = [
+JOURNEY_STAGES: list[str] = [
     "Pre-Departure",
     "Airport Transit",
     "Flight Exposure",
@@ -49,7 +49,7 @@ JOURNEY_STAGES = [
     "Return Journey",
 ]
 
-BENCHMARK_MARKETS = [
+BENCHMARK_MARKETS: list[dict[str, Any]] = [
     {
         "market": "Singapore",
         "healthcare_accessibility": 92,
@@ -99,7 +99,7 @@ def _h(text: str) -> str:
 
 
 # 内置回退 — 当 RuleLoader 不可用或 rules.yaml 缺少 fix_suggestions 时使用
-_FALLBACK_SUGGESTION_MAP = {
+_FALLBACK_SUGGESTION_MAP: dict[str, list[dict[str, Any]]] = {
     "physical": [
         {"suggestion": "减少单日最大步行距离至 3000m 以内", "expected_score_reduction": 10},
         {"suggestion": "将最长连续活动天数控制在 3 天以内", "expected_score_reduction": 8},
@@ -184,7 +184,7 @@ class ReportGeneratorTool(BaseTool):
         report["sri_profile"] = build_sri_profile(report, sd)
         report.update(self._build_enterprise_sections(report))
 
-        data = {"report_json": report}
+        data: dict[str, Any] = {"report_json": report}
         if "html" in formats:
             data["report_html"] = self._render_html(report)
         if "markdown" in formats:
@@ -226,7 +226,7 @@ class ReportGeneratorTool(BaseTool):
 
     def _generate_fix_suggestions(self, risk_result, structured_data):
         """从 rules.yaml 的 fix_suggestions 节加载改进建议 (零代码新增)."""
-        suggestions = []
+        suggestions: list[dict[str, Any]] = []
         suggestion_map = self._load_suggestion_map()
 
         kill_target_map = {
@@ -269,18 +269,18 @@ class ReportGeneratorTool(BaseTool):
                 continue
             high_score = any(r.get("score", 0) > 10 for r in rules)
             for entry in candidates[:2]:
-                reduction = entry.get("expected_score_reduction", 5)
+                reduction = int(entry.get("expected_score_reduction", 5) or 5)
                 suggestions.append({
                     "target": dim,
                     "suggestion": entry["suggestion"],
                     "expected_score_reduction": reduction if high_score else max(reduction // 2, 1),
                 })
 
-        suggestions.sort(key=lambda x: -x["expected_score_reduction"])
-        deduped = []
-        seen = set()
+        suggestions.sort(key=lambda x: -int(x["expected_score_reduction"]))
+        deduped: list[dict[str, Any]] = []
+        seen: set[str] = set()
         for item in suggestions:
-            text = item.get("suggestion", "")
+            text = str(item.get("suggestion", ""))
             if text in seen:
                 continue
             seen.add(text)
@@ -434,7 +434,7 @@ class ReportGeneratorTool(BaseTool):
     def _build_heatmap(self, report: dict) -> list[dict]:
         dims = report.get("dimension_scores", {})
         sd = report.get("structured_data", {})
-        entries = []
+        entries: list[dict[str, Any]] = []
         for idx, (slug, label, dim_key, offset) in enumerate(ENTERPRISE_RISK_CATEGORIES, 1):
             base = float(dims.get(dim_key, 0))
             probability = self._clamp_int(round(base / 12 + 3 + offset), 1, 10)
@@ -458,7 +458,7 @@ class ReportGeneratorTool(BaseTool):
                 "residual_risk": residual,
                 "priority_rank": idx,
             })
-        entries.sort(key=lambda item: item["residual_risk"], reverse=True)
+        entries.sort(key=lambda item: float(item["residual_risk"]), reverse=True)
         for rank, item in enumerate(entries, 1):
             item["priority_rank"] = rank
         return entries

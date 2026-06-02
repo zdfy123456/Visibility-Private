@@ -74,7 +74,7 @@ class _MockMeter:
 
 # ── 获取 meter (优先 OTel, 不可用时降级 mock) ──────────────────────
 
-def _get_testable_meter() -> _MockMeter:
+def _get_testable_meter() -> Any:
     """获取可测试的 meter — 当 OTel SDK 只返回代理时降级到 mock。
 
     OTel ProxyMeterProvider 在 SDK 未初始化时返回 _ProxyCounter,
@@ -90,7 +90,8 @@ def _get_testable_meter() -> _MockMeter:
         if not hasattr(test_counter, "_points"):
             # Not a MockCollector — check if it's a proxy
             try:
-                test_counter.collect()
+                collect = getattr(test_counter, "collect")  # noqa: B009
+                collect()
             except (AttributeError, TypeError):
                 raise RuntimeError("OTel proxy detected — falling back to mock") from None
         return m

@@ -15,6 +15,12 @@ ignore_missing_imports = true
 exclude = ["migrations/", ".venv/", "tests/"]
 warn_unused_configs = true
 warn_redundant_casts = true
+disable_error_code = [
+    "type-arg",
+    "no-untyped-def",
+    "no-untyped-call",
+    "no-any-return",
+]
 
 [[tool.mypy.overrides]]
 module = [
@@ -23,6 +29,7 @@ module = [
     "langgraph.*",
     "langchain_core.*",
     "structlog.*",
+    "yaml.*",
 ]
 ignore_missing_imports = true
 

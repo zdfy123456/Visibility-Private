@@ -14,7 +14,7 @@ from __future__ import annotations
 
 import asyncio
 from datetime import UTC, datetime
-from typing import Any
+from typing import Any, cast
 
 from redis.asyncio import Redis
 
@@ -77,7 +77,7 @@ class DeadLetterQueue:
         envelope.payload.pop("_dlq_timestamp", None)
 
         target_stream = EVENT_STREAM_MAP.get(envelope.event_type, "events:agent")
-        await self._redis.xadd(target_stream, envelope.to_stream_entry())
+        await self._redis.xadd(target_stream, cast(Any, envelope.to_stream_entry()))
         await self._redis.xdel("dlq:events", msg_id)
 
         logger.info("dlq_replay_success",
@@ -186,7 +186,7 @@ class RetryQueue:
         # 重新发布到原始 stream
         target_stream = EVENT_STREAM_MAP.get(envelope.event_type, "events:agent")
         envelope.retry_count += 1
-        await self._redis.xadd(target_stream, envelope.to_stream_entry())
+        await self._redis.xadd(target_stream, cast(Any, envelope.to_stream_entry()))
         await self._redis.xdel("retry:events", msg_id)
 
         logger.info("retry_replayed",

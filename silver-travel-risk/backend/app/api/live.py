@@ -26,6 +26,8 @@ from pydantic import BaseModel, Field
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.cache.bootstrap import get_cache
+from app.cache.config import CACHE_POLICIES
+from app.cache.policy import CacheNamespace
 from app.core.auth import get_current_user
 from app.core.error_codes import ErrorCode
 from app.core.errors import AppError
@@ -155,7 +157,7 @@ async def _cache_and_persist(db: AsyncSession, snap: RiskSnapshot) -> None:
     try:
         manager = get_cache()
         cache_key = f"{SNAPSHOT_CACHE_NS}:{snap.itinerary_id}:{snap.user_id}:{snap.agency_id or ''}"
-        await manager.invalidate(cache_key)
+        await manager.invalidate(cache_key, CacheNamespace.LIVE_SNAPSHOT.value)
     except Exception:
         pass
 
@@ -165,7 +167,10 @@ async def _load_snapshots(itinerary_id: str, db: AsyncSession, user: dict) -> li
     try:
         manager = get_cache()
         cache_key = f"{SNAPSHOT_CACHE_NS}:{itinerary_id}:{user.get('user_id')}:{user.get('agency_id') or ''}"
-        cached = await manager.l2_get(cache_key)
+        cached, _is_stale = await manager.get(
+            cache_key,
+            CACHE_POLICIES[CacheNamespace.LIVE_SNAPSHOT],
+        )
         if cached:
             return cached
     except Exception:
@@ -189,7 +194,11 @@ async def _load_snapshots(itinerary_id: str, db: AsyncSession, user: dict) -> li
     snapshots = [r.to_dict() for r in rows]
 
     try:
-        await manager.l2_set(cache_key, snapshots, ttl=SNAPSHOT_CACHE_TTL)
+        await manager.set(
+            cache_key,
+            snapshots,
+            CACHE_POLICIES[CacheNamespace.LIVE_SNAPSHOT],
+        )
     except Exception:
         pass
 
@@ -222,7 +231,7 @@ async def _fetch_realtime_context(
     # 海拔
     try:
         from app.mcp.tools.altitude import get_altitude
-        alt = await _safe_fetch("altitude", get_altitude(lat=lat, lon=lon))
+        alt = await _safe_fetch("altitude", get_altitude(lat=lat, lng=lon))
         if alt:
             result["altitude"] = {**alt, "source": "mcp"}
     except Exception:
@@ -233,7 +242,7 @@ async def _fetch_realtime_context(
         from app.mcp.tools.weather import get_weather_history
         w = await _safe_fetch(
             "weather",
-            get_weather_history(lat=lat, lon=lon, month=month or datetime.now().month),
+            get_weather_history(lat=lat, lng=lon, date_str=f"{datetime.now().year}-{month or datetime.now().month:02d}-01"),
         )
         if w:
             result["weather"] = {**w, "source": "mcp"}
@@ -245,7 +254,7 @@ async def _fetch_realtime_context(
         from app.mcp.tools.hospital import find_nearest_hospital
         h = await _safe_fetch(
             "hospital",
-            find_nearest_hospital(lat=lat, lon=lon, radius_km=50),
+            find_nearest_hospital(lat=lat, lng=lon, radius_km=50),
         )
         if h:
             result["hospital"] = {**h, "source": "mcp"}

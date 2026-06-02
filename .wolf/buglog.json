@@ -1948,6 +1948,24 @@
       "related_bugs": [],
       "occurrences": 1,
       "last_seen": "2026-06-02T19:34:04+08:00"
+    },
+    {
+      "id": "bug-118",
+      "timestamp": "2026-06-02T20:01:50+08:00",
+      "error_message": "mypy reported \"bool object is not iterable\" in supervisor_agent.py and langgraph_orchestrator.py when unpacking validate_file(file_path).",
+      "file": "silver-travel-risk/backend/app/agent/langgraph_orchestrator.py",
+      "root_cause": "app.agent.safety.validate_file returns a single bool, but the Supervisor and LangGraph orchestrators treated it as a (valid, reason) tuple.",
+      "fix": "Changed both orchestrators to use validate_file(file_path) as a bool and emit a fixed failure message when validation fails.",
+      "tags": [
+        "backend",
+        "mypy",
+        "agent",
+        "safety",
+        "runtime-bug"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-06-02T20:01:50+08:00"
     }
   ]
 }

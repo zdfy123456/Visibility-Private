@@ -54,7 +54,7 @@ class TravelAssessResult:
     worst_case_warnings: list[dict] = field(default_factory=list)
     unsellable_segments: list[dict] = field(default_factory=list)
     summary_text: str = ""
-    report_json: dict = None
+    report_json: dict | None = None
     report_html: str = ""
     error: str | None = None
     pipeline_trace: list[dict] = field(default_factory=list)
@@ -281,9 +281,9 @@ class TravelAgent:
 
     # ---- 辅助 ----
 
-    def _fail(self, message: str, detail: str,
+    def _fail(self, message: str, detail: object,
               trace: list[dict]) -> TravelAssessResult:
-        return TravelAssessResult(success=False, error=f"{message}: {detail}",
+        return TravelAssessResult(success=False, error=f"{message}: {detail or ''}",
                                   pipeline_trace=trace)
 
     def get_pipeline_definition(self) -> list[dict]:

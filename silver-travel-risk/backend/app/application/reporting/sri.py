@@ -21,7 +21,7 @@ DIMENSION_LABELS = {
 _MOUNTAIN_KEYWORDS = ("雪山", "高原", "山口", "徒步", "索道", "峡谷", "盐湖", "骑行", "登顶")
 _SHOPPING_KEYWORDS = ("购物", "店", "消费")
 
-_BASELINE_SEGMENTS = {
+_BASELINE_SEGMENTS: dict[str, dict[str, Any]] = {
     "standard_senior": {
         "label": "常规银发休闲线",
         "baseline_score": 32.0,
@@ -79,6 +79,7 @@ def build_sri_profile(
     segment = _baseline_segment(structured_data)
     baseline = _BASELINE_SEGMENTS[segment]
     score = round(float(risk_result.get("overall_score", 0) or 0), 1)
+    baseline_score = float(baseline["baseline_score"])
 
     return {
         "score": score,
@@ -105,8 +106,8 @@ def build_sri_profile(
             "segment": segment,
             "label": baseline["label"],
             "source": "internal_reference_model",
-            "baseline_score": baseline["baseline_score"],
-            "score_delta": round(score - baseline["baseline_score"], 1),
+            "baseline_score": baseline_score,
+            "score_delta": round(score - baseline_score, 1),
             "rationale": _baseline_rationale(segment, structured_data),
         },
         "agency_dimension_comparison": _agency_dimension_comparison(dims, baseline, agency_context),
@@ -175,7 +176,7 @@ def _build_row(
     dims: dict[str, float],
     total_days: int,
 ) -> dict[str, Any]:
-    cells = []
+    cells: list[dict[str, Any]] = []
     for dimension, base_score in dims.items():
         exposure, drivers = _dimension_exposure(dimension, schedule, structured_data)
         value = min(int(round(base_score * 0.75 + exposure)), 100)
@@ -189,7 +190,7 @@ def _build_row(
             }
         )
 
-    dominant = max(cells, key=lambda cell: cell["value"])
+    dominant = max(cells, key=lambda cell: int(cell["value"]))
     return {
         "key": f"day-{schedule.get('day', 1)}",
         "label": f"D{schedule.get('day', 1)}",

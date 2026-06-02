@@ -72,6 +72,6 @@ class Settings(BaseSettings):
             )
 
 
-settings = Settings()
+settings = Settings()  # type: ignore[call-arg]
 
 init_encryption(settings.ENCRYPTION_KEY)

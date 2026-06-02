@@ -12,6 +12,7 @@ import json
 import os
 import tempfile
 import uuid
+from typing import cast
 
 from fastapi import APIRouter, Depends, File, Form, UploadFile
 from sqlalchemy import select
@@ -95,7 +96,7 @@ async def upload_and_assess(file: UploadFile = File(...), age_group: str = Form(
     itinerary = Itinerary(original_filename=file.filename, raw_text=raw_text,
                            age_group=age_group or None, health_tags=health_list, status="uploaded")
     assign_owner(itinerary, user)
-    itinerary = await crud.create(db, itinerary)
+    itinerary = cast(Itinerary, await crud.create(db, itinerary))
 
     config, pipeline_fn = select_assessment_pipeline()
     logger.info("upload_assess_pipeline_start",

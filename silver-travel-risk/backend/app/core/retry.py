@@ -49,14 +49,18 @@ def async_retry(
         min_wait: 最小等待秒数.
         max_wait: 最大等待秒数.
     """
+    def _log_before_sleep(retry_state) -> None:
+        next_action = retry_state.next_action
+        logger.warning(
+            "retry_attempt",
+            attempt=retry_state.attempt_number,
+            next_wait=next_action.sleep if next_action is not None else None,
+        )
+
     return retry(
         stop=stop_after_attempt(max_attempts),
         wait=wait_exponential(multiplier=1, min=min_wait, max=max_wait),
         retry=retry_if_exception(is_retryable),
         reraise=True,
-        before_sleep=lambda retry_state: logger.warning(
-            "retry_attempt",
-            attempt=retry_state.attempt_number,
-            next_wait=retry_state.next_action.sleep if hasattr(retry_state.next_action, 'sleep') else None,
-        ),
+        before_sleep=_log_before_sleep,
     )

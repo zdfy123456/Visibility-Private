@@ -16,6 +16,7 @@ from __future__ import annotations
 import asyncio
 import json
 from enum import Enum
+from typing import Any
 
 
 class ErrorCode(str, Enum):
@@ -69,51 +70,59 @@ class ErrorCode(str, Enum):
     PIPELINE_TIMEOUT    = ("PIPELINE_TIMEOUT",    "SYSTEM", "处理流水线超时", 504)
     CONFIG_ERROR        = ("CONFIG_ERROR",        "SYSTEM", "系统配置错误", 500)
 
-    def __new__(cls, code: str, category: str, message: str, http_status: int):
+    def __new__(cls, code: str, category: str, message: str, http_status: int) -> ErrorCode:
         obj = str.__new__(cls, code)
         obj._value_ = code
-        obj._category = category
-        obj._message = message
-        obj._http_status = http_status
+        obj.__dict__["_category"] = category
+        obj.__dict__["_message"] = message
+        obj.__dict__["_http_status"] = http_status
         return obj
 
     # ── 只读属性 ────────────────────────────────────
 
     @property
     def category(self) -> str:
-        return self._category
+        return str(self.__dict__["_category"])
 
     @property
     def default_message(self) -> str:
-        return self._message
+        return str(self.__dict__["_message"])
 
     @property
     def http_status(self) -> int:
-        return self._http_status
+        return int(self.__dict__["_http_status"])
 
     @property
     def code(self) -> str:
         """兼容前端 { code: "LLM_TIMEOUT" } 格式。"""
-        return self._value_
+        return str(self.value)
 
     # ── 工具方法 ────────────────────────────────────
 
     @classmethod
     def from_exception(cls, exc: Exception) -> ErrorCode:
         """从异常类型自动映射到错误码 (用于异常处理器)。"""
+        timeout_error: type[BaseException] | None = None
+        connection_error: type[BaseException] | None = None
+        status_error: type[BaseException] | None = None
         try:
             from openai import APIConnectionError, APIStatusError, APITimeoutError
-        except ImportError:
-            APITimeoutError = APIConnectionError = APIStatusError = None
 
-        if APITimeoutError and isinstance(exc, APITimeoutError):
+            timeout_error = APITimeoutError
+            connection_error = APIConnectionError
+            status_error = APIStatusError
+        except ImportError:
+            pass
+
+        if timeout_error is not None and isinstance(exc, timeout_error):
             return cls.LLM_TIMEOUT
-        if APIConnectionError and isinstance(exc, APIConnectionError):
+        if connection_error is not None and isinstance(exc, connection_error):
             return cls.MCP_CONNECTION_FAILED
-        if APIStatusError and isinstance(exc, APIStatusError):
-            if exc.status_code == 429:
+        if status_error is not None and isinstance(exc, status_error):
+            status_code = int(getattr(exc, "status_code", 0) or 0)
+            if status_code == 429:
                 return cls.LLM_RATE_LIMITED
-            if exc.status_code >= 500:
+            if status_code >= 500:
                 return cls.SERVICE_UNAVAILABLE
             return cls.LLM_EXTRACTION_FAILED
         if isinstance(exc, asyncio.TimeoutError):
@@ -125,7 +134,7 @@ class ErrorCode(str, Enum):
         return cls.INTERNAL_ERROR
 
     @classmethod
-    def all_codes(cls) -> list[dict]:
+    def all_codes(cls) -> list[dict[str, Any]]:
         """导出全部错误码 (供前端 / OpenAPI schema 生成)。"""
         return [
             {

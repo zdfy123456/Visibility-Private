@@ -43,6 +43,13 @@ CACHE_POLICIES: dict[CacheNamespace, CachePolicy] = {
         stale_seconds=300,       # 5min SWR
         l1_max_entries=128,
     ),
+    CacheNamespace.LIVE_SNAPSHOT: CachePolicy(
+        namespace=CacheNamespace.LIVE_SNAPSHOT,
+        tier=CacheTier.L2,
+        ttl_seconds=300,
+        stale_seconds=60,
+        l1_max_entries=128,
+    ),
 }
 
 # MCP 工具级 TTL 覆盖 (秒)

@@ -40,7 +40,7 @@ class ReportResponse(BaseModel):
     sri: dict | None = None
 
 def _owns_itinerary(item: Itinerary, user: dict) -> bool:
-    return (
+    return bool(
         is_admin(user)
         or str(item.user_id) == user.get("user_id")
         or (user.get("agency_id") and str(item.agency_id) == user.get("agency_id"))
@@ -49,6 +49,8 @@ def _owns_itinerary(item: Itinerary, user: dict) -> bool:
 
 def _risk_result_from_report(item: Itinerary) -> dict:
     r = item.risk_report
+    if r is None:
+        raise AppError(ErrorCode.NOT_FOUND, detail=f"Report not found for itinerary {item.id}")
     return {
         "risk_level": r.risk_level,
         "overall_score": r.overall_score,
@@ -96,20 +98,20 @@ async def get_report_generate(
     report_json = generated["report_json"]
 
     if format == "html":
-        response = HTMLResponse(generated["report_html"])
-        response.headers["Content-Security-Policy"] = "default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; frame-ancestors 'none'"
-        response.headers["X-Content-Type-Options"] = "nosniff"
-        return response
+        html_response = HTMLResponse(generated["report_html"])
+        html_response.headers["Content-Security-Policy"] = "default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; frame-ancestors 'none'"
+        html_response.headers["X-Content-Type-Options"] = "nosniff"
+        return html_response
 
     if format == "markdown":
         md = generated.get("report_markdown", "# Report Not Available")
         return PlainTextResponse(md, media_type="text/markdown; charset=utf-8")
 
     if format == "pdf":
-        response = Response(generated["report_pdf"], media_type="application/pdf")
-        response.headers["Content-Disposition"] = f'attachment; filename="report-{item.id}.pdf"'
-        response.headers["X-Content-Type-Options"] = "nosniff"
-        return response
+        pdf_response = Response(generated["report_pdf"], media_type="application/pdf")
+        pdf_response.headers["Content-Disposition"] = f'attachment; filename="report-{item.id}.pdf"'
+        pdf_response.headers["X-Content-Type-Options"] = "nosniff"
+        return pdf_response
 
     return APIResponse(success=True, code="OK", data=report_json)
 
