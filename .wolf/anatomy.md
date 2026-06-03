@@ -37,7 +37,7 @@
 ## .github/workflows/
 
 - `canary-release.yml` — CI: Canary Release (~2418 tok)
-- `ci.yml` — CI: Lint, test, typecheck, migration, docker build, security scan (~4000 tok)
+- `ci.yml` — CI: Lint, test, typecheck, migration, frontend PPTX LibreOffice visual smoke, docker build, security scan (~4400 tok)
 - `codeql.yml` — CI: CodeQL static analysis (Python + JS/TS), weekly schedule (~320 tok)
 - `dependency-review.yml` — CI: Dependency license + vulnerability review on PR dep changes (~230 tok)
 - `deploy.yml` — CI: Deploy (~2642 tok)
@@ -1156,11 +1156,15 @@
 - `investor/page.tsx` — Phase 3 Investor Dashboard 静态入口页，展示投资人视角风险质量和增长/赔付暴露. (~600 tok)
 - `layout.tsx` — metadata (~562 tok)
 - `report/page.tsx` — Phase 4 报告框架预览页，展示 30 页咨询报告目录、PDF/PPT 导出状态、导出 PPT 按钮和未来接入路径，不替代 `/report/[id]` 真实报告页. (~1700 tok)
-- `report/ReportPptExportButton.tsx` — `/report` 客户端 PPTX 导出控件；支持文件名定制、生成中/完成 toast、blob 下载和 artifact URL 展示. (~900 tok)
+- `report/ReportPptExportButton.tsx` — `/report` 客户端 PPTX 导出与最近 artifact 列表控件；支持文件名定制、生成中/完成 toast、blob 下载、artifact URL 展示、列表刷新和下载回放. (~1700 tok)
+
+## silver-travel-risk/frontend/src/app/api/report/artifacts/
+
+- `route.ts` — 报告 artifact 列表 API；读取 metadata repository，按当前用户/reportId/limit 返回最近导出记录和 auth source. (~500 tok)
 
 ## silver-travel-risk/frontend/src/app/api/report/artifacts/[...key]/
 
-- `route.ts` — 报告 artifact 回放下载 API；按 storage key 读取本地对象存储中的 PPTX bytes 和 metadata，并返回原文件名/checksum/template/pageCount headers. (~600 tok)
+- `route.ts` — 报告 artifact 回放下载 API；按 storage key 读取 provider 中的 PPTX bytes 和 metadata，检查 artifact record 用户边界，并返回原文件名/checksum/template/pageCount headers. (~750 tok)
 
 ## silver-travel-risk/frontend/src/app/api/report/pptx/
 
@@ -1230,9 +1234,10 @@
 ## silver-travel-risk/frontend/src/lib/
 
 - `api.ts` — API client：上传、线路、评估、报告、PDF 导出和 Dashboard summary. (~2300 tok)
-- `artifact-storage.ts` — 前端服务端报告 artifact 存储 helper；默认写入本地对象存储目录，生成 storage key、URL、metadata JSON，并支持后续替换 S3/MinIO provider. (~1000 tok)
+- `artifact-storage.ts` — 前端服务端报告 artifact storage provider + metadata repository；支持 local、S3、MinIO 配置，默认 local 写对象、`.metadata.json` 和 JSON index，可替换为真实对象存储. (~2200 tok)
 - `benchmark.ts` — Phase 1 pure benchmark model builder: imports benchmark JSON and returns fresh `Benchmarking` structures with computed readiness averages. (~700 tok)
 - `insurance.ts` — Phase 1 pure insurance-liability model builder: imports exposure JSON and derives deterministic severity from typed route risk inputs. (~850 tok)
+- `report-auth-context.ts` — Next report export 用户上下文解析 helper；优先验证 HS256 Bearer JWT，缺少密钥/token 时降级为 header-fallback/development/anonymous 并标记 source. (~800 tok)
 - `sri.ts` — Phase 1 pure SRI model builder: imports baseline JSON and returns stable `SRIProfile` heatmap, baseline and agency comparison structures. (~2600 tok)
 - `types.ts` — Exports RiskLevel, ProcessingStatus, UploadStatus, Itinerary, SRIProfile, DashboardSummary + more. (~3200 tok)
 - `useAgentEvents.ts` — 流水线步骤定义 (~2083 tok)
@@ -1243,6 +1248,7 @@
 
 ## silver-travel-risk/frontend/src/lib/__tests__/
 
+- `artifact-storage.test.ts` — Artifact storage 单测：覆盖 local artifact + metadata index 持久化、S3 缺失凭证错误、MinIO path-style 配置. (~700 tok)
 - `benchmark.test.ts` — Phase 1 benchmark JSON import and pure builder stability tests. (~450 tok)
 - `insurance.test.ts` — Phase 1 insurance JSON import, deterministic severity and fresh-return tests. (~480 tok)
 - `ppt-generator.test.ts` — Phase 4 PPT generator metadata contract test，验证 server renderer endpoint 和 pageCount. (~320 tok)

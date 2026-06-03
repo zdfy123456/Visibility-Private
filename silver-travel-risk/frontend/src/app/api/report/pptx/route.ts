@@ -3,7 +3,12 @@ import { NextRequest, NextResponse } from "next/server";
 import PptxGenJS from "pptxgenjs";
 import { buildBenchmarking } from "@/lib/benchmark";
 import { buildInsuranceLiability } from "@/lib/insurance";
-import { sanitizeFilename, saveReportArtifact } from "@/lib/artifact-storage";
+import {
+  sanitizeFilename,
+  saveReportArtifact,
+  type ArtifactActor,
+} from "@/lib/artifact-storage";
+import { actorLabel, getReportActor } from "@/lib/report-auth-context";
 import {
   generateReportData,
   reportTemplate,
@@ -20,7 +25,7 @@ interface PptxExportPayload {
   template: ReportTemplate;
   data: GeneratedReportData;
   filename?: string;
-  createdBy?: string;
+  reportId?: string;
 }
 
 interface SlideContext {
@@ -86,8 +91,10 @@ const SHAPE = {
 export async function GET(request: NextRequest) {
   try {
     const url = new URL(request.url);
+    const actor = getReportActor(request);
     return await buildPptxResponse(
-      buildPreviewPayload(url.searchParams.get("filename"), getRequestUser(request))
+      buildPreviewPayload(url.searchParams.get("filename"), url.searchParams.get("reportId")),
+      actor
     );
   } catch (error) {
     const message = error instanceof Error ? error.message : "PPTX generation failed";
@@ -102,36 +109,40 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Invalid PPT export payload" }, { status: 400 });
     }
 
-    return await buildPptxResponse({
-      ...payload,
-      createdBy: payload.createdBy || getRequestUser(request),
-    });
+    return await buildPptxResponse(payload, getReportActor(request));
   } catch (error) {
     const message = error instanceof Error ? error.message : "PPTX generation failed";
     return NextResponse.json({ error: message }, { status: 500 });
   }
 }
 
-async function buildPptxResponse(payload: PptxExportPayload) {
+async function buildPptxResponse(
+  payload: PptxExportPayload,
+  actor: ArtifactActor = getDevelopmentActor()
+) {
   const bytes = await renderPptx(payload);
   const body = new ArrayBuffer(bytes.byteLength);
   new Uint8Array(body).set(bytes);
   const filename = sanitizeFilename(payload.filename || `${payload.template.template_id}.pptx`);
   const checksum = createHash("sha256").update(Buffer.from(bytes)).digest("hex");
   const createdAt = new Date().toISOString();
+  const createdBy = actorLabel(actor);
   const artifact = await saveReportArtifact({
     bytes,
     filename,
     metadata: {
       artifactFormat: "pptx",
+      artifactType: "pptx",
       checksum,
       contentType: "application/vnd.openxmlformats-officedocument.presentationml.presentation",
       createdAt,
-      createdBy: payload.createdBy || "report-preview",
+      createdBy,
       filename,
       pageCount: payload.data.pages.length,
+      reportId: payload.reportId,
       templateId: payload.template.template_id,
       templateVersion: payload.template.version,
+      user: actor,
     },
   });
 
@@ -145,8 +156,10 @@ async function buildPptxResponse(payload: PptxExportPayload) {
       "X-Artifact-Key": artifact.key,
       "X-Artifact-Url": artifact.url,
       "X-Artifact-Path": artifact.path,
+      "X-Artifact-Record-Id": artifact.record.id,
       "X-Artifact-Created-At": createdAt,
-      "X-Artifact-Created-By": payload.createdBy || "report-preview",
+      "X-Artifact-Created-By": createdBy,
+      "X-Artifact-User-Source": actor.source,
       "X-Template-Id": payload.template.template_id,
       "X-Template-Version": payload.template.version,
       "X-Page-Count": String(payload.data.pages.length),
@@ -168,13 +181,13 @@ function parsePayload(value: unknown): PptxExportPayload | null {
     template: template as unknown as ReportTemplate,
     data: data as unknown as GeneratedReportData,
     filename: typeof value.filename === "string" ? value.filename : undefined,
-    createdBy: typeof value.createdBy === "string" ? value.createdBy : undefined,
+    reportId: typeof value.reportId === "string" ? value.reportId : undefined,
   };
 }
 
 function buildPreviewPayload(
   filename?: string | null,
-  createdBy = "report-preview"
+  reportId?: string | null
 ): PptxExportPayload {
   const dimensionScores = {
     physical: 72,
@@ -215,7 +228,7 @@ function buildPreviewPayload(
       `silvershield-executive-advisory-${reportTemplate.version}-${new Date()
         .toISOString()
         .slice(0, 10)}.pptx`,
-    createdBy,
+    reportId: reportId || "phase-4-preview",
   };
 }
 
@@ -1659,13 +1672,14 @@ function trimText(value: string, maxLength: number) {
   return `${value.slice(0, maxLength - 1)}…`;
 }
 
-function getRequestUser(request: NextRequest) {
-  return (
-    request.headers.get("x-user-id") ||
-    request.headers.get("x-agency-id") ||
-    request.headers.get("x-forwarded-user") ||
-    "report-preview"
-  );
+function getDevelopmentActor(): ArtifactActor {
+  return {
+    userId: "development-user",
+    email: "development@local",
+    role: "anonymous",
+    agencyId: null,
+    source: "development" as const,
+  };
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {

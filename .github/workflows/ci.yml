@@ -264,6 +264,67 @@ jobs:
           retention-days: 7
 
   # ==========================================================================
+  # FRONTEND — PPTX VISUAL REGRESSION SMOKE
+  # ==========================================================================
+  frontend-pptx-visual:
+    runs-on: ubuntu-latest
+    needs: frontend-test
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: silver-travel-risk/frontend
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: silver-travel-risk/frontend/package-lock.json
+
+      - name: Install LibreOffice
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libreoffice
+          soffice --version
+
+      - run: npm ci
+
+      - name: Build frontend
+        run: npm run build
+        env:
+          ARTIFACT_STORAGE_PROVIDER: local
+
+      - name: Generate PPTX smoke artifact
+        run: |
+          mkdir -p ../outputs
+          npm run start -- --port 3000 > /tmp/silver-risk-next.log 2>&1 &
+          for attempt in {1..30}; do
+            if curl -fsS http://localhost:3000/report > /dev/null; then
+              break
+            fi
+            sleep 2
+          done
+          curl -fsS -o ../outputs/phase4-report-preview.pptx \
+            "http://localhost:3000/api/report/pptx?filename=phase4-report-preview.pptx"
+          test -s ../outputs/phase4-report-preview.pptx
+        env:
+          ARTIFACT_STORAGE_PROVIDER: local
+
+      - name: Run PPTX visual regression smoke
+        run: npm run visual:pptx
+
+      - name: Upload PPTX visual artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pptx-visual-regression
+          path: |
+            silver-travel-risk/outputs/phase4-report-preview.pptx
+            silver-travel-risk/outputs/pptx-visual-regression/
+          retention-days: 7
+
+  # ==========================================================================
   # FRONTEND — PLAYWRIGHT E2E
   # ==========================================================================
   frontend-e2e:
@@ -395,6 +456,7 @@ jobs:
       - frontend-lint
       - frontend-typecheck
       - frontend-test
+      - frontend-pptx-visual
       - frontend-e2e
       - docker-build
       - security-scan
@@ -408,7 +470,7 @@ jobs:
           echo "| Job | Status |" >> $GITHUB_STEP_SUMMARY
           echo "|-----|--------|" >> $GITHUB_STEP_SUMMARY
 
-          for job in backend-lint backend-test backend-migration frontend-lint frontend-typecheck frontend-test frontend-e2e docker-build security-scan; do
+          for job in backend-lint backend-test backend-migration frontend-lint frontend-typecheck frontend-test frontend-pptx-visual frontend-e2e docker-build security-scan; do
             result="${{ needs.$job.result }}"
             if [ "$result" = "success" ]; then
               echo "| $job | ✅ Passed |" >> $GITHUB_STEP_SUMMARY

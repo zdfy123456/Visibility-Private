@@ -7,6 +7,7 @@ import { buildBenchmarking } from "@/lib/benchmark";
 import { buildInsuranceLiability } from "@/lib/insurance";
 import { generateReportData, type ReportTemplate } from "@/lib/report-generator";
 import { buildSRIProfile } from "@/lib/sri";
+import { GET as GET_ARTIFACT_LIST } from "../artifacts/route";
 import { GET as GET_ARTIFACT } from "../artifacts/[...key]/route";
 import { GET, POST } from "./route";
 
@@ -33,10 +34,12 @@ const template: ReportTemplate = {
 
 beforeAll(async () => {
   artifactDir = await mkdtemp(path.join(tmpdir(), "silver-risk-artifacts-"));
+  process.env.ARTIFACT_STORAGE_PROVIDER = "local";
   process.env.SILVER_ARTIFACT_STORAGE_DIR = artifactDir;
 });
 
 afterAll(async () => {
+  delete process.env.ARTIFACT_STORAGE_PROVIDER;
   delete process.env.SILVER_ARTIFACT_STORAGE_DIR;
   if (artifactDir) await rm(artifactDir, { recursive: true, force: true });
 });
@@ -57,8 +60,12 @@ describe("GET /api/report/pptx", () => {
     );
     expect(response.headers.get("Content-Disposition")).toContain("board-pack-2026-06-03.pptx");
     expect(response.headers.get("X-Artifact-Format")).toBe("pptx");
-    expect(response.headers.get("X-Artifact-Storage-Strategy")).toBe("local-object-store");
+    expect(response.headers.get("X-Artifact-Storage-Strategy")).toBe("local");
     expect(response.headers.get("X-Artifact-Created-By")).toBe("test-user");
+    expect(response.headers.get("X-Artifact-User-Source")).toBe("header-fallback");
+    expect(response.headers.get("X-Artifact-Record-Id")).toMatch(
+      /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+    );
     expect(response.headers.get("X-Artifact-Key")).toContain("board-pack-2026-06-03.pptx");
     expect(response.headers.get("X-Artifact-Url")).toContain("/api/report/artifacts/pptx/");
     expect(response.headers.get("X-Page-Count")).toBe("30");
@@ -70,7 +77,9 @@ describe("GET /api/report/pptx", () => {
     expect(artifactKey).toBeTruthy();
 
     const artifactResponse = await GET_ARTIFACT(
-      new NextRequest(`http://localhost/api/report/artifacts/${artifactKey}`),
+      new NextRequest(`http://localhost/api/report/artifacts/${artifactKey}`, {
+        headers: { "x-user-id": "test-user" },
+      }),
       { params: Promise.resolve({ key: artifactKey!.split("/") }) }
     );
     const artifactBytes = new Uint8Array(await artifactResponse.arrayBuffer());
@@ -81,6 +90,23 @@ describe("GET /api/report/pptx", () => {
     );
     expect(artifactBytes[0]).toBe(0x50);
     expect(artifactBytes[1]).toBe(0x4b);
+
+    const listResponse = await GET_ARTIFACT_LIST(
+      new NextRequest("http://localhost/api/report/artifacts?limit=5", {
+        headers: { "x-user-id": "test-user" },
+      })
+    );
+    const listPayload = await listResponse.json();
+
+    expect(listResponse.status).toBe(200);
+    expect(listPayload.success).toBe(true);
+    expect(listPayload.data.artifacts[0]).toMatchObject({
+      filename: "board-pack-2026-06-03.pptx",
+      artifactType: "pptx",
+      storageProvider: "local",
+      objectKey: artifactKey,
+      checksum: response.headers.get("X-Artifact-Checksum"),
+    });
   });
 });
 

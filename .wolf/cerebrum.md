@@ -35,6 +35,7 @@
 - **[2026-06-03] pptxgenjs route runtime:** `pptxgenjs` 类型声明里的 `ShapeType` 不等于运行时默认导出一定有该静态枚举；Next route 里用 literal shape name 更稳。`NextResponse` 返回二进制时用 `ArrayBuffer`，不要直接传 `Uint8Array`。
 - **[2026-06-03] pptxgenjs text options:** `pptxgenjs` 的 `TextPropsOptions` 不支持 `charSpace`；做高端 PPTX 字标识时用字号、字重、颜色和位置控制，不要添加未类型化文本属性。
 - **[2026-06-03] PPTX artifact export contract:** `/api/report/pptx` 应同时返回 PPTX bytes 和 artifact metadata headers（storage key、URL、checksum、template/version/pageCount）；`/report` 下载按钮只消费该稳定 contract，不直接触碰 renderer internals。真实 S3/MinIO 接入时替换 `artifact-storage.ts` provider，不改页面和 PPTX renderer。
+- **[2026-06-03] PowerShell regex via RTK:** 在 `rtk powershell -Command` 中运行 `rg -n "a|b"` 时，外层命令必须用单引号包住，否则 `|` 会被 PowerShell 当管道解析。
 
 ## Key Learnings
 
@@ -69,6 +70,7 @@
 - **Frontend Phase 1 Data Models (2026-06-01):** `frontend/src/lib/sri.ts`, `benchmark.ts`, and `insurance.ts` are additive pure builders over static JSON in `frontend/src/data/`; tests assert deterministic output and fresh returned structures so callers cannot mutate imported model data.
 - **Phase 3 Reapply Boundary (2026-06-02):** 如果当前 checkout 丢失 Phase 3 前端改动，应只重新应用 Dashboard 页面/组件层，保持 Phase 4 `pdf-generator.ts`、`ppt-generator.ts`、`report-generator.ts` 不恢复；`/report` 必须是 Dashboard 入口，`/report/[id]` 继续保留真实报告链路。
 - **Frontend ESLint CLI (2026-06-02):** Next 15 项目不要继续用 `next lint`；当前前端 `npm run lint` 应执行 `eslint .`，`eslint.config.mjs` 显式注册 `@next/next` 插件规则以避开 `eslint-config-next`/Rushstack patch 报错。
+- **Report Artifact Commercial Loop (2026-06-03):** `/api/report/pptx` 的 SaaS 化闭环在 Next server route 内完成：`artifact-storage.ts` 抽象 local/S3/MinIO provider，local 默认写对象、sidecar `.metadata.json` 和 `artifact-records.json` index；`report-auth-context.ts` 优先验证 HS256 Bearer JWT，缺少 `JWT_SECRET` 时允许 header/development fallback 但必须写入 `source`。
 - **MCP Architecture (2026-05-19):** 项目新增 MCP (Model Context Protocol) 工具系统, 三层架构:
   - `MCPClient` — JSON-RPC 2.0 通信层, 通过 stdio 子进程管理 MCP server 生命周期
   - `MCPRouter` — 路由层, 集成 timeout + retry (指数退避, tenacity) + fallback (本地 JSON) + cache (Redis)

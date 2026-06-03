@@ -35,11 +35,13 @@ mkdirSync(outputDir, { recursive: true });
 const result = spawnSync(
   office,
   ["--headless", "--convert-to", "png", "--outdir", outputDir, pptxPath],
-  { encoding: "utf8" }
+  { encoding: "utf8", timeout: 120000 }
 );
 
 if (result.status !== 0) {
-  console.error(result.stderr || result.stdout || "LibreOffice conversion failed.");
+  console.error(
+    result.error?.message || result.stderr || result.stdout || "LibreOffice conversion failed."
+  );
   process.exit(result.status || 1);
 }
 
@@ -57,6 +59,10 @@ const report = {
 };
 
 console.log(JSON.stringify(report, null, 2));
+
+if (report.diff && !report.diff.pass) {
+  process.exit(1);
+}
 
 function findOfficeBinary() {
   for (const command of ["soffice", "libreoffice"]) {
