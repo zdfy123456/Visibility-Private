@@ -7,15 +7,17 @@ export function generatePptDeck(
 ): ExportMetadata {
   return {
     format: "pptx",
-    status: "preview-only",
+    status: "server-renderer-ready",
     templateId: template.template_id,
     templateVersion: template.version,
     pageCount: data.pages.length,
-    renderer: "ts-structure-preview",
-    artifactStrategy: "No PPTX bytes are generated in Phase 4.",
+    renderer: "pptxgenjs-server-route",
+    artifactStrategy:
+      "POST the template and generated report data to /api/report/pptx to receive a PPTX file.",
     generatedAt: data.generatedAt,
+    endpoint: "/api/report/pptx",
     futureIntegration: [
-      "Map each ReportPageData item to one pptxgenjs slide after visual specifications stabilize.",
+      "Map each ReportPageData item to one pptxgenjs slide through the server route.",
       "Use shared chart data from SRI, benchmark, and insurance models to avoid presentation drift.",
       "Persist generated PPTX artifacts to object storage and keep only metadata, storage key, and checksum in the application database.",
     ],

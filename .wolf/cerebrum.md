@@ -32,6 +32,8 @@
 - **[2026-05-28] PowerShell pipeline variables via RTK:** 使用 `Where-Object { $_.ProcessId ... }` 这类 PowerShell 管道变量时，外层命令也要用单引号，否则 `$_.` 会被提前展开成 `.ProcessId` 并造成大量 `CommandNotFoundException`。
 - **[2026-06-02] Ruff auto-fix re-export caution:** 对包级 re-export 和 schema/tool 桥接模块跑 `F401` 自动修复后必须立即跑 import/pytest 验证；`app.mcp.tools.__init__` 应从 `app.mcp.schemas` 导入 schema 类型，不要依赖具体工具模块转出口。
 - **[2026-06-02] F841 cleanup in tests:** 清理测试中的未使用变量时不要按文本模式批量替换 `result = await ...`；先确认后续是否有 `result.get(...)` 断言，只有真正未使用时才改成裸 `await`。
+- **[2026-06-03] pptxgenjs route runtime:** `pptxgenjs` 类型声明里的 `ShapeType` 不等于运行时默认导出一定有该静态枚举；Next route 里用 literal shape name 更稳。`NextResponse` 返回二进制时用 `ArrayBuffer`，不要直接传 `Uint8Array`。
+- **[2026-06-03] pptxgenjs text options:** `pptxgenjs` 的 `TextPropsOptions` 不支持 `charSpace`；做高端 PPTX 字标识时用字号、字重、颜色和位置控制，不要添加未类型化文本属性。
 
 ## Key Learnings
 

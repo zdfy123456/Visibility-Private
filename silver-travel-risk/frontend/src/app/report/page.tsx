@@ -92,7 +92,7 @@ export default function ReportFrameworkPage() {
         <ExportStatus
           title="PPT 生成器"
           metadata={pptMetadata}
-          description="当前返回演示稿规划元数据，不在本阶段生成真实文件。"
+          description="当前已具备服务端 PPTX renderer 入口，使用 pptxgenjs 按目录页生成演示稿。"
         />
         <div className="rounded-lg border bg-white p-4 shadow-sm">
           <h2 className="text-base font-semibold text-slate-950">未来接入路径</h2>
@@ -170,12 +170,16 @@ function Field({ label, value }: { label: string; value: string }) {
 function translateReportValue(value: string): string {
   const dictionary: Record<string, string> = {
     "preview-only": "结构预览",
+    "server-renderer-ready": "服务端导出就绪",
     pdf: "PDF",
     pptx: "PPTX",
     "ts-structure-preview": "前端结构预览",
+    "pptxgenjs-server-route": "pptxgenjs 服务端渲染",
     "No PDF bytes are generated on the TypeScript side in Phase 4.":
       "Phase 4 TS 侧不生成 PDF 字节。",
     "No PPTX bytes are generated in Phase 4.": "Phase 4 不生成 PPTX 字节。",
+    "POST the template and generated report data to /api/report/pptx to receive a PPTX file.":
+      "POST 模板和报告数据到 /api/report/pptx，可获得 PPTX 文件。",
   };
 
   return dictionary[value] ?? value;
@@ -204,6 +208,7 @@ function ExportStatus({
       <dl className="mt-4 grid gap-2 text-sm text-slate-700">
         <Field label="渲染方式" value={translateReportValue(metadata.renderer)} />
         <Field label="产物策略" value={translateReportValue(metadata.artifactStrategy)} />
+        {metadata.endpoint && <Field label="服务端入口" value={metadata.endpoint} />}
       </dl>
     </div>
   );

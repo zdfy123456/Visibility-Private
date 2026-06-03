@@ -1154,7 +1154,12 @@
 - `insurance/page.tsx` — Phase 3 Insurance Dashboard 静态入口页，展示保险责任暴露矩阵和相对风险指数. (~650 tok)
 - `investor/page.tsx` — Phase 3 Investor Dashboard 静态入口页，展示投资人视角风险质量和增长/赔付暴露. (~600 tok)
 - `layout.tsx` — metadata (~562 tok)
-- `report/page.tsx` — Phase 3 报告前置 Dashboard 入口页，只展示风险情报看板，不生成 PDF/PPT，不替代 `/report/[id]`. (~360 tok)
+- `report/page.tsx` — Phase 4 报告框架预览页，展示 30 页咨询报告目录、PDF/PPT 导出状态和未来接入路径，不替代 `/report/[id]` 真实报告页. (~1500 tok)
+
+## silver-travel-risk/frontend/src/app/api/report/pptx/
+
+- `route.ts` — Phase 4 PPTX 服务端导出 API；POST 接收 report template + generated report data，GET 生成可直接浏览器下载的 Phase 4 示例 PPTX。内置 executive advisory theme tokens 和 cover/summary/scorecard/matrix/heatmap/timeline/checklist/benchmark/appendix renderer helpers，并返回 artifact metadata headers. (~7200 tok)
+- `route.test.ts` — Phase 4 PPTX route handler 测试，验证有效 payload 返回 PPTX/ZIP 字节并拒绝无效 payload. (~600 tok)
 
 ## silver-travel-risk/frontend/src/features/report/
 
@@ -1229,6 +1234,7 @@
 
 - `benchmark.test.ts` — Phase 1 benchmark JSON import and pure builder stability tests. (~450 tok)
 - `insurance.test.ts` — Phase 1 insurance JSON import, deterministic severity and fresh-return tests. (~480 tok)
+- `ppt-generator.test.ts` — Phase 4 PPT generator metadata contract test，验证 server renderer endpoint 和 pageCount. (~320 tok)
 - `sri.test.ts` — Phase 1 SRI JSON import, heatmap band and fresh-return stability tests. (~650 tok)
 
 ## silver-travel-risk/frontend/src/services/

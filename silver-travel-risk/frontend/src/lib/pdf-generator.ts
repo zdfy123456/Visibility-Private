@@ -2,7 +2,7 @@ import type { GeneratedReportData, ReportTemplate } from "@/lib/report-generator
 
 export interface ExportMetadata {
   format: "pdf" | "pptx";
-  status: "preview-only";
+  status: "preview-only" | "server-renderer-ready";
   templateId: string;
   templateVersion: string;
   pageCount: number;
@@ -10,6 +10,7 @@ export interface ExportMetadata {
   artifactStrategy: string;
   generatedAt: string;
   futureIntegration: string[];
+  endpoint?: string;
 }
 
 export function generatePdfReport(
