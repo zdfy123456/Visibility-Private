@@ -4,6 +4,7 @@ import { generatePdfReport } from "@/lib/pdf-generator";
 import { generatePptDeck } from "@/lib/ppt-generator";
 import { generateReportData, reportTemplate } from "@/lib/report-generator";
 import { buildSRIProfile } from "@/lib/sri";
+import ReportPptExportButton from "./ReportPptExportButton";
 
 const dimensionScores = {
   physical: 72,
@@ -99,10 +100,12 @@ export default function ReportFrameworkPage() {
           <ul className="mt-3 space-y-2 text-sm leading-6 text-slate-600">
             <li>pptxgenjs：将每个报告页映射为一页演示页。</li>
             <li>服务端 PDF renderer：定稿后统一生成 30 页版式。</li>
-            <li>对象存储：保存导出文件，数据库只存 metadata、storage key 和 checksum。</li>
+            <li>Artifact storage：保存导出文件，并返回 URL、storage key 和 checksum。</li>
           </ul>
         </div>
       </section>
+
+      <ReportPptExportButton templateVersion={reportTemplate.version} />
 
       <section className="space-y-3">
         <div>
@@ -180,6 +183,8 @@ function translateReportValue(value: string): string {
     "No PPTX bytes are generated in Phase 4.": "Phase 4 不生成 PPTX 字节。",
     "POST the template and generated report data to /api/report/pptx to receive a PPTX file.":
       "POST 模板和报告数据到 /api/report/pptx，可获得 PPTX 文件。",
+    "POST the template and generated report data to /api/report/pptx to receive a PPTX file and persisted artifact metadata.":
+      "POST 模板和报告数据到 /api/report/pptx，可获得 PPTX 文件和 artifact metadata。",
   };
 
   return dictionary[value] ?? value;

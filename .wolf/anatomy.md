@@ -1134,6 +1134,7 @@
 ## silver-travel-risk/frontend/
 
 - `Dockerfile.prod` — ── 银发行程风险裁判系统 — 前端生产镜像 ────────────────── (~256 tok)
+- `package.json` — 前端脚本与依赖；包含 `visual:pptx` 可选 PPTX slide PNG 视觉回归入口. (~500 tok)
 - `vitest.config.ts` — /*.{test,spec}.{ts,tsx}"], (~436 tok)
 
 ## silver-travel-risk/frontend/e2e/
@@ -1154,12 +1155,17 @@
 - `insurance/page.tsx` — Phase 3 Insurance Dashboard 静态入口页，展示保险责任暴露矩阵和相对风险指数. (~650 tok)
 - `investor/page.tsx` — Phase 3 Investor Dashboard 静态入口页，展示投资人视角风险质量和增长/赔付暴露. (~600 tok)
 - `layout.tsx` — metadata (~562 tok)
-- `report/page.tsx` — Phase 4 报告框架预览页，展示 30 页咨询报告目录、PDF/PPT 导出状态和未来接入路径，不替代 `/report/[id]` 真实报告页. (~1500 tok)
+- `report/page.tsx` — Phase 4 报告框架预览页，展示 30 页咨询报告目录、PDF/PPT 导出状态、导出 PPT 按钮和未来接入路径，不替代 `/report/[id]` 真实报告页. (~1700 tok)
+- `report/ReportPptExportButton.tsx` — `/report` 客户端 PPTX 导出控件；支持文件名定制、生成中/完成 toast、blob 下载和 artifact URL 展示. (~900 tok)
+
+## silver-travel-risk/frontend/src/app/api/report/artifacts/[...key]/
+
+- `route.ts` — 报告 artifact 回放下载 API；按 storage key 读取本地对象存储中的 PPTX bytes 和 metadata，并返回原文件名/checksum/template/pageCount headers. (~600 tok)
 
 ## silver-travel-risk/frontend/src/app/api/report/pptx/
 
-- `route.ts` — Phase 4 PPTX 服务端导出 API；POST 接收 report template + generated report data，GET 生成可直接浏览器下载的 Phase 4 示例 PPTX。内置 executive advisory theme tokens 和 cover/summary/scorecard/matrix/heatmap/timeline/checklist/benchmark/appendix renderer helpers，并返回 artifact metadata headers. (~7200 tok)
-- `route.test.ts` — Phase 4 PPTX route handler 测试，验证有效 payload 返回 PPTX/ZIP 字节并拒绝无效 payload. (~600 tok)
+- `route.ts` — Phase 4 PPTX 服务端导出 API；POST 接收 report template + generated report data，GET 支持可定制文件名的浏览器下载。内置 executive advisory theme tokens 和 cover/summary/scorecard/matrix/heatmap/timeline/checklist/benchmark/appendix renderer helpers，并持久化 artifact、返回 storage key/URL/checksum/metadata headers. (~7600 tok)
+- `route.test.ts` — Phase 4 PPTX route handler 测试，验证有效 payload 返回 PPTX/ZIP 字节、artifact headers 和回放 URL，并拒绝无效 payload. (~900 tok)
 
 ## silver-travel-risk/frontend/src/features/report/
 
@@ -1224,11 +1230,16 @@
 ## silver-travel-risk/frontend/src/lib/
 
 - `api.ts` — API client：上传、线路、评估、报告、PDF 导出和 Dashboard summary. (~2300 tok)
+- `artifact-storage.ts` — 前端服务端报告 artifact 存储 helper；默认写入本地对象存储目录，生成 storage key、URL、metadata JSON，并支持后续替换 S3/MinIO provider. (~1000 tok)
 - `benchmark.ts` — Phase 1 pure benchmark model builder: imports benchmark JSON and returns fresh `Benchmarking` structures with computed readiness averages. (~700 tok)
 - `insurance.ts` — Phase 1 pure insurance-liability model builder: imports exposure JSON and derives deterministic severity from typed route risk inputs. (~850 tok)
 - `sri.ts` — Phase 1 pure SRI model builder: imports baseline JSON and returns stable `SRIProfile` heatmap, baseline and agency comparison structures. (~2600 tok)
 - `types.ts` — Exports RiskLevel, ProcessingStatus, UploadStatus, Itinerary, SRIProfile, DashboardSummary + more. (~3200 tok)
 - `useAgentEvents.ts` — 流水线步骤定义 (~2083 tok)
+
+## silver-travel-risk/frontend/scripts/
+
+- `pptx-visual-regression.mjs` — 可选 PPTX slide PNG 视觉回归脚本；存在 LibreOffice/soffice 时导出 PNG 并可与 baseline hash 对比，缺少渲染器时 exit 0 skipped. (~900 tok)
 
 ## silver-travel-risk/frontend/src/lib/__tests__/
 

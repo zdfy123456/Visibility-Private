@@ -13,13 +13,13 @@ export function generatePptDeck(
     pageCount: data.pages.length,
     renderer: "pptxgenjs-server-route",
     artifactStrategy:
-      "POST the template and generated report data to /api/report/pptx to receive a PPTX file.",
+      "POST the template and generated report data to /api/report/pptx to receive a PPTX file and persisted artifact metadata.",
     generatedAt: data.generatedAt,
     endpoint: "/api/report/pptx",
     futureIntegration: [
       "Map each ReportPageData item to one pptxgenjs slide through the server route.",
       "Use shared chart data from SRI, benchmark, and insurance models to avoid presentation drift.",
-      "Persist generated PPTX artifacts to object storage and keep only metadata, storage key, and checksum in the application database.",
+      "Persist generated PPTX artifacts through the configured artifact storage provider and return storage key, URL, checksum, and template metadata in response headers.",
     ],
   };
 }

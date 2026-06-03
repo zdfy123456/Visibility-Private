@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 import PptxGenJS from "pptxgenjs";
 import { buildBenchmarking } from "@/lib/benchmark";
 import { buildInsuranceLiability } from "@/lib/insurance";
+import { sanitizeFilename, saveReportArtifact } from "@/lib/artifact-storage";
 import {
   generateReportData,
   reportTemplate,
@@ -19,6 +20,7 @@ interface PptxExportPayload {
   template: ReportTemplate;
   data: GeneratedReportData;
   filename?: string;
+  createdBy?: string;
 }
 
 interface SlideContext {
@@ -81,9 +83,12 @@ const SHAPE = {
   ellipse: "ellipse",
 } as const;
 
-export async function GET() {
+export async function GET(request: NextRequest) {
   try {
-    return await buildPptxResponse(buildPreviewPayload());
+    const url = new URL(request.url);
+    return await buildPptxResponse(
+      buildPreviewPayload(url.searchParams.get("filename"), getRequestUser(request))
+    );
   } catch (error) {
     const message = error instanceof Error ? error.message : "PPTX generation failed";
     return NextResponse.json({ error: message }, { status: 500 });
@@ -97,7 +102,10 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Invalid PPT export payload" }, { status: 400 });
     }
 
-    return await buildPptxResponse(payload);
+    return await buildPptxResponse({
+      ...payload,
+      createdBy: payload.createdBy || getRequestUser(request),
+    });
   } catch (error) {
     const message = error instanceof Error ? error.message : "PPTX generation failed";
     return NextResponse.json({ error: message }, { status: 500 });
@@ -110,6 +118,22 @@ async function buildPptxResponse(payload: PptxExportPayload) {
   new Uint8Array(body).set(bytes);
   const filename = sanitizeFilename(payload.filename || `${payload.template.template_id}.pptx`);
   const checksum = createHash("sha256").update(Buffer.from(bytes)).digest("hex");
+  const createdAt = new Date().toISOString();
+  const artifact = await saveReportArtifact({
+    bytes,
+    filename,
+    metadata: {
+      artifactFormat: "pptx",
+      checksum,
+      contentType: "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+      createdAt,
+      createdBy: payload.createdBy || "report-preview",
+      filename,
+      pageCount: payload.data.pages.length,
+      templateId: payload.template.template_id,
+      templateVersion: payload.template.version,
+    },
+  });
 
   return new NextResponse(body, {
     headers: {
@@ -117,7 +141,12 @@ async function buildPptxResponse(payload: PptxExportPayload) {
       "Content-Disposition": `attachment; filename="${filename}"`,
       "X-Artifact-Format": "pptx",
       "X-Artifact-Checksum": checksum,
-      "X-Artifact-Storage-Strategy": "direct-download-now/object-storage-later",
+      "X-Artifact-Storage-Strategy": artifact.provider,
+      "X-Artifact-Key": artifact.key,
+      "X-Artifact-Url": artifact.url,
+      "X-Artifact-Path": artifact.path,
+      "X-Artifact-Created-At": createdAt,
+      "X-Artifact-Created-By": payload.createdBy || "report-preview",
       "X-Template-Id": payload.template.template_id,
       "X-Template-Version": payload.template.version,
       "X-Page-Count": String(payload.data.pages.length),
@@ -139,10 +168,14 @@ function parsePayload(value: unknown): PptxExportPayload | null {
     template: template as unknown as ReportTemplate,
     data: data as unknown as GeneratedReportData,
     filename: typeof value.filename === "string" ? value.filename : undefined,
+    createdBy: typeof value.createdBy === "string" ? value.createdBy : undefined,
   };
 }
 
-function buildPreviewPayload(): PptxExportPayload {
+function buildPreviewPayload(
+  filename?: string | null,
+  createdBy = "report-preview"
+): PptxExportPayload {
   const dimensionScores = {
     physical: 72,
     medical: 61,
@@ -177,7 +210,12 @@ function buildPreviewPayload(): PptxExportPayload {
   return {
     template: reportTemplate,
     data,
-    filename: "phase-4-report-preview.pptx",
+    filename:
+      filename ||
+      `silvershield-executive-advisory-${reportTemplate.version}-${new Date()
+        .toISOString()
+        .slice(0, 10)}.pptx`,
+    createdBy,
   };
 }
 
@@ -1621,9 +1659,13 @@ function trimText(value: string, maxLength: number) {
   return `${value.slice(0, maxLength - 1)}…`;
 }
 
-function sanitizeFilename(filename: string) {
-  const safe = filename.replace(/[\\/:*?"<>|]+/g, "-").trim();
-  return safe.toLowerCase().endsWith(".pptx") ? safe : `${safe}.pptx`;
+function getRequestUser(request: NextRequest) {
+  return (
+    request.headers.get("x-user-id") ||
+    request.headers.get("x-agency-id") ||
+    request.headers.get("x-forwarded-user") ||
+    "report-preview"
+  );
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {

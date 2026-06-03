@@ -34,6 +34,7 @@
 - **[2026-06-02] F841 cleanup in tests:** 清理测试中的未使用变量时不要按文本模式批量替换 `result = await ...`；先确认后续是否有 `result.get(...)` 断言，只有真正未使用时才改成裸 `await`。
 - **[2026-06-03] pptxgenjs route runtime:** `pptxgenjs` 类型声明里的 `ShapeType` 不等于运行时默认导出一定有该静态枚举；Next route 里用 literal shape name 更稳。`NextResponse` 返回二进制时用 `ArrayBuffer`，不要直接传 `Uint8Array`。
 - **[2026-06-03] pptxgenjs text options:** `pptxgenjs` 的 `TextPropsOptions` 不支持 `charSpace`；做高端 PPTX 字标识时用字号、字重、颜色和位置控制，不要添加未类型化文本属性。
+- **[2026-06-03] PPTX artifact export contract:** `/api/report/pptx` 应同时返回 PPTX bytes 和 artifact metadata headers（storage key、URL、checksum、template/version/pageCount）；`/report` 下载按钮只消费该稳定 contract，不直接触碰 renderer internals。真实 S3/MinIO 接入时替换 `artifact-storage.ts` provider，不改页面和 PPTX renderer。
 
 ## Key Learnings
 
