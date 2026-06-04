@@ -42,6 +42,8 @@
 - **[2026-06-04] Recharts jsdom sizing:** To avoid false chart warnings in Vitest, `src/tests/setup.ts` should provide stable `ResizeObserver`, `offsetWidth/Height`, `clientWidth/Height`, and `getBoundingClientRect` values. This belongs in test setup, not production chart code.
 - **[2026-06-04] Real artifact storage E2E gate:** `npm run artifacts:e2e:s3` must require `ARTIFACT_E2E_ENABLED=true` before touching real object storage. Missing credentials should report `status=skipped` plus env presence, while enabled failures should be categorized without printing secrets.
 - **[2026-06-04] PPTX visual modes:** `visual:pptx` supports `smoke`, `baseline`, and `strict`. Smoke may skip without LibreOffice; baseline/strict must fail without soffice, and strict must fail if no PNG baseline exists.
+- **[2026-06-04] LibreOffice Windows CLI env flag:** LibreOffice user profile isolation must use `-env:UserInstallation=file:///...` with a single dash. `--env:UserInstallation=...` prints CLI usage and fails conversion.
+- **[2026-06-04] Windows PPTX visual conversion:** Prefer `soffice.com` over `soffice.exe` for script-driven Windows runs, use a temporary LibreOffice profile, and enforce a watchdog that kills the process tree on timeout. This prevents hung visual checks from leaving stale soffice processes.
 
 ## Key Learnings
 
@@ -81,6 +83,7 @@
 - **Phase 6 Verification Baseline (2026-06-04):** `007_align_model_schema` aligns SQLAlchemy metadata and Alembic history for `pii_audit_logs`, RAG vector dims, timestamp nullability, comments and artifact indexes; after this, `alembic check` on the disposable pgvector DB should return `No new upgrade operations detected.`.
 - **Phase 6 Follow-up Closure (2026-06-04):** Local MinIO E2E now covers S3-compatible artifact upload without cloud credentials. `visual:pptx` supports `SOFFICE_PATH` and common Windows LibreOffice paths, but this workstation still needs an elevated or manually completed LibreOffice install before visual conversion can run locally.
 - **Phase 7 Verification Design (2026-06-04):** Baseline PNGs are not generated or committed from this Windows workstation because LibreOffice is missing and `outputs/` is ignored. CI should run smoke by default, switch to strict only when `frontend/test-baselines/pptx-visual/` contains reviewed PNGs, and upload output/diff artifacts for review.
+- **Phase 7 Local Verification (2026-06-04):** Standard `npm run artifacts:e2e:s3` can target local MinIO by loading ignored `.env.local` files from `silver-travel-risk/.env.local` and `silver-travel-risk/frontend/.env.local`; shell env keeps precedence. On this workstation LibreOffice exists at the Windows default install path, and `visual:pptx` smoke/baseline/strict can generate and compare the current single PNG output.
 - **MCP Architecture (2026-05-19):** 项目新增 MCP (Model Context Protocol) 工具系统, 三层架构:
   - `MCPClient` — JSON-RPC 2.0 通信层, 通过 stdio 子进程管理 MCP server 生命周期
   - `MCPRouter` — 路由层, 集成 timeout + retry (指数退避, tenacity) + fallback (本地 JSON) + cache (Redis)

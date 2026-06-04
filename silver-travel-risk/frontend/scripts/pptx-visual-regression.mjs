@@ -2,14 +2,17 @@ import { createHash } from "node:crypto";
 import {
   copyFileSync,
   existsSync,
+  mkdtempSync,
   mkdirSync,
   readdirSync,
   readFileSync,
   rmSync,
   writeFileSync,
 } from "node:fs";
+import { tmpdir } from "node:os";
 import { extname, join, resolve } from "node:path";
-import { spawnSync } from "node:child_process";
+import { pathToFileURL } from "node:url";
+import { spawn, spawnSync } from "node:child_process";
 
 const mode = normalizeMode(process.env.PPTX_VISUAL_MODE || "smoke");
 const pptxPath = resolve(process.env.PPTX_VISUAL_INPUT || process.argv[2] || "../outputs/phase4-report-preview.pptx");
@@ -65,11 +68,21 @@ rmSync(outputDir, { recursive: true, force: true });
 mkdirSync(outputDir, { recursive: true });
 if (mode === "strict") rmSync(diffDir, { recursive: true, force: true });
 
-const result = spawnSync(
-  office,
-  ["--headless", "--convert-to", "png", "--outdir", outputDir, pptxPath],
-  { encoding: "utf8", timeout: 120000 }
-);
+const officeProfileDir = mkdtempSync(join(tmpdir(), "silver-risk-soffice-"));
+const result = await runOfficeConversion(office, [
+    "--headless",
+    "--nologo",
+    "--nodefault",
+    "--nofirststartwizard",
+    "--nolockcheck",
+    `-env:UserInstallation=${pathToFileURL(officeProfileDir).href}`,
+    "--convert-to",
+    "png",
+    "--outdir",
+    outputDir,
+    pptxPath,
+  ]);
+rmSync(officeProfileDir, { recursive: true, force: true });
 
 if (result.status !== 0) {
   console.error(
@@ -137,9 +150,12 @@ function findOfficeBinary() {
   }
 
   for (const candidate of [
+    "C:\\Program Files\\LibreOffice\\program\\soffice.com",
     "C:\\Program Files\\LibreOffice\\program\\soffice.exe",
+    "C:\\Program Files (x86)\\LibreOffice\\program\\soffice.com",
     "C:\\Program Files (x86)\\LibreOffice\\program\\soffice.exe",
     "/Applications/LibreOffice.app/Contents/MacOS/soffice",
+    "soffice.com",
     "soffice",
     "libreoffice",
   ]) {
@@ -152,6 +168,63 @@ function findOfficeBinary() {
 function works(command) {
   const probe = spawnSync(command, ["--version"], { encoding: "utf8" });
   return probe.status === 0;
+}
+
+function runOfficeConversion(command, args) {
+  const timeoutMs = 120000;
+  return new Promise((resolveResult) => {
+    const child = spawn(command, args, {
+      windowsHide: true,
+      stdio: ["ignore", "pipe", "pipe"],
+    });
+    let stdout = "";
+    let stderr = "";
+    let settled = false;
+
+    child.stdout.on("data", (chunk) => {
+      stdout += chunk.toString();
+    });
+    child.stderr.on("data", (chunk) => {
+      stderr += chunk.toString();
+    });
+    child.on("error", (error) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      resolveResult({ status: 1, stdout, stderr, error });
+    });
+    child.on("close", (status) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      resolveResult({ status: status ?? 0, stdout, stderr });
+    });
+
+    const timer = setTimeout(() => {
+      if (settled) return;
+      settled = true;
+      killProcessTree(child.pid);
+      resolveResult({
+        status: 1,
+        stdout,
+        stderr,
+        error: new Error(`LibreOffice conversion timed out after ${timeoutMs}ms.`),
+      });
+    }, timeoutMs);
+  });
+}
+
+function killProcessTree(pid) {
+  if (!pid) return;
+  if (process.platform === "win32") {
+    spawnSync("taskkill", ["/PID", String(pid), "/T", "/F"], { stdio: "ignore" });
+    return;
+  }
+  try {
+    process.kill(pid, "SIGKILL");
+  } catch {
+    // Process already exited.
+  }
 }
 
 function listPng(dir) {

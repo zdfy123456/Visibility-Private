@@ -109,6 +109,40 @@ rtk npm run artifacts:e2e:minio:local
 - `ARTIFACT_STORAGE_BUCKET`，默认 `silver-risk-artifacts-e2e`
 - `ARTIFACT_E2E_KEEP_MINIO=true`，测试后保留 MinIO 容器便于手动排查
 
+如需让标准命令 `npm run artifacts:e2e:s3` 直接打到本地 MinIO，可复用 `docker-compose.test.yml` 并绑定推荐端口 `9000/9001`：
+
+```powershell
+cd G:\银发AI项目\silver-travel-risk
+rtk powershell -NoProfile -Command '$env:TEST_MINIO_PORT="9000"; $env:TEST_MINIO_CONSOLE_PORT="9001"; $env:MINIO_ROOT_USER="minioadmin"; $env:MINIO_ROOT_PASSWORD="minioadmin"; $env:ARTIFACT_STORAGE_BUCKET="silvershield-artifacts"; docker compose -f docker-compose.test.yml up -d minio-test; docker compose -f docker-compose.test.yml run --rm minio-create-bucket'
+```
+
+MinIO console: `http://localhost:9001`
+
+在 `silver-travel-risk/frontend/.env.local` 写入本地配置。该文件已被 `.gitignore` 忽略，不应提交：
+
+```dotenv
+ARTIFACT_STORAGE_PROVIDER=minio
+ARTIFACT_STORAGE_BUCKET=silvershield-artifacts
+ARTIFACT_STORAGE_REGION=us-east-1
+ARTIFACT_STORAGE_ENDPOINT=http://localhost:9000
+ARTIFACT_STORAGE_ACCESS_KEY_ID=minioadmin
+ARTIFACT_STORAGE_SECRET_ACCESS_KEY=minioadmin
+ARTIFACT_STORAGE_FORCE_PATH_STYLE=true
+ARTIFACT_STORAGE_PUBLIC_BASE_URL=http://localhost:9000/silvershield-artifacts
+ARTIFACT_E2E_ENABLED=true
+ARTIFACT_E2E_CLEANUP=true
+ARTIFACT_E2E_OBJECT_PREFIX=e2e/local
+```
+
+然后运行：
+
+```powershell
+cd G:\银发AI项目\silver-travel-risk\frontend
+rtk npm run artifacts:e2e:s3
+```
+
+`artifacts:e2e:s3` 会读取 `silver-travel-risk/.env.local` 和 `silver-travel-risk/frontend/.env.local`；shell 环境变量优先级更高。
+
 ## PostgreSQL / pgvector 测试库
 
 生产级 migration 验证使用隔离测试库，不复用本地开发库或生产库。项目提供 `docker-compose.test.yml`，使用 `pgvector/pgvector:pg15`，默认映射到本机 `55433`，数据目录使用 `tmpfs`，容器销毁后不保留测试数据。
@@ -195,6 +229,7 @@ rtk npm run visual:pptx
 - 将当前导出的 PNG 写入 baseline 目录。
 - 找不到 LibreOffice 时失败。
 - 适合在 CI 等价环境中生成基线后人工审查。
+- 当前 Windows LibreOffice 批量转换会输出一个汇总 PNG 文件；如果需要逐页 PNG baseline，后续应改用更细粒度的 slide export 管线。
 
 `PPTX_VISUAL_MODE=strict`：
 

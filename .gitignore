@@ -10,6 +10,8 @@ Thumbs.db
 
 # Local automation artifacts
 .playwright-mcp/
+.env.local
+*.env.local
 risk-workbench-home.png
 silver-risk-workbench-desktop.png
 silver-risk-workbench-mobile.png

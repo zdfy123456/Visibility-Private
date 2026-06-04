@@ -2347,5 +2347,26 @@
                          ],
         "occurrences":  1,
         "last_seen":  "2026-06-04T15:02:00+08:00"
+    },
+    {
+        "id":  "bug-127",
+        "timestamp":  "2026-06-04T15:49:00+08:00",
+        "error_message":  "PPTX visual smoke timed out on Windows LibreOffice conversion, then failed with LibreOffice CLI usage after adding --env:UserInstallation.",
+        "file":  "silver-travel-risk/frontend/scripts/pptx-visual-regression.mjs",
+        "root_cause":  "Windows soffice.exe conversion can hang when reusing the default user profile, and LibreOffice expects the user profile override as -env:UserInstallation with a single dash rather than --env.",
+        "fix":  "Switched visual conversion to async spawn with a 120s watchdog, killed the process tree on timeout, preferred soffice.com, created an isolated temp user profile, and used -env:UserInstallation=file:///... before conversion.",
+        "tags":  [
+                     "phase7",
+                     "visual-regression",
+                     "libreoffice",
+                     "windows",
+                     "pptx"
+                 ],
+        "related_bugs":  [
+                             "bug-125",
+                             "bug-126"
+                         ],
+        "occurrences":  1,
+        "last_seen":  "2026-06-04T15:49:00+08:00"
     }
 ]

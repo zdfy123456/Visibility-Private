@@ -1,4 +1,7 @@
 import { createHash } from "node:crypto";
+import { existsSync, readFileSync } from "node:fs";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import {
   DeleteObjectCommand,
   GetObjectCommand,
@@ -7,6 +10,8 @@ import {
   S3Client,
 } from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
+
+loadLocalEnvFiles();
 
 const env = process.env;
 const strict = parseBoolean(env.ARTIFACT_E2E_STRICT) === true;
@@ -272,4 +277,37 @@ function normalizePrefix(value) {
 function parseBoolean(value) {
   if (value == null || value === "") return undefined;
   return ["1", "true", "yes", "on"].includes(value.toLowerCase());
+}
+
+function loadLocalEnvFiles() {
+  const scriptDir = dirname(fileURLToPath(import.meta.url));
+  const frontendDir = resolve(scriptDir, "..");
+  const projectDir = resolve(frontendDir, "..");
+  for (const filePath of [join(projectDir, ".env.local"), join(frontendDir, ".env.local")]) {
+    loadEnvFile(filePath);
+  }
+}
+
+function loadEnvFile(filePath) {
+  if (!existsSync(filePath)) return;
+  for (const line of readFileSync(filePath, "utf8").split(/\r?\n/)) {
+    const trimmed = line.trim();
+    if (!trimmed || trimmed.startsWith("#")) continue;
+    const equals = trimmed.indexOf("=");
+    if (equals <= 0) continue;
+    const key = trimmed.slice(0, equals).trim();
+    const rawValue = trimmed.slice(equals + 1).trim();
+    if (process.env[key] != null) continue;
+    process.env[key] = unquote(rawValue);
+  }
+}
+
+function unquote(value) {
+  if (
+    (value.startsWith('"') && value.endsWith('"')) ||
+    (value.startsWith("'") && value.endsWith("'"))
+  ) {
+    return value.slice(1, -1);
+  }
+  return value;
 }

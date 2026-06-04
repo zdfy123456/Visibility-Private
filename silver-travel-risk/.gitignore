@@ -13,6 +13,8 @@ out/
 
 # Docker
 .env
+.env.local
+*.env.local
 
 # IDE
 .vscode/
