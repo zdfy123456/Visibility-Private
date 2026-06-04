@@ -2283,5 +2283,27 @@
                          ],
         "occurrences":  1,
         "last_seen":  "2026-06-04T12:40:00+08:00"
+    },
+    {
+        "id":  "bug-124",
+        "timestamp":  "2026-06-04T13:05:00+08:00",
+        "error_message":  "Phase 6 alembic check detected model/migration drift and frontend full Vitest/typecheck had stale test expectations.",
+        "file":  "verification commands",
+        "root_cause":  "SQLAlchemy models had evolved past migrations for audit logs, RAG vector dimensions, nullability, comments and indexes; frontend tests still assumed absolute backend URLs and stale benchmark fixtures.",
+        "fix":  "Added disposable pgvector test DB, created 007_align_model_schema, aligned model declarations, switched service MSW handlers to same-origin compatible patterns, updated benchmark assertions and fixed strict test typings.",
+        "tags":  [
+                     "phase6",
+                     "alembic",
+                     "pgvector",
+                     "vitest",
+                     "typescript",
+                     "artifacts"
+                 ],
+        "related_bugs":  [
+                             "bug-122",
+                             "bug-123"
+                         ],
+        "occurrences":  1,
+        "last_seen":  "2026-06-04T13:05:00+08:00"
     }
 ]

@@ -3,7 +3,7 @@ import { AssessmentService } from "@/services/assessment.service";
 import { server } from "@/tests/mocks/server";
 import { http, HttpResponse } from "msw";
 
-const API = "http://localhost:8000";
+const API = "*";
 
 describe("AssessmentService", () => {
   let service: AssessmentService;

@@ -36,7 +36,7 @@ class RiskReport(Base):
     fix_suggestions: Mapped[dict | None] = mapped_column(JSONB)
     summary_text: Mapped[str | None] = mapped_column(Text)
     created_at: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True), server_default=func.now()
+        DateTime(timezone=True), nullable=False, server_default=func.now()
     )
 
     itinerary: Mapped["Itinerary"] = relationship(

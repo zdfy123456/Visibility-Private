@@ -7,7 +7,6 @@ import {
   listItineraries,
   deleteItinerary,
 } from "@/lib/api";
-import type { RiskApiClient } from "@/lib/api";
 import { createMockFile } from "@/tests/utils/mock-data";
 import { server } from "@/tests/mocks/server";
 import { http, HttpResponse } from "msw";

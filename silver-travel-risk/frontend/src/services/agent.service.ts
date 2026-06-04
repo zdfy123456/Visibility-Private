@@ -1,5 +1,5 @@
 import { apiClient } from "@/lib/api";
-import type { AgentTrace, AgentPipelineStep, AgentStepStatus, AssessmentResult } from "@/lib/types";
+import type { AgentTrace, AgentPipelineStep, AgentStepStatus } from "@/lib/types";
 
 export type ServiceResult<T> = { ok: true; data: T } | { ok: false; error: string };
 
@@ -51,7 +51,6 @@ export class AgentService {
     }
 
     const itinerary = itineraryRes.data;
-    const now = new Date().toISOString();
     const steps = this.deriveStepsFromStatus(itinerary.status);
 
     return {

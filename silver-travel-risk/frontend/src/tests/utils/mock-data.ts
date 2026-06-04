@@ -6,7 +6,6 @@ import type {
   KillRule,
   StackingRisk,
   DimensionScores,
-  RiskReport,
   ReportData,
   UploadResult,
   UploadAndAssessResult,

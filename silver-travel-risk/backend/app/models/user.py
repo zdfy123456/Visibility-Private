@@ -21,5 +21,5 @@ class User(Base):
     role: Mapped[str] = mapped_column(String(20), default="user")
     agency_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), nullable=True, index=True)
     created_at: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True), server_default=func.now()
+        DateTime(timezone=True), nullable=False, server_default=func.now()
     )

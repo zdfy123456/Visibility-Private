@@ -36,6 +36,8 @@
 - **[2026-06-03] pptxgenjs text options:** `pptxgenjs` 的 `TextPropsOptions` 不支持 `charSpace`；做高端 PPTX 字标识时用字号、字重、颜色和位置控制，不要添加未类型化文本属性。
 - **[2026-06-03] PPTX artifact export contract:** `/api/report/pptx` 应同时返回 PPTX bytes 和 artifact metadata headers（storage key、URL、checksum、template/version/pageCount）；`/report` 下载按钮只消费该稳定 contract，不直接触碰 renderer internals。真实 S3/MinIO 接入时替换 `artifact-storage.ts` provider，不改页面和 PPTX renderer。
 - **[2026-06-03] PowerShell regex via RTK:** 在 `rtk powershell -Command` 中运行 `rg -n "a|b"` 时，外层命令必须用单引号包住，否则 `|` 会被 PowerShell 当管道解析。
+- **[2026-06-04] Disposable Alembic verification DB:** Production migration verification should use `silver-travel-risk/docker-compose.test.yml` with `pgvector/pgvector:pg15` on `TEST_POSTGRES_PORT=55433`, not the persistent local development database. Recreate the tmpfs-backed service before final Alembic checks to prove the current head upgrades from an empty database.
+- **[2026-06-04] Same-origin MSW handlers:** Frontend service tests should use MSW handlers with `const API = "*"` / `*/api/...` patterns because the browser client defaults to same-origin `/api`; hardcoding `http://localhost:8000` makes valid same-origin client behavior look like failed tests.
 
 ## Key Learnings
 
@@ -72,6 +74,7 @@
 - **Frontend ESLint CLI (2026-06-02):** Next 15 项目不要继续用 `next lint`；当前前端 `npm run lint` 应执行 `eslint .`，`eslint.config.mjs` 显式注册 `@next/next` 插件规则以避开 `eslint-config-next`/Rushstack patch 报错。
 - **Report Artifact Commercial Loop (2026-06-03):** `/api/report/pptx` 的 SaaS 化闭环在 Next server route 内完成：`artifact-storage.ts` 抽象 local/S3/MinIO provider，local 默认写对象、sidecar `.metadata.json` 和 `artifact-records.json` index；`report-auth-context.ts` 优先验证 HS256 Bearer JWT，缺少 `JWT_SECRET` 时允许 header/development fallback 但必须写入 `source`。
 - **Production Artifact Persistence (2026-06-04):** Phase 5 将 artifact metadata 升级为后端 `report_artifacts` 表和 `/api/report-artifacts`、`/api/reports/{report_id}/artifacts`、`/api/report-artifacts/{id}/download` API；Next 的 `artifact-storage.ts` 继续负责对象 bytes 写入 local/S3/MinIO，但 metadata repository 可用 `ARTIFACT_REPOSITORY_PROVIDER=backend|local|mock` 切换，backend 模式必须传 Bearer token 或 `ARTIFACT_API_TOKEN`，失败 fallback 必须显式日志。
+- **Phase 6 Verification Baseline (2026-06-04):** `007_align_model_schema` aligns SQLAlchemy metadata and Alembic history for `pii_audit_logs`, RAG vector dims, timestamp nullability, comments and artifact indexes; after this, `alembic check` on the disposable pgvector DB should return `No new upgrade operations detected.`.
 - **MCP Architecture (2026-05-19):** 项目新增 MCP (Model Context Protocol) 工具系统, 三层架构:
   - `MCPClient` — JSON-RPC 2.0 通信层, 通过 stdio 子进程管理 MCP server 生命周期
   - `MCPRouter` — 路由层, 集成 timeout + retry (指数退避, tenacity) + fallback (本地 JSON) + cache (Redis)

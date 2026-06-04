@@ -3,7 +3,7 @@ import { ReportService } from "@/services/report.service";
 import { server } from "@/tests/mocks/server";
 import { http, HttpResponse } from "msw";
 
-const API = "http://localhost:8000";
+const API = "*";
 
 describe("ReportService", () => {
   let service: ReportService;
@@ -17,9 +17,11 @@ describe("ReportService", () => {
     it("returns report on success", async () => {
       const result = await service.getReport("test-itinerary-001");
       expect(result.ok).toBe(true);
-      if (result.ok) {
+      if (result.ok && result.data) {
         expect(result.data.risk_level).toBe("高风险");
         expect(result.data.trip_name).toBe("九寨沟 5 日游");
+      } else {
+        throw new Error("Expected report data");
       }
     });
 

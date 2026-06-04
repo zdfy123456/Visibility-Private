@@ -174,7 +174,6 @@ export function useAgentEvents({
                   risk_level: ap.risk_level as AgentTrace["result"] extends infer R
                     ? R extends { risk_level: infer L } ? L : never
                     : never,
-                  // eslint-disable-next-line @typescript-eslint/no-explicit-any
                   overall_score: ap.overall_score,
                   dimension_scores: ap.dimension_scores as unknown as DimensionScores,
                   triggered_kill_rules: ap.triggered_kill_rules as unknown as KillRule[],

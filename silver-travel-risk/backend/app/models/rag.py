@@ -29,12 +29,12 @@ class DocumentChunk(Base):
         String(50), nullable=False, index=True, comment="K001 / REG_003 / CASE_uuid"
     )
     source_version: Mapped[str] = mapped_column(
-        String(20), default="1.0", comment="rules.yaml 版本或文档日期"
+        String(20), nullable=False, default="1.0", comment="rules.yaml 版本或文档日期"
     )
 
     chunk_index: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
     chunk_text: Mapped[str] = mapped_column(Text, nullable=False)
-    token_count: Mapped[int] = mapped_column(Integer, default=0)
+    token_count: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
 
     dimension: Mapped[str | None] = mapped_column(
         String(30), index=True,
@@ -47,7 +47,7 @@ class DocumentChunk(Base):
     meta: Mapped[dict | None] = mapped_column(JSONB, comment="扩展元数据")
 
     created_at: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True), server_default=func.now()
+        DateTime(timezone=True), nullable=False, server_default=func.now()
     )
 
     embedding: Mapped["RuleEmbedding"] = relationship(
@@ -76,10 +76,10 @@ class RuleEmbedding(Base):
         Vector(EMBEDDING_DIM), nullable=False
     )
     model_name: Mapped[str] = mapped_column(
-        String(100), default="text-embedding-v3"
+        String(100), nullable=False, default="text-embedding-v3"
     )
     created_at: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True), server_default=func.now()
+        DateTime(timezone=True), nullable=False, server_default=func.now()
     )
 
     chunk: Mapped["DocumentChunk"] = relationship(
@@ -117,7 +117,7 @@ class CaseEmbedding(Base):
     overall_score: Mapped[float | None] = mapped_column(Float)
     dimension_scores: Mapped[dict | None] = mapped_column(JSONB)
     created_at: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True), server_default=func.now()
+        DateTime(timezone=True), nullable=False, server_default=func.now()
     )
 
     __table_args__ = (

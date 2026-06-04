@@ -28,16 +28,18 @@ class Itinerary(Base):
     user_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), nullable=False, index=True)
     title: Mapped[str | None] = mapped_column(String(500))
     original_filename: Mapped[str | None] = mapped_column(String(500))
-    raw_text: Mapped[str | None] = mapped_column(EncryptedText)
+    raw_text: Mapped[str | None] = mapped_column(EncryptedText, comment="AES-256-GCM 加密存储")
     structured_data: Mapped[dict | None] = mapped_column(JSONB)
     status: Mapped[str] = mapped_column(String(20), default="uploaded")
     age_group: Mapped[str | None] = mapped_column(String(20))
-    _health_tags_enc: Mapped[str | None] = mapped_column("health_tags", EncryptedText)
+    _health_tags_enc: Mapped[str | None] = mapped_column(
+        "health_tags", EncryptedText, comment="AES-256-GCM 加密 JSON 列表"
+    )
     created_at: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True), server_default=func.now()
+        DateTime(timezone=True), nullable=False, server_default=func.now()
     )
     updated_at: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True), server_default=func.now(), onupdate=func.now()
+        DateTime(timezone=True), nullable=False, server_default=func.now(), onupdate=func.now()
     )
 
     risk_report: Mapped["RiskReport | None"] = relationship(

@@ -46,7 +46,7 @@ class LiveSnapshot(Base):
     nearest_hospital: Mapped[dict] = mapped_column(JSON, nullable=False, default=dict)
     notes: Mapped[str] = mapped_column(Text, default="")
     created_at: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True), server_default=func.now(), index=True
+        DateTime(timezone=True), nullable=False, server_default=func.now(), index=True
     )
 
     def to_dict(self) -> dict:

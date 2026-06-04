@@ -27,6 +27,53 @@ rtk npm run artifacts:e2e:s3
 
 脚本输出 JSON，`status=completed` 表示上传、存在性检查、签名下载 URL 生成和清理流程完成；`status=skipped` 表示缺少凭据且未启用 strict。
 
+## PostgreSQL / pgvector 测试库
+
+生产级 migration 验证使用隔离测试库，不复用本地开发库或生产库。项目提供 `docker-compose.test.yml`，使用 `pgvector/pgvector:pg15`，默认映射到本机 `55433`，数据目录使用 `tmpfs`，容器销毁后不保留测试数据。
+
+```powershell
+cd G:\银发AI项目\silver-travel-risk
+rtk powershell -NoProfile -Command '$env:TEST_POSTGRES_PORT="55433"; $env:POSTGRES_USER="postgres"; $env:POSTGRES_PASSWORD="postgres"; $env:POSTGRES_DB="silver_risk_test"; docker compose -f docker-compose.test.yml up -d postgres-test'
+```
+
+连接字符串只应来自环境变量：
+
+```powershell
+$env:DATABASE_URL="postgresql+asyncpg://postgres:postgres@localhost:55433/silver_risk_test"
+```
+
+确认 pgvector：
+
+```powershell
+rtk powershell -NoProfile -Command '$env:TEST_POSTGRES_PORT="55433"; docker compose -f docker-compose.test.yml exec -T postgres-test psql -U postgres -d silver_risk_test -c "CREATE EXTENSION IF NOT EXISTS vector; SELECT extname FROM pg_extension WHERE extname = ''vector'';"'
+```
+
+## Alembic 验证
+
+在测试库上执行完整升降级链路：
+
+```powershell
+cd G:\银发AI项目\silver-travel-risk\backend
+rtk powershell -NoProfile -Command '$env:DATABASE_URL="postgresql+asyncpg://postgres:postgres@localhost:55433/silver_risk_test"; $env:JWT_SECRET="phase6-test-jwt-secret-that-is-long-enough"; $env:ENCRYPTION_KEY=""; python -m alembic upgrade head'
+rtk powershell -NoProfile -Command '$env:DATABASE_URL="postgresql+asyncpg://postgres:postgres@localhost:55433/silver_risk_test"; $env:JWT_SECRET="phase6-test-jwt-secret-that-is-long-enough"; $env:ENCRYPTION_KEY=""; python -m alembic check'
+rtk powershell -NoProfile -Command '$env:DATABASE_URL="postgresql+asyncpg://postgres:postgres@localhost:55433/silver_risk_test"; $env:JWT_SECRET="phase6-test-jwt-secret-that-is-long-enough"; $env:ENCRYPTION_KEY=""; python -m alembic downgrade 005_remediation_records'
+rtk powershell -NoProfile -Command '$env:DATABASE_URL="postgresql+asyncpg://postgres:postgres@localhost:55433/silver_risk_test"; $env:JWT_SECRET="phase6-test-jwt-secret-that-is-long-enough"; $env:ENCRYPTION_KEY=""; python -m alembic upgrade head'
+```
+
+`alembic check` 必须输出 `No new upgrade operations detected.`。`007_align_model_schema` 用于补齐历史模型与 migration 的漂移，包括 `pii_audit_logs`、RAG 向量维度、timestamp nullability、必要索引和 comments。
+
+## Vitest / typecheck
+
+前端类型检查入口：
+
+```powershell
+cd G:\银发AI项目\silver-travel-risk\frontend
+rtk npm run typecheck
+rtk npm run test
+```
+
+API service 测试使用 MSW same-origin handler，避免把当前客户端的 `/api` 路由实现误判为 `http://localhost:8000` 绝对地址。benchmark fixture 断言应跟随 `benchmark-cases.json` 的当前事实更新。
+
 ## 视觉回归 baseline
 
 CI 已安装 LibreOffice 并执行 `npm run visual:pptx`。如果 `silver-travel-risk/outputs/pptx-visual-baseline/` 存在 PNG baseline，CI 使用 strict hash diff；否则先以 smoke 模式生成 `silver-travel-risk/outputs/pptx-visual-regression/`，供后续人工审查后沉淀 baseline。为降低字体差异误报，baseline 应在 CI 等价 Linux + LibreOffice 环境中生成。

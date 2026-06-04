@@ -1,10 +1,10 @@
 import { describe, it, expect, beforeEach } from "vitest";
-import { renderHook, waitFor, act } from "@testing-library/react";
+import { renderHook, waitFor } from "@testing-library/react";
 import { useReport } from "@/hooks/useReport";
 import { server } from "@/tests/mocks/server";
 import { http, HttpResponse } from "msw";
 
-const API = "http://localhost:8000";
+const API = "*";
 
 describe("useReport", () => {
   beforeEach(() => {

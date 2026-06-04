@@ -202,6 +202,7 @@
 - `.gitignore` — Git ignore rules (~58 tok)
 - `docker-compose.observability.yml` — ── 可观测性栈 ───────────────────────────────────────────── (~1012 tok)
 - `docker-compose.prod.yml` — ── 银发行程风险裁判系统 — 生产部署 ────────────────────── (~1048 tok)
+- `docker-compose.test.yml` — 隔离 pgvector 测试数据库 compose：`pgvector/pgvector:pg15`，默认 55433 端口，tmpfs 数据目录，用于 Alembic production verification. (~220 tok)
 - `docker-compose.yml` — Docker Compose services (~345 tok)
 - `nginx.conf` — Nginx configuration (~196 tok)
 - `nginx.prod.conf` — ── 银发行程风险裁判系统 — Nginx 生产配置 ────────────────── (~882 tok)
@@ -1084,6 +1085,7 @@
 - `004_owner_constraints.py` — Add ownership columns to user-scoped data and create live_snapshots if needed. (~1600 tok)
 - `005_remediation_records.py` — Add remediation_records table and indexes for整改闭环/复测事实聚合. (~920 tok)
 - `006_report_artifacts.py` — Add report_artifacts table with scope, storage metadata, checksum, soft delete and report/scope indexes. (~900 tok)
+- `007_align_model_schema.py` — Align SQLAlchemy metadata with Alembic history: PII audit logs, RAG vector dimension/nullability, timestamp nullability, comments and duplicate unique constraint cleanup. (~1400 tok)
 
 ## silver-travel-risk/backend/observability/
 
@@ -1137,7 +1139,7 @@
 ## silver-travel-risk/frontend/
 
 - `Dockerfile.prod` — ── 银发行程风险裁判系统 — 前端生产镜像 ────────────────── (~256 tok)
-- `package.json` — 前端脚本与依赖；包含 `visual:pptx` 可选 PPTX slide PNG 视觉回归入口. (~500 tok)
+- `package.json` — 前端脚本与依赖；包含 `typecheck`、`artifacts:e2e:s3` 和 `visual:pptx` 验证入口. (~520 tok)
 - `vitest.config.ts` — /*.{test,spec}.{ts,tsx}"], (~436 tok)
 
 ## silver-travel-risk/frontend/e2e/
@@ -1261,7 +1263,7 @@
 
 ## silver-travel-risk/docs/
 
-- `artifacts-s3-e2e.md` — Artifact S3/MinIO 手动 E2E 配置说明，列出安全环境变量、运行命令和 PPTX visual baseline 策略. (~500 tok)
+- `artifacts-s3-e2e.md` — Artifact S3/MinIO 手动 E2E、隔离 pgvector 测试库、Alembic 验证、Vitest/typecheck 和 PPTX visual baseline 策略说明. (~900 tok)
 
 ## silver-travel-risk/frontend/src/services/
 

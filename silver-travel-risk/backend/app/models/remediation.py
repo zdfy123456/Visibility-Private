@@ -27,10 +27,14 @@ class RemediationRecord(Base):
     user_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), nullable=False, index=True)
     agency_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), nullable=True, index=True)
     title: Mapped[str] = mapped_column(String(300), nullable=False)
-    status: Mapped[str] = mapped_column(String(32), nullable=False, default="open")
-    retest_status: Mapped[str] = mapped_column(String(32), nullable=False, default="not_required")
+    status: Mapped[str] = mapped_column(String(32), nullable=False, default="open", index=True)
+    retest_status: Mapped[str] = mapped_column(
+        String(32), nullable=False, default="not_required", index=True
+    )
     evidence_url: Mapped[str | None] = mapped_column(Text)
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, server_default=func.now()
+    )
     closed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     retested_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 

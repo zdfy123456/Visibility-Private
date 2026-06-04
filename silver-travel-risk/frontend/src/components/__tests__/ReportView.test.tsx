@@ -1,4 +1,4 @@
-import { describe, it, expect, vi } from "vitest";
+import { describe, it, expect } from "vitest";
 import { render, screen, waitFor } from "@/tests/utils/test-utils";
 import ReportView from "@/features/report/ReportView";
 import { mockReport } from "@/tests/utils/mock-data";
