@@ -29,6 +29,7 @@ interface ArtifactRecord {
 
 const TOKEN_KEY = "silver_travel_auth_token";
 const USER_KEY = "silver_travel_auth_user";
+const REPORT_ID = "phase-4-preview";
 
 export default function ReportPptExportButton({ templateVersion }: Props) {
   const defaultFilename = useMemo(() => {
@@ -47,7 +48,7 @@ export default function ReportPptExportButton({ templateVersion }: Props) {
     setArtifactError(null);
 
     try {
-      const response = await fetch("/api/report/artifacts?limit=5", {
+      const response = await fetch(`/api/report/artifacts?reportId=${REPORT_ID}&limit=5`, {
         headers: getAuthHeaders(),
       });
       const payload = await response.json();
@@ -72,10 +73,13 @@ export default function ReportPptExportButton({ templateVersion }: Props) {
     const toastId = toast.loading("正在生成 30 页 Executive Advisory PPTX");
 
     try {
-      const response = await fetch(`/api/report/pptx?filename=${encodeURIComponent(filename)}`, {
-        method: "GET",
-        headers: getAuthHeaders(),
-      });
+      const response = await fetch(
+        `/api/report/pptx?filename=${encodeURIComponent(filename)}&reportId=${REPORT_ID}`,
+        {
+          method: "GET",
+          headers: getAuthHeaders(),
+        }
+      );
 
       if (!response.ok) {
         throw new Error(`PPTX export failed with status ${response.status}`);
@@ -168,7 +172,7 @@ export default function ReportPptExportButton({ templateVersion }: Props) {
           <div>
             <h2 className="text-base font-semibold text-slate-950">最近导出记录</h2>
             <p className="mt-1 text-sm text-slate-600">
-              显示最近 5 个可回溯 PPTX artifact，后续可接 reportId 与租户权限过滤。
+              显示当前 reportId 下最近 5 个可回溯 PPTX artifact。
             </p>
           </div>
           <Button type="button" variant="outline" size="sm" onClick={refreshArtifacts}>
@@ -274,12 +278,14 @@ function getAuthHeaders() {
         user_id?: string;
         email?: string;
         role?: string;
+        tenant_id?: string | null;
         agency_id?: string | null;
       };
       const userId = user.user_id || user.id;
       if (userId) headers.set("x-user-id", userId);
       if (user.email) headers.set("x-user-email", user.email);
       if (user.role) headers.set("x-user-role", user.role);
+      if (user.tenant_id) headers.set("x-tenant-id", user.tenant_id);
       if (user.agency_id) headers.set("x-agency-id", user.agency_id);
     } catch {
       return headers;

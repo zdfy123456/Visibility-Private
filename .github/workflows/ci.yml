@@ -311,8 +311,16 @@ jobs:
         env:
           ARTIFACT_STORAGE_PROVIDER: local
 
-      - name: Run PPTX visual regression smoke
-        run: npm run visual:pptx
+      - name: Run PPTX visual regression
+        run: |
+          BASELINE_DIR="../outputs/pptx-visual-baseline"
+          if [ -d "$BASELINE_DIR" ] && find "$BASELINE_DIR" -name "*.png" -print -quit | grep -q .; then
+            echo "Running PPTX visual regression in strict baseline mode"
+            PPTX_VISUAL_MODE=strict npm run visual:pptx -- ../outputs/phase4-report-preview.pptx ../outputs/pptx-visual-regression "$BASELINE_DIR"
+          else
+            echo "No PPTX visual baseline found; running smoke mode. Generate PNG baselines into $BASELINE_DIR to enable strict diff."
+            PPTX_VISUAL_MODE=smoke npm run visual:pptx -- ../outputs/phase4-report-preview.pptx ../outputs/pptx-visual-regression
+          fi
 
       - name: Upload PPTX visual artifacts
         if: always()

@@ -10,19 +10,21 @@ import {
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 
 export type ArtifactStorageProviderName = "local" | "s3" | "minio";
+export type ArtifactRepositoryProviderName = "backend" | "local" | "mock";
 
 export interface ArtifactActor {
   userId?: string;
   email?: string;
   name?: string;
   role?: string;
+  tenantId?: string | null;
   agencyId?: string | null;
   source: "jwt" | "header-fallback" | "anonymous" | "development";
 }
 
 export interface ArtifactMetadata {
   artifactFormat: string;
-  artifactType: "pptx" | "slide-png" | "pdf";
+  artifactType: "pptx" | "slide_png" | "slide-png" | "pdf" | "preview" | "other";
   checksum: string;
   contentType: string;
   createdAt: string;
@@ -30,6 +32,7 @@ export interface ArtifactMetadata {
   filename: string;
   pageCount: number;
   reportId?: string;
+  tenantId?: string;
   templateId: string;
   templateVersion: string;
   user?: ArtifactActor;
@@ -71,13 +74,17 @@ export interface SaveArtifactInput {
   bytes: Uint8Array;
   filename: string;
   metadata: ArtifactMetadata;
+  authToken?: string | null;
 }
 
 export interface ListArtifactsOptions {
   limit?: number;
   reportId?: string;
+  tenantId?: string | null;
+  agencyId?: string | null;
   userId?: string;
   includeAnonymous?: boolean;
+  authToken?: string | null;
 }
 
 interface PutObjectInput {
@@ -109,6 +116,13 @@ export class ArtifactStorageConfigurationError extends Error {
   constructor(message: string) {
     super(message);
     this.name = "ArtifactStorageConfigurationError";
+  }
+}
+
+export class ArtifactRepositoryConfigurationError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "ArtifactRepositoryConfigurationError";
   }
 }
 
@@ -159,7 +173,7 @@ export async function saveReportArtifact(input: SaveArtifactInput): Promise<Stor
     },
   };
 
-  await saveArtifactRecord(record);
+  const persistedRecord = await saveArtifactRecord(record, { authToken: input.authToken });
 
   return {
     key,
@@ -169,7 +183,7 @@ export async function saveReportArtifact(input: SaveArtifactInput): Promise<Stor
     metadata,
     provider: provider.name,
     bucket: object.bucket,
-    record,
+    record: persistedRecord,
   };
 }
 
@@ -199,14 +213,31 @@ export async function artifactExists(key: string) {
 }
 
 export async function listReportArtifacts(options: ListArtifactsOptions = {}) {
+  const repositoryConfig = resolveArtifactRepositoryConfig();
+  if (repositoryConfig.provider === "backend") {
+    return withRepositoryFallback(
+      () => listBackendArtifactRecords(options, repositoryConfig),
+      () => listLocalArtifactRecords(options),
+      "list report artifacts"
+    );
+  }
+  if (repositoryConfig.provider === "mock") return listMockArtifactRecords(options);
+  return listLocalArtifactRecords(options);
+}
+
+async function listLocalArtifactRecords(options: ListArtifactsOptions = {}) {
   const records = await readArtifactRecords();
   const limit = options.limit ?? 10;
   return records
     .filter((record) => {
       if (options.reportId && record.reportId !== options.reportId) return false;
+      if (options.tenantId && readRecordTenantId(record) !== options.tenantId) return false;
+      if (options.agencyId && record.agencyId !== options.agencyId) return false;
       if (!options.userId) return options.includeAnonymous ?? true;
       return (
-        record.userId === options.userId || (!record.userId && (options.includeAnonymous ?? false))
+        record.userId === options.userId ||
+        (options.agencyId && record.agencyId === options.agencyId) ||
+        (!record.userId && (options.includeAnonymous ?? false))
       );
     })
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
@@ -218,7 +249,31 @@ export async function getArtifactRecord(key: string) {
   return records.find((record) => record.objectKey === key) ?? null;
 }
 
-export async function saveArtifactRecord(record: ArtifactRecord) {
+export async function saveArtifactRecord(
+  record: ArtifactRecord,
+  options: { authToken?: string | null } = {}
+) {
+  const repositoryConfig = resolveArtifactRepositoryConfig();
+  if (repositoryConfig.provider === "backend") {
+    return withRepositoryFallback(
+      async () => {
+        const persisted = await saveBackendArtifactRecord(
+          record,
+          repositoryConfig,
+          options.authToken
+        );
+        await saveLocalArtifactRecord(persisted);
+        return persisted;
+      },
+      () => saveLocalArtifactRecord(record),
+      "save report artifact"
+    );
+  }
+  if (repositoryConfig.provider === "mock") return saveMockArtifactRecord(record);
+  return saveLocalArtifactRecord(record);
+}
+
+async function saveLocalArtifactRecord(record: ArtifactRecord) {
   const records = await readArtifactRecords();
   const next = [record, ...records.filter((item) => item.objectKey !== record.objectKey)].slice(
     0,
@@ -227,6 +282,7 @@ export async function saveArtifactRecord(record: ArtifactRecord) {
   const indexPath = getArtifactIndexPath();
   await mkdir(path.dirname(indexPath), { recursive: true });
   await writeFile(indexPath, `${JSON.stringify(next, null, 2)}\n`, "utf8");
+  return record;
 }
 
 export async function readArtifactRecords(): Promise<ArtifactRecord[]> {
@@ -292,6 +348,17 @@ export function resolveArtifactStorageConfig(env: NodeJS.ProcessEnv = process.en
   };
 }
 
+export function resolveArtifactRepositoryConfig(env: NodeJS.ProcessEnv = process.env) {
+  const provider = normalizeRepositoryProvider(env.ARTIFACT_REPOSITORY_PROVIDER);
+  const fallback = parseBoolean(env.ARTIFACT_REPOSITORY_FALLBACK);
+  return {
+    provider,
+    baseUrl: env.ARTIFACT_API_BASE_URL?.replace(/\/+$/, ""),
+    token: env.ARTIFACT_API_TOKEN,
+    fallback: fallback ?? env.NODE_ENV !== "production",
+  };
+}
+
 export function getArtifactStorageDir(env: NodeJS.ProcessEnv = process.env) {
   return path.resolve(
     env.ARTIFACT_STORAGE_LOCAL_DIR ||
@@ -333,6 +400,14 @@ function normalizeProvider(value: string | undefined): ArtifactStorageProviderNa
   );
 }
 
+function normalizeRepositoryProvider(value: string | undefined): ArtifactRepositoryProviderName {
+  const provider = (value || "local").toLowerCase();
+  if (provider === "backend" || provider === "local" || provider === "mock") return provider;
+  throw new ArtifactRepositoryConfigurationError(
+    `Unsupported ARTIFACT_REPOSITORY_PROVIDER "${value}". Use backend, local, or mock.`
+  );
+}
+
 function parseBoolean(value: string | undefined) {
   if (value == null || value === "") return undefined;
   return ["1", "true", "yes", "on"].includes(value.toLowerCase());
@@ -351,6 +426,176 @@ function artifactRouteUrl(key: string) {
     .split("/")
     .map((segment) => encodeURIComponent(segment))
     .join("/")}`;
+}
+
+function readRecordTenantId(record: ArtifactRecord) {
+  return (
+    record.metadataJson.tenantId ||
+    record.generatedBy.tenantId ||
+    record.metadataJson.user?.tenantId
+  );
+}
+
+async function withRepositoryFallback<T>(
+  primary: () => Promise<T>,
+  fallback: () => Promise<T>,
+  action: string
+) {
+  const config = resolveArtifactRepositoryConfig();
+  try {
+    return await primary();
+  } catch (error) {
+    if (!config.fallback) throw error;
+    console.warn(
+      `[artifacts] Backend repository ${action} failed; falling back to local/mock repository.`,
+      error instanceof Error ? error.message : error
+    );
+    return fallback();
+  }
+}
+
+async function saveBackendArtifactRecord(
+  record: ArtifactRecord,
+  config: ReturnType<typeof resolveArtifactRepositoryConfig>,
+  authToken?: string | null
+) {
+  if (!config.baseUrl) {
+    throw new ArtifactRepositoryConfigurationError(
+      "ARTIFACT_API_BASE_URL is required when ARTIFACT_REPOSITORY_PROVIDER=backend."
+    );
+  }
+  const response = await fetch(`${config.baseUrl}/api/report-artifacts`, {
+    method: "POST",
+    headers: backendHeaders(config, authToken),
+    body: JSON.stringify(toBackendArtifactPayload(record)),
+  });
+  const payload = await response.json().catch(() => null);
+  if (!response.ok || !payload?.success) {
+    throw new Error(
+      payload?.detail || payload?.error || payload?.message || "Backend artifact save failed"
+    );
+  }
+  return fromBackendArtifactRecord(payload.data);
+}
+
+async function listBackendArtifactRecords(
+  options: ListArtifactsOptions,
+  config: ReturnType<typeof resolveArtifactRepositoryConfig>
+) {
+  if (!config.baseUrl) {
+    throw new ArtifactRepositoryConfigurationError(
+      "ARTIFACT_API_BASE_URL is required when ARTIFACT_REPOSITORY_PROVIDER=backend."
+    );
+  }
+  if (!options.reportId) {
+    throw new ArtifactRepositoryConfigurationError(
+      "reportId is required for backend artifact list."
+    );
+  }
+  const params = new URLSearchParams({ limit: String(options.limit ?? 10) });
+  if (options.tenantId) params.set("tenantId", options.tenantId);
+  if (options.agencyId) params.set("agencyId", options.agencyId);
+  const response = await fetch(
+    `${config.baseUrl}/api/reports/${encodeURIComponent(options.reportId)}/artifacts?${params}`,
+    { headers: backendHeaders(config, options.authToken) }
+  );
+  const payload = await response.json().catch(() => null);
+  if (!response.ok || !payload?.success) {
+    throw new Error(
+      payload?.detail || payload?.error || payload?.message || "Backend artifact list failed"
+    );
+  }
+  return (payload.data?.artifacts || []).map(fromBackendArtifactRecord);
+}
+
+function backendHeaders(
+  config: ReturnType<typeof resolveArtifactRepositoryConfig>,
+  authToken?: string | null
+) {
+  const headers = new Headers({ "Content-Type": "application/json" });
+  const token = authToken || config.token;
+  if (!token) {
+    throw new ArtifactRepositoryConfigurationError(
+      "Backend artifact repository requires a Bearer token from the request or ARTIFACT_API_TOKEN."
+    );
+  }
+  headers.set(
+    "Authorization",
+    token.toLowerCase().startsWith("bearer ") ? token : `Bearer ${token}`
+  );
+  return headers;
+}
+
+function toBackendArtifactPayload(record: ArtifactRecord) {
+  return {
+    reportId: record.reportId,
+    tenantId: readRecordTenantId(record) || null,
+    agencyId: record.agencyId || null,
+    userId: record.userId || null,
+    artifactType: normalizeArtifactType(record.artifactType),
+    filename: record.filename,
+    storageProvider: record.storageProvider,
+    bucket: record.bucket || null,
+    objectKey: record.objectKey,
+    publicUrl: record.publicUrl || null,
+    downloadUrl: record.downloadUrl,
+    contentType: record.contentType,
+    sizeBytes: record.sizeBytes,
+    checksum: record.checksum,
+    metadataJson: record.metadataJson,
+  };
+}
+
+function fromBackendArtifactRecord(value: Record<string, unknown>): ArtifactRecord {
+  const metadata = (value.metadataJson || {}) as ArtifactMetadata;
+  return {
+    id: String(value.id),
+    artifactType: normalizeArtifactType(String(value.artifactType || "other")),
+    reportId: typeof value.reportId === "string" ? value.reportId : undefined,
+    userId: typeof value.userId === "string" ? value.userId : undefined,
+    agencyId: typeof value.agencyId === "string" ? value.agencyId : null,
+    filename: String(value.filename || "artifact"),
+    storageProvider: normalizeProvider(String(value.storageProvider || "local")),
+    bucket: typeof value.bucket === "string" ? value.bucket : undefined,
+    objectKey: String(value.objectKey || ""),
+    publicUrl: typeof value.publicUrl === "string" ? value.publicUrl : undefined,
+    downloadUrl: String(value.downloadUrl || value.publicUrl || ""),
+    contentType: String(value.contentType || CONTENT_TYPE),
+    sizeBytes: Number(value.sizeBytes || 0),
+    checksum: String(value.checksum || ""),
+    metadataJson: metadata,
+    createdAt: String(value.createdAt || metadata.createdAt || new Date().toISOString()),
+    updatedAt: String(
+      value.updatedAt || value.createdAt || metadata.createdAt || new Date().toISOString()
+    ),
+    generatedBy: (value.generatedBy as ArtifactActor | undefined) ||
+      metadata.user || {
+        source: "anonymous",
+      },
+  };
+}
+
+function normalizeArtifactType(value: string): ArtifactRecord["artifactType"] {
+  if (value === "slide-png") return "slide_png";
+  if (["pptx", "slide_png", "pdf", "preview", "other"].includes(value)) {
+    return value as ArtifactRecord["artifactType"];
+  }
+  return "other";
+}
+
+async function listMockArtifactRecords(options: ListArtifactsOptions = {}) {
+  return listLocalArtifactRecords({ ...options, includeAnonymous: true });
+}
+
+async function saveMockArtifactRecord(record: ArtifactRecord) {
+  return saveLocalArtifactRecord({
+    ...record,
+    storageProvider: "local",
+    generatedBy: {
+      ...record.generatedBy,
+      source: record.generatedBy.source || "development",
+    },
+  });
 }
 
 class LocalArtifactStorageProvider implements ArtifactStorageProvider {

@@ -2262,5 +2262,26 @@
                          ],
         "occurrences":  1,
         "last_seen":  "2026-06-03T12:08:00+08:00"
+    },
+    {
+        "id":  "bug-123",
+        "timestamp":  "2026-06-04T12:40:00+08:00",
+        "error_message":  "Phase 5 verification found existing frontend Vitest/tsc debt and blocked Alembic DB check because Docker daemon/PostgreSQL were unavailable.",
+        "file":  "verification commands",
+        "root_cause":  "Full frontend tests remain out of sync with benchmark/service fixtures and tsc test typings; local PostgreSQL was not listening on 5433 and Docker Desktop daemon was not running for disposable migration verification.",
+        "fix":  "Kept Phase 5 artifact changes validated with targeted artifact tests, backend full pytest, lint, mypy, Next build, local PPTX smoke, S3 E2E skip, and visual:pptx smoke skip; recorded remaining debt separately.",
+        "tags":  [
+                     "phase5",
+                     "artifacts",
+                     "vitest",
+                     "typescript",
+                     "alembic",
+                     "docker"
+                 ],
+        "related_bugs":  [
+                             "bug-122"
+                         ],
+        "occurrences":  1,
+        "last_seen":  "2026-06-04T12:40:00+08:00"
     }
 ]

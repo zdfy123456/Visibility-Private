@@ -5,7 +5,12 @@ import { spawnSync } from "node:child_process";
 
 const pptxPath = resolve(process.argv[2] || "../outputs/phase4-report-preview.pptx");
 const outputDir = resolve(process.argv[3] || "../outputs/pptx-visual-regression");
-const baselineDir = process.argv[4] ? resolve(process.argv[4]) : null;
+const baselineDir = process.argv[4]
+  ? resolve(process.argv[4])
+  : process.env.PPTX_VISUAL_BASELINE_DIR
+    ? resolve(process.env.PPTX_VISUAL_BASELINE_DIR)
+    : null;
+const mode = process.env.PPTX_VISUAL_MODE || (baselineDir ? "strict" : "smoke");
 
 const office = findOfficeBinary();
 
@@ -14,6 +19,7 @@ if (!office) {
     JSON.stringify(
       {
         status: "skipped",
+        mode,
         reason: "LibreOffice or soffice was not found on PATH.",
         pptxPath,
       },
@@ -26,6 +32,13 @@ if (!office) {
 
 if (!existsSync(pptxPath)) {
   console.error(`PPTX file not found: ${pptxPath}`);
+  process.exit(1);
+}
+
+if (mode === "strict" && (!baselineDir || !existsSync(baselineDir))) {
+  console.error(
+    `PPTX visual strict mode requires a baseline directory. Set PPTX_VISUAL_BASELINE_DIR or pass it as the third argument.`
+  );
   process.exit(1);
 }
 
@@ -48,6 +61,7 @@ if (result.status !== 0) {
 const generated = listPng(outputDir);
 const report = {
   status: "completed",
+  mode,
   pptxPath,
   outputDir,
   generatedCount: generated.length,
@@ -60,7 +74,7 @@ const report = {
 
 console.log(JSON.stringify(report, null, 2));
 
-if (report.diff && !report.diff.pass) {
+if (mode === "strict" && report.diff && !report.diff.pass) {
   process.exit(1);
 }
 

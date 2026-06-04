@@ -92,7 +92,7 @@ describe("GET /api/report/pptx", () => {
     expect(artifactBytes[1]).toBe(0x4b);
 
     const listResponse = await GET_ARTIFACT_LIST(
-      new NextRequest("http://localhost/api/report/artifacts?limit=5", {
+      new NextRequest("http://localhost/api/report/artifacts?reportId=phase-4-preview&limit=5", {
         headers: { "x-user-id": "test-user" },
       })
     );

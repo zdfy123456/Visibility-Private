@@ -14,7 +14,10 @@ export async function GET(request: NextRequest, { params }: RouteParams) {
     const artifactKey = key.join("/");
     const actor = getReportActor(request);
     const record = await getArtifactRecord(artifactKey);
-    if (record && !canAccessArtifact(actor, record.userId)) {
+    if (!record) {
+      return NextResponse.json({ error: "Artifact record not found" }, { status: 404 });
+    }
+    if (!canAccessArtifact(actor, record)) {
       return NextResponse.json({ error: "Forbidden artifact" }, { status: 403 });
     }
 

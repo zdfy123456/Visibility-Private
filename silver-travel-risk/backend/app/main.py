@@ -21,6 +21,7 @@ from app.api import (
     feature_flags_router,
     live_router,
     recommend_router,
+    report_artifacts_router,
     report_router,
     upload_input_router,
     upload_router,
@@ -120,6 +121,7 @@ app.include_router(upload_router)
 app.include_router(upload_input_router)
 app.include_router(assess_router)
 app.include_router(live_router)
+app.include_router(report_artifacts_router)
 app.include_router(report_router)
 app.include_router(recommend_router)
 

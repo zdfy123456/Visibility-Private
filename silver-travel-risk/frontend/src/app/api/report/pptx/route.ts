@@ -3,12 +3,12 @@ import { NextRequest, NextResponse } from "next/server";
 import PptxGenJS from "pptxgenjs";
 import { buildBenchmarking } from "@/lib/benchmark";
 import { buildInsuranceLiability } from "@/lib/insurance";
+import { sanitizeFilename, saveReportArtifact, type ArtifactActor } from "@/lib/artifact-storage";
 import {
-  sanitizeFilename,
-  saveReportArtifact,
-  type ArtifactActor,
-} from "@/lib/artifact-storage";
-import { actorLabel, getReportActor } from "@/lib/report-auth-context";
+  actorLabel,
+  getReportActor,
+  getReportAuthorizationHeader,
+} from "@/lib/report-auth-context";
 import {
   generateReportData,
   reportTemplate,
@@ -94,7 +94,8 @@ export async function GET(request: NextRequest) {
     const actor = getReportActor(request);
     return await buildPptxResponse(
       buildPreviewPayload(url.searchParams.get("filename"), url.searchParams.get("reportId")),
-      actor
+      actor,
+      getReportAuthorizationHeader(request)
     );
   } catch (error) {
     const message = error instanceof Error ? error.message : "PPTX generation failed";
@@ -109,7 +110,11 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Invalid PPT export payload" }, { status: 400 });
     }
 
-    return await buildPptxResponse(payload, getReportActor(request));
+    return await buildPptxResponse(
+      payload,
+      getReportActor(request),
+      getReportAuthorizationHeader(request)
+    );
   } catch (error) {
     const message = error instanceof Error ? error.message : "PPTX generation failed";
     return NextResponse.json({ error: message }, { status: 500 });
@@ -118,7 +123,8 @@ export async function POST(request: NextRequest) {
 
 async function buildPptxResponse(
   payload: PptxExportPayload,
-  actor: ArtifactActor = getDevelopmentActor()
+  actor: ArtifactActor = getDevelopmentActor(),
+  authToken?: string | null
 ) {
   const bytes = await renderPptx(payload);
   const body = new ArrayBuffer(bytes.byteLength);
@@ -144,6 +150,7 @@ async function buildPptxResponse(
       templateVersion: payload.template.version,
       user: actor,
     },
+    authToken,
   });
 
   return new NextResponse(body, {

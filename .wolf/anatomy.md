@@ -1002,6 +1002,7 @@
 - `live_snapshot.py` — 行中快照 SQLAlchemy 模型 — 持久化 RiskSnapshot 到 PostgreSQL. (~872 tok)
 - `rag.py` — RAG 知识库 SQLAlchemy 模型 — 文档分块、向量存储、案例检索. (~1217 tok)
 - `remediation.py` — 整改留痕 SQLAlchemy 模型：记录整改状态、复测状态、证据链接和归属字段. (~520 tok)
+- `report_artifact.py` — 报告导出 artifact SQLAlchemy 模型：持久化 reportId、tenant/agency/user scope、storage key、URL、checksum 和 metadata_json. (~500 tok)
 - `user.py` — 用户 SQLAlchemy 模型 — 认证与授权. (~219 tok)
 
 ## silver-travel-risk/backend/app/observability/
@@ -1082,6 +1083,7 @@
 - `003_users.py` — Add users table for JWT authentication (~293 tok)
 - `004_owner_constraints.py` — Add ownership columns to user-scoped data and create live_snapshots if needed. (~1600 tok)
 - `005_remediation_records.py` — Add remediation_records table and indexes for整改闭环/复测事实聚合. (~920 tok)
+- `006_report_artifacts.py` — Add report_artifacts table with scope, storage metadata, checksum, soft delete and report/scope indexes. (~900 tok)
 
 ## silver-travel-risk/backend/observability/
 
@@ -1119,6 +1121,7 @@
 - `test_mcp.py` — MCP 工具系统单元测试 — altitude fallback, registry, config. (~2428 tok)
 - `test_phase_c_grayscale.py` — Phase C 灰度上线 — 单元测试. (~1687 tok)
 - `test_prompt_regression.py` — Prompt 回归测试 — v2 prompt 升级验收. (~2954 tok)
+- `test_report_artifacts.py` — Report artifact API 单测：验证创建强制认证 owner、report/scope 查询过滤、下载信息不泄露 credentials. (~900 tok)
 - `test_sri_profile.py` — SRI 报告数据层单测：按天热力图和无日程回退路径. (~900 tok)
 - `test_supervisor_agent.py` — SupervisorAgent 决策逻辑单元测试. (~4187 tok)
 - `test_supervisor_integration.py` — SupervisorAgent 集成测试 — 决策逻辑 + 降级路径 + ReAct 循环. (~4704 tok)
@@ -1244,6 +1247,7 @@
 
 ## silver-travel-risk/frontend/scripts/
 
+- `artifacts-e2e-s3.mjs` — 手动 S3/MinIO artifact E2E 脚本：从环境变量读取凭据，上传小对象、检查存在、生成下载 URL 并清理，缺配置时安全跳过. (~700 tok)
 - `pptx-visual-regression.mjs` — 可选 PPTX slide PNG 视觉回归脚本；存在 LibreOffice/soffice 时导出 PNG 并可与 baseline hash 对比，缺少渲染器时 exit 0 skipped. (~900 tok)
 
 ## silver-travel-risk/frontend/src/lib/__tests__/
@@ -1252,7 +1256,12 @@
 - `benchmark.test.ts` — Phase 1 benchmark JSON import and pure builder stability tests. (~450 tok)
 - `insurance.test.ts` — Phase 1 insurance JSON import, deterministic severity and fresh-return tests. (~480 tok)
 - `ppt-generator.test.ts` — Phase 4 PPT generator metadata contract test，验证 server renderer endpoint 和 pageCount. (~320 tok)
+- `report-auth-context.test.ts` — Report artifact auth context 单测：生产 JWT_SECRET 缺失 fail fast、header fallback 标记 source. (~360 tok)
 - `sri.test.ts` — Phase 1 SRI JSON import, heatmap band and fresh-return stability tests. (~650 tok)
+
+## silver-travel-risk/docs/
+
+- `artifacts-s3-e2e.md` — Artifact S3/MinIO 手动 E2E 配置说明，列出安全环境变量、运行命令和 PPTX visual baseline 策略. (~500 tok)
 
 ## silver-travel-risk/frontend/src/services/
 

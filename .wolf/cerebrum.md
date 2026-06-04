@@ -71,6 +71,7 @@
 - **Phase 3 Reapply Boundary (2026-06-02):** 如果当前 checkout 丢失 Phase 3 前端改动，应只重新应用 Dashboard 页面/组件层，保持 Phase 4 `pdf-generator.ts`、`ppt-generator.ts`、`report-generator.ts` 不恢复；`/report` 必须是 Dashboard 入口，`/report/[id]` 继续保留真实报告链路。
 - **Frontend ESLint CLI (2026-06-02):** Next 15 项目不要继续用 `next lint`；当前前端 `npm run lint` 应执行 `eslint .`，`eslint.config.mjs` 显式注册 `@next/next` 插件规则以避开 `eslint-config-next`/Rushstack patch 报错。
 - **Report Artifact Commercial Loop (2026-06-03):** `/api/report/pptx` 的 SaaS 化闭环在 Next server route 内完成：`artifact-storage.ts` 抽象 local/S3/MinIO provider，local 默认写对象、sidecar `.metadata.json` 和 `artifact-records.json` index；`report-auth-context.ts` 优先验证 HS256 Bearer JWT，缺少 `JWT_SECRET` 时允许 header/development fallback 但必须写入 `source`。
+- **Production Artifact Persistence (2026-06-04):** Phase 5 将 artifact metadata 升级为后端 `report_artifacts` 表和 `/api/report-artifacts`、`/api/reports/{report_id}/artifacts`、`/api/report-artifacts/{id}/download` API；Next 的 `artifact-storage.ts` 继续负责对象 bytes 写入 local/S3/MinIO，但 metadata repository 可用 `ARTIFACT_REPOSITORY_PROVIDER=backend|local|mock` 切换，backend 模式必须传 Bearer token 或 `ARTIFACT_API_TOKEN`，失败 fallback 必须显式日志。
 - **MCP Architecture (2026-05-19):** 项目新增 MCP (Model Context Protocol) 工具系统, 三层架构:
   - `MCPClient` — JSON-RPC 2.0 通信层, 通过 stdio 子进程管理 MCP server 生命周期
   - `MCPRouter` — 路由层, 集成 timeout + retry (指数退避, tenacity) + fallback (本地 JSON) + cache (Redis)
