@@ -268,7 +268,7 @@ jobs:
           retention-days: 7
 
   # ==========================================================================
-  # FRONTEND — PPTX VISUAL REGRESSION SMOKE
+  # FRONTEND — PPTX VISUAL REGRESSION STRICT
   # ==========================================================================
   frontend-pptx-visual:
     runs-on: ubuntu-latest
@@ -320,23 +320,13 @@ jobs:
           BASELINE_DIR="test-baselines/pptx-visual"
           OUTPUT_DIR="../outputs/pptx-visual-regression"
           DIFF_DIR="../outputs/pptx-visual-diff"
-          if [ -d "$BASELINE_DIR" ] && find "$BASELINE_DIR" -name "*.png" -print -quit | grep -q .; then
-            echo "Running PPTX visual regression in strict baseline mode"
-            PPTX_VISUAL_MODE=strict \
-              PPTX_VISUAL_INPUT="../outputs/phase4-report-preview.pptx" \
-              PPTX_VISUAL_OUTPUT_DIR="$OUTPUT_DIR" \
-              PPTX_VISUAL_BASELINE_DIR="$BASELINE_DIR" \
-              PPTX_VISUAL_DIFF_DIR="$DIFF_DIR" \
-              npm run visual:pptx
-          else
-            echo "No PPTX visual baseline found; running smoke mode. Generate PNG baselines into $BASELINE_DIR to enable strict diff."
-            PPTX_VISUAL_MODE=smoke \
-              PPTX_VISUAL_INPUT="../outputs/phase4-report-preview.pptx" \
-              PPTX_VISUAL_OUTPUT_DIR="$OUTPUT_DIR" \
-              PPTX_VISUAL_BASELINE_DIR="$BASELINE_DIR" \
-              PPTX_VISUAL_DIFF_DIR="$DIFF_DIR" \
-              npm run visual:pptx
-          fi
+          echo "Running PPTX visual regression in strict baseline mode"
+          PPTX_VISUAL_MODE=strict \
+            PPTX_VISUAL_INPUT="../outputs/phase4-report-preview.pptx" \
+            PPTX_VISUAL_OUTPUT_DIR="$OUTPUT_DIR" \
+            PPTX_VISUAL_BASELINE_DIR="$BASELINE_DIR" \
+            PPTX_VISUAL_DIFF_DIR="$DIFF_DIR" \
+            npm run visual:pptx
 
       - name: Upload PPTX visual artifacts
         if: always()

@@ -18,7 +18,7 @@ const mode = normalizeMode(process.env.PPTX_VISUAL_MODE || "smoke");
 const pptxPath = resolve(process.env.PPTX_VISUAL_INPUT || process.argv[2] || "../outputs/phase4-report-preview.pptx");
 const outputDir = resolve(process.env.PPTX_VISUAL_OUTPUT_DIR || process.argv[3] || "../outputs/pptx-visual-regression");
 const baselineDir = resolve(
-  process.env.PPTX_VISUAL_BASELINE_DIR || process.argv[4] || "../outputs/pptx-visual-baseline"
+  process.env.PPTX_VISUAL_BASELINE_DIR || process.argv[4] || "test-baselines/pptx-visual"
 );
 const diffDir = resolve(process.env.PPTX_VISUAL_DIFF_DIR || "../outputs/pptx-visual-diff");
 const threshold = parseThreshold(process.env.PPTX_VISUAL_THRESHOLD);

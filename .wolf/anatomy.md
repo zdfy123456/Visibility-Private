@@ -1253,6 +1253,10 @@
 - `artifacts-e2e-s3.mjs` — 真实/本地 S3-compatible artifact E2E 脚本：需要 ARTIFACT_E2E_ENABLED=true，自动读取项目和前端 `.env.local`，上传小对象、校验 HEAD/GET/checksum/contentType/size、生成 signed URL、清理并确认删除，缺配置时安全跳过. (~1700 tok)
 - `pptx-visual-regression.mjs` — 可选 PPTX slide PNG 视觉回归脚本；支持 SOFFICE_PATH/SOFFICE_BIN、跨平台路径探测、Windows soffice.com + 临时 profile、smoke/baseline/strict 模式、byte-level threshold 和 diff artifact 输出. (~2000 tok)
 
+## silver-travel-risk/frontend/test-baselines/
+
+- `pptx-visual/phase4-report-preview.png` — 已审查的 PPTX visual strict baseline；当前 LibreOffice 批量转换输出为单张汇总 PNG，CI strict diff 以此为稳定基线. (~binary)
+
 ## silver-travel-risk/frontend/src/lib/__tests__/
 
 - `artifact-storage.test.ts` — Artifact storage 单测：覆盖 local artifact + metadata index 持久化、backend metadata fallback、S3 缺失凭证错误、MinIO path-style 配置. (~760 tok)

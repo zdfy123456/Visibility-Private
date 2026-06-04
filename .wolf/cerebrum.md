@@ -44,6 +44,7 @@
 - **[2026-06-04] PPTX visual modes:** `visual:pptx` supports `smoke`, `baseline`, and `strict`. Smoke may skip without LibreOffice; baseline/strict must fail without soffice, and strict must fail if no PNG baseline exists.
 - **[2026-06-04] LibreOffice Windows CLI env flag:** LibreOffice user profile isolation must use `-env:UserInstallation=file:///...` with a single dash. `--env:UserInstallation=...` prints CLI usage and fails conversion.
 - **[2026-06-04] Windows PPTX visual conversion:** Prefer `soffice.com` over `soffice.exe` for script-driven Windows runs, use a temporary LibreOffice profile, and enforce a watchdog that kills the process tree on timeout. This prevents hung visual checks from leaving stale soffice processes.
+- **[2026-06-04] PPTX strict baseline path:** Stable PPTX visual baselines live in `silver-travel-risk/frontend/test-baselines/pptx-visual/`. `outputs/` remains ignored for temporary render, diff and local artifact output; do not commit temporary PNGs from `outputs/`.
 
 ## Key Learnings
 
@@ -84,6 +85,7 @@
 - **Phase 6 Follow-up Closure (2026-06-04):** Local MinIO E2E now covers S3-compatible artifact upload without cloud credentials. `visual:pptx` supports `SOFFICE_PATH` and common Windows LibreOffice paths, but this workstation still needs an elevated or manually completed LibreOffice install before visual conversion can run locally.
 - **Phase 7 Verification Design (2026-06-04):** Baseline PNGs are not generated or committed from this Windows workstation because LibreOffice is missing and `outputs/` is ignored. CI should run smoke by default, switch to strict only when `frontend/test-baselines/pptx-visual/` contains reviewed PNGs, and upload output/diff artifacts for review.
 - **Phase 7 Local Verification (2026-06-04):** Standard `npm run artifacts:e2e:s3` can target local MinIO by loading ignored `.env.local` files from `silver-travel-risk/.env.local` and `silver-travel-risk/frontend/.env.local`; shell env keeps precedence. On this workstation LibreOffice exists at the Windows default install path, and `visual:pptx` smoke/baseline/strict can generate and compare the current single PNG output.
+- **Phase 8 Visual Baseline Strict Mode (2026-06-04):** CI no longer falls back to PPTX visual smoke when the stable baseline exists; it runs `PPTX_VISUAL_MODE=strict` against `frontend/test-baselines/pptx-visual/` and uploads output/diff artifacts for review. Current baseline is one LibreOffice-generated summary PNG, not per-slide PNG.
 - **MCP Architecture (2026-05-19):** 项目新增 MCP (Model Context Protocol) 工具系统, 三层架构:
   - `MCPClient` — JSON-RPC 2.0 通信层, 通过 stdio 子进程管理 MCP server 生命周期
   - `MCPRouter` — 路由层, 集成 timeout + retry (指数退避, tenacity) + fallback (本地 JSON) + cache (Redis)

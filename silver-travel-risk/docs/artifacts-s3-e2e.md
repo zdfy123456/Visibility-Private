@@ -192,7 +192,21 @@ API service 测试使用 MSW same-origin handler，避免把当前客户端的 `
 
 ## 视觉回归 baseline
 
-CI 已安装 LibreOffice 并执行 `npm run visual:pptx`。如果 `silver-travel-risk/frontend/test-baselines/pptx-visual/` 存在 PNG baseline，CI 使用 strict diff；否则先以 smoke 模式生成 `silver-travel-risk/outputs/pptx-visual-regression/`，供后续人工审查后沉淀 baseline。为降低字体差异误报，baseline 应在 CI 等价 Linux + LibreOffice 环境中生成。
+CI 已安装 LibreOffice 并在 `silver-travel-risk/frontend/test-baselines/pptx-visual/` 上执行 strict diff。稳定 baseline 目录固定为：
+
+```text
+silver-travel-risk/frontend/test-baselines/pptx-visual/
+```
+
+当前 baseline 来自已审查的本机 LibreOffice 渲染结果，文件名为 `phase4-report-preview.png`。当前 LibreOffice 批量转换会输出一个汇总 PNG 文件，不是 30 页逐页 PNG；如果后续需要逐页严格回归，应先改用更细粒度的 slide export 管线，再重新沉淀 baseline。
+
+CI strict 失败时，下载 `pptx-visual-regression` artifact，审查：
+
+- `silver-travel-risk/outputs/phase4-report-preview.pptx`
+- `silver-travel-risk/outputs/pptx-visual-regression/`
+- `silver-travel-risk/outputs/pptx-visual-diff/`
+
+如果差异只是 CI Linux + LibreOffice + 字体栈造成的可接受变化，应使用 CI artifact 中的 PNG 重新审查并更新稳定 baseline。不要把 `outputs/` 临时目录直接提交。
 
 本机运行时脚本会依次查找：
 
@@ -241,11 +255,11 @@ rtk npm run visual:pptx
 
 - `PPTX_VISUAL_INPUT`
 - `PPTX_VISUAL_OUTPUT_DIR`
-- `PPTX_VISUAL_BASELINE_DIR`
+- `PPTX_VISUAL_BASELINE_DIR`，默认 `test-baselines/pptx-visual`
 - `PPTX_VISUAL_DIFF_DIR`
 - `PPTX_VISUAL_THRESHOLD`，0 到 1，默认 0。当前实现使用 PNG byte-level ratio；严格基线应尽量固定 OS、LibreOffice 和字体环境。
 
-`outputs/` 已被 `.gitignore` 忽略，临时 PNG、diff 和本地 artifact 不应提交。若要启用 CI strict，建议把审查后的较小 baseline 放到 `silver-travel-risk/frontend/test-baselines/pptx-visual/`，或由 release artifact 管理。
+`outputs/` 已被 `.gitignore` 忽略，临时 PNG、diff 和本地 artifact 不应提交。已审查且用于 CI strict 的 baseline 才放入 `silver-travel-risk/frontend/test-baselines/pptx-visual/`。
 
 ## GitHub Actions Secrets
 
