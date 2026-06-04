@@ -44,6 +44,8 @@ try {
       ARTIFACT_STORAGE_ACCESS_KEY_ID: rootUser,
       ARTIFACT_STORAGE_SECRET_ACCESS_KEY: rootPassword,
       ARTIFACT_STORAGE_FORCE_PATH_STYLE: "true",
+      ARTIFACT_E2E_ENABLED: "true",
+      ARTIFACT_E2E_CLEANUP: "true",
       ARTIFACT_E2E_STRICT: "true",
     },
   });

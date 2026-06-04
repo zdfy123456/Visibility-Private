@@ -2325,5 +2325,27 @@
                          ],
         "occurrences":  1,
         "last_seen":  "2026-06-04T14:35:00+08:00"
+    },
+    {
+        "id":  "bug-126",
+        "timestamp":  "2026-06-04T15:02:00+08:00",
+        "error_message":  "Phase 7 verification workflow could skip or pass without clearly separating real cloud storage, local MinIO smoke, and PPTX visual strict baseline requirements.",
+        "file":  "silver-travel-risk/frontend/scripts/artifacts-e2e-s3.mjs",
+        "root_cause":  "The storage E2E script lacked an explicit ARTIFACT_E2E_ENABLED gate and detailed validation output, while visual:pptx only supported smoke/strict-by-baseline heuristics and did not fail baseline/strict clearly when soffice or baseline assets were missing.",
+        "fix":  "Added explicit real-storage enable gate, checksum/content-type/size/getObject/cleanup validation, categorized error output, smoke/baseline/strict visual modes, soffice install hints, CI secret strategy, and documentation.",
+        "tags":  [
+                     "phase7",
+                     "artifacts",
+                     "s3",
+                     "minio",
+                     "visual-regression",
+                     "ci"
+                 ],
+        "related_bugs":  [
+                             "bug-124",
+                             "bug-125"
+                         ],
+        "occurrences":  1,
+        "last_seen":  "2026-06-04T15:02:00+08:00"
     }
 ]

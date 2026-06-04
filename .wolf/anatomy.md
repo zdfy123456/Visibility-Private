@@ -37,7 +37,7 @@
 ## .github/workflows/
 
 - `canary-release.yml` — CI: Canary Release (~2418 tok)
-- `ci.yml` — CI: Lint, test, typecheck, migration, frontend PPTX LibreOffice visual smoke, docker build, security scan (~4400 tok)
+- `ci.yml` — CI: Lint, test, typecheck, migration, frontend PPTX LibreOffice visual smoke/strict-if-baseline, optional real S3/MinIO artifact E2E via secrets, docker build, security scan (~4800 tok)
 - `codeql.yml` — CI: CodeQL static analysis (Python + JS/TS), weekly schedule (~320 tok)
 - `dependency-review.yml` — CI: Dependency license + vulnerability review on PR dep changes (~230 tok)
 - `deploy.yml` — CI: Deploy (~2642 tok)
@@ -1250,8 +1250,8 @@
 ## silver-travel-risk/frontend/scripts/
 
 - `artifacts-e2e-minio-local.mjs` — 本地 MinIO artifact E2E 包装脚本：启动 compose 测试 MinIO、创建 bucket、调用 S3-compatible E2E 并清理容器. (~650 tok)
-- `artifacts-e2e-s3.mjs` — 手动 S3/MinIO artifact E2E 脚本：从环境变量读取凭据，上传小对象、检查存在、生成下载 URL 并清理，缺配置时安全跳过. (~700 tok)
-- `pptx-visual-regression.mjs` — 可选 PPTX slide PNG 视觉回归脚本；支持 SOFFICE_PATH、PATH 和 Windows 常见安装路径，存在 LibreOffice/soffice 时导出 PNG 并可与 baseline hash 对比. (~1000 tok)
+- `artifacts-e2e-s3.mjs` — 真实 S3/MinIO artifact E2E 脚本：需要 ARTIFACT_E2E_ENABLED=true，上传小对象、校验 HEAD/GET/checksum/contentType/size、生成 signed URL、清理并确认删除，缺配置时安全跳过. (~1500 tok)
+- `pptx-visual-regression.mjs` — 可选 PPTX slide PNG 视觉回归脚本；支持 SOFFICE_PATH/SOFFICE_BIN、跨平台路径探测、smoke/baseline/strict 模式、byte-level threshold 和 diff artifact 输出. (~1800 tok)
 
 ## silver-travel-risk/frontend/src/lib/__tests__/
 
@@ -1264,7 +1264,7 @@
 
 ## silver-travel-risk/docs/
 
-- `artifacts-s3-e2e.md` — Artifact S3/MinIO 手动 E2E、隔离 pgvector 测试库、Alembic 验证、Vitest/typecheck 和 PPTX visual baseline 策略说明. (~900 tok)
+- `artifacts-s3-e2e.md` — Artifact S3/MinIO 手动 E2E、真实对象存储 secrets 策略、隔离 pgvector 测试库、Alembic 验证、Vitest/typecheck 和 PPTX visual smoke/baseline/strict 策略说明. (~1600 tok)
 
 ## silver-travel-risk/frontend/src/services/
 

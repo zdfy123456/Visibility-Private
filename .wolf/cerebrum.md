@@ -40,6 +40,8 @@
 - **[2026-06-04] Same-origin MSW handlers:** Frontend service tests should use MSW handlers with `const API = "*"` / `*/api/...` patterns because the browser client defaults to same-origin `/api`; hardcoding `http://localhost:8000` makes valid same-origin client behavior look like failed tests.
 - **[2026-06-04] Local MinIO artifact E2E:** Without real S3 credentials, use `npm run artifacts:e2e:minio:local`; it starts `minio-test`, creates a disposable bucket, runs the same S3-compatible upload/head/signed-url/delete script, then removes the MinIO container.
 - **[2026-06-04] Recharts jsdom sizing:** To avoid false chart warnings in Vitest, `src/tests/setup.ts` should provide stable `ResizeObserver`, `offsetWidth/Height`, `clientWidth/Height`, and `getBoundingClientRect` values. This belongs in test setup, not production chart code.
+- **[2026-06-04] Real artifact storage E2E gate:** `npm run artifacts:e2e:s3` must require `ARTIFACT_E2E_ENABLED=true` before touching real object storage. Missing credentials should report `status=skipped` plus env presence, while enabled failures should be categorized without printing secrets.
+- **[2026-06-04] PPTX visual modes:** `visual:pptx` supports `smoke`, `baseline`, and `strict`. Smoke may skip without LibreOffice; baseline/strict must fail without soffice, and strict must fail if no PNG baseline exists.
 
 ## Key Learnings
 
@@ -78,6 +80,7 @@
 - **Production Artifact Persistence (2026-06-04):** Phase 5 将 artifact metadata 升级为后端 `report_artifacts` 表和 `/api/report-artifacts`、`/api/reports/{report_id}/artifacts`、`/api/report-artifacts/{id}/download` API；Next 的 `artifact-storage.ts` 继续负责对象 bytes 写入 local/S3/MinIO，但 metadata repository 可用 `ARTIFACT_REPOSITORY_PROVIDER=backend|local|mock` 切换，backend 模式必须传 Bearer token 或 `ARTIFACT_API_TOKEN`，失败 fallback 必须显式日志。
 - **Phase 6 Verification Baseline (2026-06-04):** `007_align_model_schema` aligns SQLAlchemy metadata and Alembic history for `pii_audit_logs`, RAG vector dims, timestamp nullability, comments and artifact indexes; after this, `alembic check` on the disposable pgvector DB should return `No new upgrade operations detected.`.
 - **Phase 6 Follow-up Closure (2026-06-04):** Local MinIO E2E now covers S3-compatible artifact upload without cloud credentials. `visual:pptx` supports `SOFFICE_PATH` and common Windows LibreOffice paths, but this workstation still needs an elevated or manually completed LibreOffice install before visual conversion can run locally.
+- **Phase 7 Verification Design (2026-06-04):** Baseline PNGs are not generated or committed from this Windows workstation because LibreOffice is missing and `outputs/` is ignored. CI should run smoke by default, switch to strict only when `frontend/test-baselines/pptx-visual/` contains reviewed PNGs, and upload output/diff artifacts for review.
 - **MCP Architecture (2026-05-19):** 项目新增 MCP (Model Context Protocol) 工具系统, 三层架构:
   - `MCPClient` — JSON-RPC 2.0 通信层, 通过 stdio 子进程管理 MCP server 生命周期
   - `MCPRouter` — 路由层, 集成 timeout + retry (指数退避, tenacity) + fallback (本地 JSON) + cache (Redis)

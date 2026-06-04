@@ -1,11 +1,56 @@
-# Artifact S3/MinIO E2E 验证
+# Artifact S3/MinIO E2E 与 PPTX 视觉回归
 
-本项目的真实 S3/MinIO 凭据不得写入仓库。手动验证脚本只读取环境变量，并上传一个小文本对象，随后检查对象存在、生成短期下载 URL，最后清理测试对象。
+本项目的真实 S3/MinIO 凭据不得写入仓库。验证脚本只读取环境变量，并上传一个小文本对象，随后校验对象 metadata、下载内容、签名 URL 和清理结果。
+
+## Storage provider 示例
+
+本地开发默认使用 local provider，不需要对象存储凭据：
+
+```powershell
+ARTIFACT_STORAGE_PROVIDER=local
+```
+
+本地 MinIO smoke 使用项目脚本自动启动测试容器：
+
+```powershell
+cd G:\银发AI项目\silver-travel-risk\frontend
+rtk npm run artifacts:e2e:minio:local
+```
+
+真实 AWS S3 示例：
+
+```powershell
+$env:ARTIFACT_E2E_ENABLED="true"
+$env:ARTIFACT_STORAGE_PROVIDER="s3"
+$env:ARTIFACT_STORAGE_BUCKET="your-artifact-bucket"
+$env:ARTIFACT_STORAGE_REGION="ap-southeast-1"
+$env:ARTIFACT_STORAGE_ACCESS_KEY_ID="..."
+$env:ARTIFACT_STORAGE_SECRET_ACCESS_KEY="..."
+$env:ARTIFACT_STORAGE_FORCE_PATH_STYLE="false"
+$env:ARTIFACT_E2E_OBJECT_PREFIX="e2e/silver-risk"
+$env:ARTIFACT_E2E_CLEANUP="true"
+```
+
+真实 MinIO / S3-compatible 示例：
+
+```powershell
+$env:ARTIFACT_E2E_ENABLED="true"
+$env:ARTIFACT_STORAGE_PROVIDER="minio"
+$env:ARTIFACT_STORAGE_BUCKET="your-artifact-bucket"
+$env:ARTIFACT_STORAGE_REGION="us-east-1"
+$env:ARTIFACT_STORAGE_ENDPOINT="https://minio.example.com"
+$env:ARTIFACT_STORAGE_ACCESS_KEY_ID="..."
+$env:ARTIFACT_STORAGE_SECRET_ACCESS_KEY="..."
+$env:ARTIFACT_STORAGE_FORCE_PATH_STYLE="true"
+$env:ARTIFACT_E2E_OBJECT_PREFIX="e2e/silver-risk"
+$env:ARTIFACT_E2E_CLEANUP="true"
+```
 
 ## 环境变量
 
 必填：
 
+- `ARTIFACT_E2E_ENABLED=true`
 - `ARTIFACT_STORAGE_PROVIDER=s3` 或 `minio`
 - `ARTIFACT_STORAGE_BUCKET`
 - `ARTIFACT_STORAGE_ACCESS_KEY_ID`
@@ -16,6 +61,9 @@
 - `ARTIFACT_STORAGE_REGION`，默认 `us-east-1`
 - `ARTIFACT_STORAGE_ENDPOINT`，MinIO 通常需要，例如 `http://localhost:9000`
 - `ARTIFACT_STORAGE_FORCE_PATH_STYLE=true`，MinIO 默认启用
+- `ARTIFACT_STORAGE_PUBLIC_BASE_URL`
+- `ARTIFACT_E2E_OBJECT_PREFIX`，默认 `e2e`
+- `ARTIFACT_E2E_CLEANUP=true`，默认清理测试对象
 - `ARTIFACT_E2E_STRICT=true`，缺少配置时返回失败；默认缺少配置时安全跳过
 
 ## 命令
@@ -25,7 +73,23 @@ cd G:\银发AI项目\silver-travel-risk\frontend
 rtk npm run artifacts:e2e:s3
 ```
 
-脚本输出 JSON，`status=completed` 表示上传、存在性检查、签名下载 URL 生成和清理流程完成；`status=skipped` 表示缺少凭据且未启用 strict。
+脚本输出 JSON，`status=completed` 表示上传、`headObject`、`getObject` checksum、签名下载 URL 生成和清理确认完成。`status=skipped` 表示未设置 `ARTIFACT_E2E_ENABLED=true` 或缺少凭据；这不是云端验证成功。
+
+失败时 `error.category` 会尽量区分：
+
+- `credentials_or_permission`
+- `bucket_not_found`
+- `region`
+- `network_or_endpoint`
+- `force_path_style`
+- `signed_url`
+- `cleanup`
+
+最小权限建议：
+
+- bucket 级：`ListBucket`，仅当未来需要列举验证时使用；当前脚本不强依赖。
+- object 级：`PutObject`、`GetObject`、`DeleteObject`，以及对应的 `HeadObject` 读取权限。
+- scope 限制到 `ARTIFACT_E2E_OBJECT_PREFIX` 和 artifact 生产对象前缀，不要使用全账号权限。
 
 ## 本地 MinIO E2E
 
@@ -94,13 +158,16 @@ API service 测试使用 MSW same-origin handler，避免把当前客户端的 `
 
 ## 视觉回归 baseline
 
-CI 已安装 LibreOffice 并执行 `npm run visual:pptx`。如果 `silver-travel-risk/outputs/pptx-visual-baseline/` 存在 PNG baseline，CI 使用 strict hash diff；否则先以 smoke 模式生成 `silver-travel-risk/outputs/pptx-visual-regression/`，供后续人工审查后沉淀 baseline。为降低字体差异误报，baseline 应在 CI 等价 Linux + LibreOffice 环境中生成。
+CI 已安装 LibreOffice 并执行 `npm run visual:pptx`。如果 `silver-travel-risk/frontend/test-baselines/pptx-visual/` 存在 PNG baseline，CI 使用 strict diff；否则先以 smoke 模式生成 `silver-travel-risk/outputs/pptx-visual-regression/`，供后续人工审查后沉淀 baseline。为降低字体差异误报，baseline 应在 CI 等价 Linux + LibreOffice 环境中生成。
 
 本机运行时脚本会依次查找：
 
 - `SOFFICE_PATH` 指定的二进制路径
-- PATH 中的 `soffice` 或 `libreoffice`
+- `SOFFICE_BIN` 指定的二进制路径
 - Windows 常见路径 `C:\Program Files\LibreOffice\program\soffice.exe`
+- Windows 常见路径 `C:\Program Files (x86)\LibreOffice\program\soffice.exe`
+- macOS 常见路径 `/Applications/LibreOffice.app/Contents/MacOS/soffice`
+- PATH 中的 `soffice` 或 `libreoffice`
 
 如果本机安装器没有写入 PATH，可显式设置：
 
@@ -108,3 +175,57 @@ CI 已安装 LibreOffice 并执行 `npm run visual:pptx`。如果 `silver-travel
 $env:SOFFICE_PATH="C:\Program Files\LibreOffice\program\soffice.exe"
 rtk npm run visual:pptx
 ```
+
+安装提示：
+
+- Windows：用管理员 PowerShell 执行 `winget install TheDocumentFoundation.LibreOffice`，或手动安装后设置 `SOFFICE_PATH`。
+- macOS：`brew install --cask libreoffice`
+- Ubuntu / CI：`sudo apt-get update && sudo apt-get install -y libreoffice`
+
+### visual:pptx 模式
+
+`PPTX_VISUAL_MODE=smoke`：
+
+- 只验证 PPTX 可以导出 PNG。
+- 找不到 LibreOffice 时安全 skip。
+- 不做 baseline diff。
+
+`PPTX_VISUAL_MODE=baseline`：
+
+- 将当前导出的 PNG 写入 baseline 目录。
+- 找不到 LibreOffice 时失败。
+- 适合在 CI 等价环境中生成基线后人工审查。
+
+`PPTX_VISUAL_MODE=strict`：
+
+- 将当前 PNG 与 baseline 目录对比。
+- baseline 不存在或为空时失败，并提示先运行 baseline。
+- 输出 `PPTX_VISUAL_DIFF_DIR/pptx-visual-diff.json` 和 changed PNG 对照文件，便于 CI artifact 上传。
+
+可选变量：
+
+- `PPTX_VISUAL_INPUT`
+- `PPTX_VISUAL_OUTPUT_DIR`
+- `PPTX_VISUAL_BASELINE_DIR`
+- `PPTX_VISUAL_DIFF_DIR`
+- `PPTX_VISUAL_THRESHOLD`，0 到 1，默认 0。当前实现使用 PNG byte-level ratio；严格基线应尽量固定 OS、LibreOffice 和字体环境。
+
+`outputs/` 已被 `.gitignore` 忽略，临时 PNG、diff 和本地 artifact 不应提交。若要启用 CI strict，建议把审查后的较小 baseline 放到 `silver-travel-risk/frontend/test-baselines/pptx-visual/`，或由 release artifact 管理。
+
+## GitHub Actions Secrets
+
+真实对象存储 E2E 默认不在普通 PR 强制执行。可在 GitHub Actions secrets 中配置：
+
+- `ARTIFACT_E2E_ENABLED=true`
+- `ARTIFACT_STORAGE_PROVIDER`
+- `ARTIFACT_STORAGE_BUCKET`
+- `ARTIFACT_STORAGE_REGION`
+- `ARTIFACT_STORAGE_ENDPOINT`
+- `ARTIFACT_STORAGE_ACCESS_KEY_ID`
+- `ARTIFACT_STORAGE_SECRET_ACCESS_KEY`
+- `ARTIFACT_STORAGE_FORCE_PATH_STYLE`
+- `ARTIFACT_STORAGE_PUBLIC_BASE_URL`
+- `ARTIFACT_E2E_OBJECT_PREFIX`
+- `ARTIFACT_E2E_CLEANUP=true`
+
+建议只在 `main`、`workflow_dispatch` 或 nightly 中启用真实对象存储 E2E。secrets 缺失时脚本会明确 skip；如果设置 `ARTIFACT_E2E_ENABLED=true` 且凭据错误，则应失败并输出分类错误。
