@@ -1,0 +1,308 @@
+[
+  {
+    "market": "China",
+    "trendInsight": "China: 市场规模大，但服务标准化、保险适配和跨机构数据口径仍需加强。",
+    "years": [
+      {
+        "year": 2021,
+        "seniorTravelReadiness": 62,
+        "insuranceCoverageAdequacy": 58,
+        "medicalEvacuationReadiness": 56,
+        "regulatoryClarity": 60,
+        "crossBorderCareAccessibility": 55,
+        "silverTourismMarketMaturity": 64
+      },
+      {
+        "year": 2022,
+        "seniorTravelReadiness": 64,
+        "insuranceCoverageAdequacy": 60,
+        "medicalEvacuationReadiness": 58,
+        "regulatoryClarity": 62,
+        "crossBorderCareAccessibility": 57,
+        "silverTourismMarketMaturity": 66
+      },
+      {
+        "year": 2023,
+        "seniorTravelReadiness": 67,
+        "insuranceCoverageAdequacy": 63,
+        "medicalEvacuationReadiness": 61,
+        "regulatoryClarity": 65,
+        "crossBorderCareAccessibility": 60,
+        "silverTourismMarketMaturity": 70
+      },
+      {
+        "year": 2024,
+        "seniorTravelReadiness": 70,
+        "insuranceCoverageAdequacy": 66,
+        "medicalEvacuationReadiness": 64,
+        "regulatoryClarity": 68,
+        "crossBorderCareAccessibility": 63,
+        "silverTourismMarketMaturity": 73
+      },
+      {
+        "year": 2025,
+        "seniorTravelReadiness": 73,
+        "insuranceCoverageAdequacy": 69,
+        "medicalEvacuationReadiness": 67,
+        "regulatoryClarity": 71,
+        "crossBorderCareAccessibility": 66,
+        "silverTourismMarketMaturity": 76
+      }
+    ]
+  },
+  {
+    "market": "Japan",
+    "trendInsight": "Japan: 高龄友好型服务体系成熟，但跨境医疗协调和旅行险条款解释仍有提升空间。",
+    "years": [
+      {
+        "year": 2021,
+        "seniorTravelReadiness": 82,
+        "insuranceCoverageAdequacy": 76,
+        "medicalEvacuationReadiness": 80,
+        "regulatoryClarity": 84,
+        "crossBorderCareAccessibility": 72,
+        "silverTourismMarketMaturity": 86
+      },
+      {
+        "year": 2022,
+        "seniorTravelReadiness": 83,
+        "insuranceCoverageAdequacy": 77,
+        "medicalEvacuationReadiness": 81,
+        "regulatoryClarity": 85,
+        "crossBorderCareAccessibility": 74,
+        "silverTourismMarketMaturity": 87
+      },
+      {
+        "year": 2023,
+        "seniorTravelReadiness": 85,
+        "insuranceCoverageAdequacy": 79,
+        "medicalEvacuationReadiness": 82,
+        "regulatoryClarity": 86,
+        "crossBorderCareAccessibility": 75,
+        "silverTourismMarketMaturity": 88
+      },
+      {
+        "year": 2024,
+        "seniorTravelReadiness": 86,
+        "insuranceCoverageAdequacy": 80,
+        "medicalEvacuationReadiness": 83,
+        "regulatoryClarity": 87,
+        "crossBorderCareAccessibility": 76,
+        "silverTourismMarketMaturity": 89
+      },
+      {
+        "year": 2025,
+        "seniorTravelReadiness": 87,
+        "insuranceCoverageAdequacy": 81,
+        "medicalEvacuationReadiness": 84,
+        "regulatoryClarity": 88,
+        "crossBorderCareAccessibility": 77,
+        "silverTourismMarketMaturity": 90
+      }
+    ]
+  },
+  {
+    "market": "Singapore",
+    "trendInsight": "Singapore: 监管清晰度和医疗可及性高，适合作为区域试点市场和服务标准锚点。",
+    "years": [
+      {
+        "year": 2021,
+        "seniorTravelReadiness": 84,
+        "insuranceCoverageAdequacy": 82,
+        "medicalEvacuationReadiness": 83,
+        "regulatoryClarity": 86,
+        "crossBorderCareAccessibility": 80,
+        "silverTourismMarketMaturity": 82
+      },
+      {
+        "year": 2022,
+        "seniorTravelReadiness": 85,
+        "insuranceCoverageAdequacy": 83,
+        "medicalEvacuationReadiness": 84,
+        "regulatoryClarity": 87,
+        "crossBorderCareAccessibility": 81,
+        "silverTourismMarketMaturity": 84
+      },
+      {
+        "year": 2023,
+        "seniorTravelReadiness": 87,
+        "insuranceCoverageAdequacy": 85,
+        "medicalEvacuationReadiness": 86,
+        "regulatoryClarity": 89,
+        "crossBorderCareAccessibility": 83,
+        "silverTourismMarketMaturity": 86
+      },
+      {
+        "year": 2024,
+        "seniorTravelReadiness": 88,
+        "insuranceCoverageAdequacy": 86,
+        "medicalEvacuationReadiness": 87,
+        "regulatoryClarity": 90,
+        "crossBorderCareAccessibility": 84,
+        "silverTourismMarketMaturity": 87
+      },
+      {
+        "year": 2025,
+        "seniorTravelReadiness": 90,
+        "insuranceCoverageAdequacy": 88,
+        "medicalEvacuationReadiness": 89,
+        "regulatoryClarity": 92,
+        "crossBorderCareAccessibility": 86,
+        "silverTourismMarketMaturity": 89
+      }
+    ]
+  },
+  {
+    "market": "Korea",
+    "trendInsight": "Korea: 医疗能力强，但银发跨境旅行产品、保险解释和多语言应急流程仍在发展阶段。",
+    "years": [
+      {
+        "year": 2021,
+        "seniorTravelReadiness": 72,
+        "insuranceCoverageAdequacy": 68,
+        "medicalEvacuationReadiness": 74,
+        "regulatoryClarity": 70,
+        "crossBorderCareAccessibility": 66,
+        "silverTourismMarketMaturity": 71
+      },
+      {
+        "year": 2022,
+        "seniorTravelReadiness": 74,
+        "insuranceCoverageAdequacy": 70,
+        "medicalEvacuationReadiness": 75,
+        "regulatoryClarity": 72,
+        "crossBorderCareAccessibility": 68,
+        "silverTourismMarketMaturity": 73
+      },
+      {
+        "year": 2023,
+        "seniorTravelReadiness": 76,
+        "insuranceCoverageAdequacy": 72,
+        "medicalEvacuationReadiness": 77,
+        "regulatoryClarity": 74,
+        "crossBorderCareAccessibility": 70,
+        "silverTourismMarketMaturity": 75
+      },
+      {
+        "year": 2024,
+        "seniorTravelReadiness": 78,
+        "insuranceCoverageAdequacy": 74,
+        "medicalEvacuationReadiness": 79,
+        "regulatoryClarity": 76,
+        "crossBorderCareAccessibility": 72,
+        "silverTourismMarketMaturity": 77
+      },
+      {
+        "year": 2025,
+        "seniorTravelReadiness": 80,
+        "insuranceCoverageAdequacy": 76,
+        "medicalEvacuationReadiness": 81,
+        "regulatoryClarity": 78,
+        "crossBorderCareAccessibility": 74,
+        "silverTourismMarketMaturity": 79
+      }
+    ]
+  },
+  {
+    "market": "Thailand",
+    "trendInsight": "Thailand: 医疗旅游基础较强，但老年高风险旅行保险匹配和远端转运能力不足。",
+    "years": [
+      {
+        "year": 2021,
+        "seniorTravelReadiness": 60,
+        "insuranceCoverageAdequacy": 56,
+        "medicalEvacuationReadiness": 58,
+        "regulatoryClarity": 57,
+        "crossBorderCareAccessibility": 62,
+        "silverTourismMarketMaturity": 63
+      },
+      {
+        "year": 2022,
+        "seniorTravelReadiness": 62,
+        "insuranceCoverageAdequacy": 58,
+        "medicalEvacuationReadiness": 60,
+        "regulatoryClarity": 59,
+        "crossBorderCareAccessibility": 64,
+        "silverTourismMarketMaturity": 65
+      },
+      {
+        "year": 2023,
+        "seniorTravelReadiness": 64,
+        "insuranceCoverageAdequacy": 60,
+        "medicalEvacuationReadiness": 62,
+        "regulatoryClarity": 61,
+        "crossBorderCareAccessibility": 66,
+        "silverTourismMarketMaturity": 67
+      },
+      {
+        "year": 2024,
+        "seniorTravelReadiness": 66,
+        "insuranceCoverageAdequacy": 62,
+        "medicalEvacuationReadiness": 64,
+        "regulatoryClarity": 63,
+        "crossBorderCareAccessibility": 68,
+        "silverTourismMarketMaturity": 69
+      },
+      {
+        "year": 2025,
+        "seniorTravelReadiness": 68,
+        "insuranceCoverageAdequacy": 64,
+        "medicalEvacuationReadiness": 66,
+        "regulatoryClarity": 65,
+        "crossBorderCareAccessibility": 70,
+        "silverTourismMarketMaturity": 71
+      }
+    ]
+  },
+  {
+    "market": "Malaysia",
+    "trendInsight": "Malaysia: 成本优势明显，但医疗转运、跨境协同和银发线路标准化需要增强。",
+    "years": [
+      {
+        "year": 2021,
+        "seniorTravelReadiness": 61,
+        "insuranceCoverageAdequacy": 58,
+        "medicalEvacuationReadiness": 59,
+        "regulatoryClarity": 60,
+        "crossBorderCareAccessibility": 61,
+        "silverTourismMarketMaturity": 62
+      },
+      {
+        "year": 2022,
+        "seniorTravelReadiness": 63,
+        "insuranceCoverageAdequacy": 60,
+        "medicalEvacuationReadiness": 61,
+        "regulatoryClarity": 62,
+        "crossBorderCareAccessibility": 63,
+        "silverTourismMarketMaturity": 64
+      },
+      {
+        "year": 2023,
+        "seniorTravelReadiness": 65,
+        "insuranceCoverageAdequacy": 62,
+        "medicalEvacuationReadiness": 63,
+        "regulatoryClarity": 64,
+        "crossBorderCareAccessibility": 65,
+        "silverTourismMarketMaturity": 66
+      },
+      {
+        "year": 2024,
+        "seniorTravelReadiness": 67,
+        "insuranceCoverageAdequacy": 64,
+        "medicalEvacuationReadiness": 65,
+        "regulatoryClarity": 66,
+        "crossBorderCareAccessibility": 67,
+        "silverTourismMarketMaturity": 68
+      },
+      {
+        "year": 2025,
+        "seniorTravelReadiness": 69,
+        "insuranceCoverageAdequacy": 66,
+        "medicalEvacuationReadiness": 67,
+        "regulatoryClarity": 68,
+        "crossBorderCareAccessibility": 69,
+        "silverTourismMarketMaturity": 70
+      }
+    ]
+  }
+]

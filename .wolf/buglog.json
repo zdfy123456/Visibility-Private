@@ -2368,5 +2368,22 @@
                          ],
         "occurrences":  1,
         "last_seen":  "2026-06-04T15:49:00+08:00"
+    },
+    {
+        "id":  "bug-128",
+        "timestamp":  "2026-06-04T20:49:00+08:00",
+        "error_message":  "TestingLibraryElementError: Found multiple elements with the text: Senior Travel Readiness Index",
+        "file":  "silver-travel-risk/frontend/src/lib/__tests__/benchmark.test.ts",
+        "root_cause":  "The new benchmark page renders the same metric heading once per market card, but the test used getByText which requires a single matching element.",
+        "fix":  "Changed metric assertions to getAllByText(...).length > 0 so the test matches the intended repeated multi-market matrix rendering.",
+        "tags":  [
+                     "phase5",
+                     "benchmark",
+                     "testing-library",
+                     "frontend"
+                 ],
+        "related_bugs":  [],
+        "occurrences":  1,
+        "last_seen":  "2026-06-04T20:49:00+08:00"
     }
 ]

@@ -1145,6 +1145,7 @@
 ## silver-travel-risk/frontend/e2e/
 
 - `golden-path.spec.ts` — Golden path E2E tests — upload → assess → report. (~1660 tok)
+- `phase5-p1-screenshots.spec.ts` — Phase 5 P1 Playwright 截图审查脚本，桌面/移动端捕获 government 政策法规表、benchmark 历史矩阵和 insurance hover/focus 案例面板。 (~900 tok)
 
 ## silver-travel-risk/frontend/public/
 
@@ -1228,6 +1229,7 @@
 
 ## silver-travel-risk/frontend/src/data/
 
+- `benchmark-history.json` — Phase 5 Benchmark 2021-2025 多国多指标历史矩阵 fixture，包含 6 国趋势解读和保险/医疗转运/监管等对比指标。 (~1600 tok)
 - `benchmark-markets.json` — Phase 1 cross-market senior-travel readiness benchmark fixture used by frontend benchmark model utilities. (~220 tok)
 - `insurance-exposures.json` — Phase 1 insurance and liability exposure fixture used by frontend insurance model utilities. (~260 tok)
 - `sri-baselines.json` — Phase 1 SRI baseline segments and heatmap bands used by frontend SRI model utilities. (~420 tok)
