@@ -14,3 +14,38 @@ services:
       retries: 10
     tmpfs:
       - /var/lib/postgresql/data
+
+  minio-test:
+    image: minio/minio:latest
+    command: server /data --console-address ":9001"
+    ports:
+      - "${TEST_MINIO_PORT:-59000}:9000"
+      - "${TEST_MINIO_CONSOLE_PORT:-59001}:9001"
+    environment:
+      MINIO_ROOT_USER: "${MINIO_ROOT_USER:-minioadmin}"
+      MINIO_ROOT_PASSWORD: "${MINIO_ROOT_PASSWORD:-minioadmin}"
+    healthcheck:
+      test: ["CMD", "mc", "ready", "local"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    tmpfs:
+      - /data
+
+  minio-create-bucket:
+    image: minio/mc:latest
+    depends_on:
+      minio-test:
+        condition: service_started
+    environment:
+      MINIO_ROOT_USER: "${MINIO_ROOT_USER:-minioadmin}"
+      MINIO_ROOT_PASSWORD: "${MINIO_ROOT_PASSWORD:-minioadmin}"
+      ARTIFACT_STORAGE_BUCKET: "${ARTIFACT_STORAGE_BUCKET:-silver-risk-artifacts-e2e}"
+    entrypoint:
+      - /bin/sh
+      - -c
+      - |
+        until mc alias set local http://minio-test:9000 "$$MINIO_ROOT_USER" "$$MINIO_ROOT_PASSWORD"; do
+          sleep 2
+        done
+        mc mb --ignore-existing "local/$$ARTIFACT_STORAGE_BUCKET"

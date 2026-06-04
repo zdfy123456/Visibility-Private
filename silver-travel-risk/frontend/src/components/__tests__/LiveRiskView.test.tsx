@@ -32,6 +32,7 @@ describe("LiveRiskView", () => {
     });
 
     render(<LiveRiskView />);
+    await screen.findByText("行中动态评估");
     expect(screen.getByText("📍 当前位置打卡")).toBeInTheDocument();
   });
 
@@ -58,6 +59,7 @@ describe("LiveRiskView", () => {
     });
 
     render(<LiveRiskView />);
+    await screen.findByText("行中动态评估");
     expect(screen.getByText("第几天")).toBeInTheDocument();
     expect(screen.getByText("健康状态")).toBeInTheDocument();
     expect(screen.getByText("纬度")).toBeInTheDocument();
@@ -76,6 +78,7 @@ describe("LiveRiskView", () => {
     });
 
     render(<LiveRiskView />);
+    await screen.findByText("行中动态评估");
     expect(screen.getByRole("button", { name: "提交打卡" })).toBeInTheDocument();
   });
 });

@@ -20,7 +20,7 @@ if (!office) {
       {
         status: "skipped",
         mode,
-        reason: "LibreOffice or soffice was not found on PATH.",
+        reason: "LibreOffice or soffice was not found via SOFFICE_PATH, PATH, or common Windows install paths.",
         pptxPath,
       },
       null,
@@ -79,10 +79,24 @@ if (mode === "strict" && report.diff && !report.diff.pass) {
 }
 
 function findOfficeBinary() {
+  if (process.env.SOFFICE_PATH) {
+    const probe = spawnSync(process.env.SOFFICE_PATH, ["--version"], { encoding: "utf8" });
+    if (probe.status === 0) return process.env.SOFFICE_PATH;
+  }
+
   for (const command of ["soffice", "libreoffice"]) {
     const probe = spawnSync(command, ["--version"], { encoding: "utf8" });
     if (probe.status === 0) return command;
   }
+
+  for (const command of [
+    "C:\\Program Files\\LibreOffice\\program\\soffice.exe",
+    "C:\\Program Files (x86)\\LibreOffice\\program\\soffice.exe",
+  ]) {
+    const probe = spawnSync(command, ["--version"], { encoding: "utf8" });
+    if (probe.status === 0) return command;
+  }
+
   return null;
 }
 

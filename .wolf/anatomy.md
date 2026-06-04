@@ -202,7 +202,7 @@
 - `.gitignore` — Git ignore rules (~58 tok)
 - `docker-compose.observability.yml` — ── 可观测性栈 ───────────────────────────────────────────── (~1012 tok)
 - `docker-compose.prod.yml` — ── 银发行程风险裁判系统 — 生产部署 ────────────────────── (~1048 tok)
-- `docker-compose.test.yml` — 隔离 pgvector 测试数据库 compose：`pgvector/pgvector:pg15`，默认 55433 端口，tmpfs 数据目录，用于 Alembic production verification. (~220 tok)
+- `docker-compose.test.yml` — 隔离测试服务 compose：`pgvector/pgvector:pg15` 测试库和本地 `minio-test`/`minio-create-bucket`，用于 Alembic 与 artifact S3-compatible E2E 验证. (~420 tok)
 - `docker-compose.yml` — Docker Compose services (~345 tok)
 - `nginx.conf` — Nginx configuration (~196 tok)
 - `nginx.prod.conf` — ── 银发行程风险裁判系统 — Nginx 生产配置 ────────────────── (~882 tok)
@@ -1249,12 +1249,13 @@
 
 ## silver-travel-risk/frontend/scripts/
 
+- `artifacts-e2e-minio-local.mjs` — 本地 MinIO artifact E2E 包装脚本：启动 compose 测试 MinIO、创建 bucket、调用 S3-compatible E2E 并清理容器. (~650 tok)
 - `artifacts-e2e-s3.mjs` — 手动 S3/MinIO artifact E2E 脚本：从环境变量读取凭据，上传小对象、检查存在、生成下载 URL 并清理，缺配置时安全跳过. (~700 tok)
-- `pptx-visual-regression.mjs` — 可选 PPTX slide PNG 视觉回归脚本；存在 LibreOffice/soffice 时导出 PNG 并可与 baseline hash 对比，缺少渲染器时 exit 0 skipped. (~900 tok)
+- `pptx-visual-regression.mjs` — 可选 PPTX slide PNG 视觉回归脚本；支持 SOFFICE_PATH、PATH 和 Windows 常见安装路径，存在 LibreOffice/soffice 时导出 PNG 并可与 baseline hash 对比. (~1000 tok)
 
 ## silver-travel-risk/frontend/src/lib/__tests__/
 
-- `artifact-storage.test.ts` — Artifact storage 单测：覆盖 local artifact + metadata index 持久化、S3 缺失凭证错误、MinIO path-style 配置. (~700 tok)
+- `artifact-storage.test.ts` — Artifact storage 单测：覆盖 local artifact + metadata index 持久化、backend metadata fallback、S3 缺失凭证错误、MinIO path-style 配置. (~760 tok)
 - `benchmark.test.ts` — Phase 1 benchmark JSON import and pure builder stability tests. (~450 tok)
 - `insurance.test.ts` — Phase 1 insurance JSON import, deterministic severity and fresh-return tests. (~480 tok)
 - `ppt-generator.test.ts` — Phase 4 PPT generator metadata contract test，验证 server renderer endpoint 和 pageCount. (~320 tok)

@@ -54,9 +54,36 @@ if (typeof window !== "undefined") {
 
   // ResizeObserver
   if (!window.ResizeObserver) {
+    type ResizeObserverCallback = ConstructorParameters<typeof ResizeObserver>[0];
+
     class ResizeObserverMock {
-      constructor() {}
-      observe = vi.fn();
+      private callback: ResizeObserverCallback;
+
+      constructor(callback: ResizeObserverCallback) {
+        this.callback = callback;
+      }
+
+      observe = vi.fn((target: Element) => {
+        this.callback(
+          [
+            {
+              target,
+              contentRect: {
+                x: 0,
+                y: 0,
+                width: 800,
+                height: 400,
+                top: 0,
+                right: 800,
+                bottom: 400,
+                left: 0,
+                toJSON: () => ({}),
+              },
+            } as ResizeObserverEntry,
+          ],
+          this as unknown as ResizeObserver
+        );
+      });
       unobserve = vi.fn();
       disconnect = vi.fn();
     }
@@ -65,6 +92,36 @@ if (typeof window !== "undefined") {
       value: ResizeObserverMock,
     });
   }
+
+  Object.defineProperty(HTMLElement.prototype, "offsetWidth", {
+    configurable: true,
+    value: 800,
+  });
+  Object.defineProperty(HTMLElement.prototype, "offsetHeight", {
+    configurable: true,
+    value: 400,
+  });
+  Object.defineProperty(HTMLElement.prototype, "clientWidth", {
+    configurable: true,
+    value: 800,
+  });
+  Object.defineProperty(HTMLElement.prototype, "clientHeight", {
+    configurable: true,
+    value: 400,
+  });
+  HTMLElement.prototype.getBoundingClientRect = function getBoundingClientRect() {
+    return {
+      x: 0,
+      y: 0,
+      width: 800,
+      height: 400,
+      top: 0,
+      right: 800,
+      bottom: 400,
+      left: 0,
+      toJSON: () => ({}),
+    };
+  };
 
   // next/navigation — mocked globally so components don't crash on import
   vi.mock("next/navigation", () => ({

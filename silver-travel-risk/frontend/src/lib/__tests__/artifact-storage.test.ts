@@ -77,6 +77,7 @@ describe("artifact storage provider", () => {
   it("can persist metadata through backend repository and mirror the local index", async () => {
     process.env.ARTIFACT_REPOSITORY_PROVIDER = "backend";
     process.env.ARTIFACT_API_BASE_URL = "http://backend.test";
+    const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
     const fetchMock = vi.fn().mockResolvedValue(
       new Response(
         JSON.stringify({
@@ -148,6 +149,10 @@ describe("artifact storage provider", () => {
       limit: 5,
     });
     expect(mirrored[0].id).toBe("11111111-1111-4111-8111-111111111111");
+    expect(warnSpy).toHaveBeenCalledWith(
+      expect.stringContaining("Backend repository list report artifacts failed"),
+      expect.stringContaining("Bearer token")
+    );
   });
 
   it("reports missing S3 credentials clearly instead of crashing at module load", () => {

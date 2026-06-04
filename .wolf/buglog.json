@@ -2305,5 +2305,25 @@
                          ],
         "occurrences":  1,
         "last_seen":  "2026-06-04T13:05:00+08:00"
+    },
+    {
+        "id":  "bug-125",
+        "timestamp":  "2026-06-04T14:35:00+08:00",
+        "error_message":  "LibreOffice install attempts did not make soffice available locally; choco failed on non-elevated shell and winget install timed out.",
+        "file":  "verification commands",
+        "root_cause":  "The current shell lacks elevation for Chocolatey global package writes, and the winget LibreOffice installer did not complete within the execution timeout.",
+        "fix":  "Enhanced visual:pptx to support SOFFICE_PATH and common Windows install paths; documented explicit SOFFICE_PATH usage. Local visual remains skipped until LibreOffice is installed outside this blocked shell.",
+        "tags":  [
+                     "phase6",
+                     "visual-regression",
+                     "libreoffice",
+                     "windows",
+                     "verification"
+                 ],
+        "related_bugs":  [
+                             "bug-124"
+                         ],
+        "occurrences":  1,
+        "last_seen":  "2026-06-04T14:35:00+08:00"
     }
 ]

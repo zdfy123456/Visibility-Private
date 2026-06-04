@@ -15,6 +15,7 @@
     "test:e2e:ui": "playwright test --ui",
     "test:all": "vitest run && playwright test",
     "artifacts:e2e:s3": "node scripts/artifacts-e2e-s3.mjs",
+    "artifacts:e2e:minio:local": "node scripts/artifacts-e2e-minio-local.mjs",
     "visual:pptx": "node scripts/pptx-visual-regression.mjs"
   },
   "dependencies": {
