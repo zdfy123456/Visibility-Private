@@ -39,6 +39,24 @@ cp .env.production.example .env.production
 # 编辑 .env.production，填入真实密钥和 API Key
 ```
 
+`.env.production` 不能提交到仓库。生产必填项：
+
+| 分类 | 变量 |
+|------|------|
+| 数据库 | `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB`, `DATABASE_URL` |
+| Redis | `REDIS_URL` |
+| DashScope/Qwen | `DASHSCOPE_API_KEY`, `DASHSCOPE_MODEL`, `LLM_BASE_URL` |
+| 安全 | `JWT_SECRET`, `ENCRYPTION_KEY`, `JWT_ALGORITHM`, `JWT_EXPIRE_MINUTES` |
+| CORS | `CORS_ORIGINS`，必须限制为真实生产域名 |
+| 运行模式 | `ENV=production`, `DEBUG=false` |
+| 端口/代理 | `NGINX_PORT`, `NGINX_SSL_PORT`, `API_BASE_URL` |
+
+本地生产冒烟和 Docker 生产部署的地址不同：
+
+- 本地生产冒烟：`DATABASE_URL` 使用 `localhost:5433`，`REDIS_URL` 使用 `localhost:6379`，前端 `NEXT_PUBLIC_API_URL=http://127.0.0.1:8000/api`。
+- Docker 生产部署：`DATABASE_URL` 使用容器网络中的 `postgres:5432`，`REDIS_URL=redis://redis:6379/0`，前端 `NEXT_PUBLIC_API_URL=/api`。
+- 前端生产访问域名由 DNS/nginx/证书配置决定，同时需要加入后端 `CORS_ORIGINS`。
+
 ### 2. 构建并启动
 
 ```bash

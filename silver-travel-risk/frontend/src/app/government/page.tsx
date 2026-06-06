@@ -1,6 +1,12 @@
 import BenchmarkTable from "@/components/BenchmarkTable";
+import ComplianceStatusBadge from "@/components/common/ComplianceStatusBadge";
+import DataStatusBadge from "@/components/common/DataStatusBadge";
+import SourceDisclosurePanel from "@/components/common/SourceDisclosurePanel";
 import JourneyLifecycleMap from "@/components/JourneyLifecycleMap";
 import RiskHeatmap from "@/components/RiskHeatmap";
+import { governmentPolicies, policyReviewLabels } from "@/data/government-policies";
+import type { PolicyReviewStatus } from "@/data/government-policies";
+import type { ComplianceStatus } from "@/lib/data-status";
 import { buildBenchmarking } from "@/lib/benchmark";
 import { buildSRIProfile } from "@/lib/sri";
 
@@ -131,8 +137,14 @@ export default function GovernmentDashboardPage() {
             </h1>
             <p className="mt-4 max-w-3xl text-sm leading-7 text-slate-600">
               面向文旅监管、行业协会和目的地治理的适老旅游风险监测框架。页面以规则引擎、
-              SRI 风险指数、国家成熟度基准和生命周期治理为核心证据链。
+              SRI 风险指数、国家成熟度基准和生命周期治理为核心证据链。当前政策解释用于受控演示，
+              不构成法律意见或政府监管判断。
             </p>
+            <div className="mt-4 flex flex-wrap gap-2">
+              <DataStatusBadge status="third_party_source" size="md" />
+              <DataStatusBadge status="internal_reference" size="md" />
+              <DataStatusBadge status="legal_review_required" size="md" />
+            </div>
             <div className="mt-7 grid gap-3 sm:grid-cols-4">
               {policyMetrics.map((item) => (
                 <Metric key={item.label} {...item} />
@@ -152,6 +164,18 @@ export default function GovernmentDashboardPage() {
         </div>
       </section>
 
+      <SourceDisclosurePanel
+        title="法务/合规复核状态"
+        body="本模块不构成法律意见、政策解释结论或政府监管判断。政策解释需以主管机关原文、专业法务意见和项目正式复核记录为准；商业演示数据可能包含 internal reference。"
+        dataStatuses={["third_party_source", "internal_reference"]}
+        complianceStatuses={["pending_legal_review", "pending_compliance_review"]}
+        items={[
+          "正式交付前需法务/合规复核，不得把内部解读包装成权威政策结论。",
+          "官方 URL 仅表示存在来源入口，不表示本页面解释已完成法务或监管确认。",
+          "跨境政策参考需补原文、翻译、发布日期、发布机关和引用段落。",
+        ]}
+      />
+
       {/* 政策背景：静态法规摘要，用于白皮书正文层。 */}
       <section className="grid gap-4 lg:grid-cols-3">
         {policyBackground.map((item) => (
@@ -161,6 +185,90 @@ export default function GovernmentDashboardPage() {
             <p className="mt-3 text-sm leading-7 text-slate-600">{item.body}</p>
           </article>
         ))}
+      </section>
+
+      <section className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <p className="text-xs font-semibold tracking-[0.18em] text-slate-500">
+              POLICY SOURCE & REVIEW REGISTER
+            </p>
+            <h2 className="mt-2 text-2xl font-semibold text-slate-950">政策来源与合规复核状态</h2>
+          </div>
+          <p className="max-w-2xl text-sm leading-6 text-slate-600">
+            将官方来源、内部解读、待法务复核和后续动作拆开呈现，避免把商业包装内容误读为正式法律意见。
+          </p>
+        </div>
+        <div className="mt-5 overflow-x-auto">
+          <table className="min-w-[1560px] border-collapse text-left text-sm">
+            <thead>
+              <tr className="border-y border-slate-200 bg-slate-50 text-xs font-semibold text-slate-600">
+                <th className="px-3 py-3">政策标题</th>
+                <th className="px-3 py-3">发布机关</th>
+                <th className="px-3 py-3">发布日期</th>
+                <th className="px-3 py-3">生效日期</th>
+                <th className="px-3 py-3">适用地区</th>
+                <th className="px-3 py-3">适用范围</th>
+                <th className="px-3 py-3">适用性说明</th>
+                <th className="px-3 py-3">官方来源</th>
+                <th className="px-3 py-3">法务复核</th>
+                <th className="px-3 py-3">合规复核</th>
+                <th className="px-3 py-3">风险说明</th>
+                <th className="px-3 py-3">数据状态</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100">
+              {governmentPolicies.map((policy) => (
+                <tr key={policy.id} className="align-top">
+                  <td className="px-3 py-3 font-semibold leading-6 text-slate-950">
+                    {policy.officialSourceUrl ? (
+                      <a className="underline decoration-slate-300 underline-offset-4" href={policy.officialSourceUrl}>
+                        {policy.policyTitle}
+                      </a>
+                    ) : (
+                      <span>{policy.policyTitle}</span>
+                    )}
+                  </td>
+                  <td className="px-3 py-3 text-slate-700">{policy.issuingAuthority}</td>
+                  <td className="px-3 py-3 font-mono text-xs text-slate-600">{policy.publicationDate}</td>
+                  <td className="px-3 py-3 font-mono text-xs text-slate-600">{policy.effectiveDate}</td>
+                  <td className="px-3 py-3 text-slate-700">{policy.jurisdiction}</td>
+                  <td className="px-3 py-3 leading-6 text-slate-600">{policy.applicableScope}</td>
+                  <td className="px-3 py-3 leading-6 text-slate-600">{policy.applicability}</td>
+                  <td className="px-3 py-3 leading-6 text-slate-600">
+                    {policy.officialSourceUrl ? (
+                      <a
+                        className="text-emerald-700 underline decoration-emerald-200 underline-offset-4"
+                        href={policy.officialSourceUrl}
+                      >
+                        已补官方来源
+                      </a>
+                    ) : (
+                      <span className="text-amber-700">
+                        {policy.officialSourceStatus === "internal_reference_only"
+                          ? "内部参考，待接入正式文件"
+                          : "待补具体官方文件 URL"}
+                      </span>
+                    )}
+                  </td>
+                  <td className="px-3 py-3">
+                    <ComplianceStatusBadge status={legalStatusFor(policy.legalReviewStatus)} />
+                    <span className="mt-1 block text-xs text-slate-500">
+                      {policyReviewLabels[policy.reviewStatus]}
+                    </span>
+                  </td>
+                  <td className="px-3 py-3">
+                    <ComplianceStatusBadge status={policy.complianceReviewStatus} />
+                  </td>
+                  <td className="px-3 py-3 leading-6 text-slate-600">{policy.riskNote}</td>
+                  <td className="px-3 py-3">
+                    <DataStatusBadge status={policy.dataStatus} />
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </section>
 
       {/* 政策法规引用表：白皮书依据层，mock data 用于展示政策适配口径。 */}
@@ -320,4 +428,10 @@ function Metric({ label, value, helper }: { label: string; value: string; helper
       <p className="mt-1 text-xs leading-5 text-slate-500">{helper}</p>
     </div>
   );
+}
+
+function legalStatusFor(status: PolicyReviewStatus): ComplianceStatus {
+  if (status === "legal_reviewed") return "compliance_reviewed";
+  if (status === "internal_reviewed") return "internal_reviewed";
+  return "pending_legal_review";
 }

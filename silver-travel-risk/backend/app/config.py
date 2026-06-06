@@ -25,7 +25,11 @@ class Settings(BaseSettings):
     MAX_FILE_SIZE_MB: int = 10
     RATE_LIMIT_PER_MINUTE: int = 10
 
-    CORS_ORIGINS: list[str] = ["http://localhost:3000", "http://localhost:3001"]
+    CORS_ORIGINS: list[str] = [
+        "http://localhost:3000",
+        "http://127.0.0.1:3000",
+        "http://localhost:3001",
+    ]
 
     # ---- 超时配置 ----
     LLM_TIMEOUT_SECONDS: int = 30

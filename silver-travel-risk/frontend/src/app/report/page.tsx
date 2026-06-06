@@ -1,9 +1,12 @@
 import { buildBenchmarking } from "@/lib/benchmark";
+import DataStatusBadge from "@/components/common/DataStatusBadge";
+import SourceDisclosurePanel from "@/components/common/SourceDisclosurePanel";
 import { buildInsuranceLiability } from "@/lib/insurance";
 import { generatePdfReport } from "@/lib/pdf-generator";
 import { generatePptDeck } from "@/lib/ppt-generator";
 import { generateReportData, reportTemplate } from "@/lib/report-generator";
 import { buildSRIProfile } from "@/lib/sri";
+import { sriModelConfig } from "@/data/sri-model-config";
 import ReportPptExportButton from "./ReportPptExportButton";
 
 const dimensionScores = {
@@ -88,12 +91,18 @@ export default function ReportFrameworkPage() {
               </h1>
               <p className="mt-4 max-w-3xl text-sm leading-7 text-slate-600">
                 以 30 页报告、PPTX 汇报稿、风险工具包和管理层工作坊组成完整交付，把 SRI、
-                Benchmark、Insurance Exposure 和整改复测收敛为一套可审计的商业决策材料。
+                Benchmark、保险保障缺口和整改复测收敛为一套可审计的商业决策材料。
               </p>
+              <div className="mt-4 flex flex-wrap gap-2">
+                <DataStatusBadge status="internal_reference" size="md" />
+                <DataStatusBadge status="mock" size="md" />
+                <DataStatusBadge status="legal_review_required" size="md" />
+              </div>
             </div>
             <div className="grid gap-3 text-sm sm:grid-cols-4">
               <Metric label="页数" value={String(reportData.pageCount)} />
               <Metric label="建议报价" value="¥118k+" />
+              <Metric label="模型版本" value={sriModelConfig.modelVersion} />
               <Metric label="PDF" value={translateReportValue(pdfMetadata.status)} />
               <Metric label="PPT" value={translateReportValue(pptMetadata.status)} />
             </div>
@@ -110,6 +119,18 @@ export default function ReportFrameworkPage() {
           </aside>
         </div>
       </section>
+
+      <SourceDisclosurePanel
+        title="报告页数据与报价边界"
+        body="本页用于客户演示咨询交付结构。10万+、模块价格区间、ROI 和样例成果为沟通假设或内部参考，不构成正式报价、融资材料、投资建议、保险建议、法律意见或政府监管判断。"
+        dataStatuses={["mock", "internal_reference"]}
+        complianceStatuses={["pending_legal_review", "pending_compliance_review"]}
+        items={[
+          "Benchmark 内容为 mock/internal reference，正式交付前需接入可追溯年度指标库。",
+          "Insurance 内容为 placeholder/internal reference，正式交付前需接入真实保单文本和授权脱敏案例。",
+          "正式报价和 ROI 需基于客户范围、合同、财务模型和法律审阅版本确认。",
+        ]}
+      />
 
       {/* 报价锚点：静态工作量与价格区间，支撑 10 万+咨询价值感。 */}
       <section className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
@@ -227,6 +248,29 @@ export default function ReportFrameworkPage() {
             <li>客户侧复用：同机构同类型线路可复用模板和 benchmark。</li>
           </ul>
         </div>
+      </section>
+
+      <section className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <p className="text-xs font-semibold tracking-[0.18em] text-slate-500">METHODOLOGY</p>
+            <h2 className="mt-2 text-2xl font-semibold text-slate-950">SRI™ 模型说明入口</h2>
+          </div>
+          <DataStatusBadge status={sriModelConfig.dataStatus} size="md" />
+        </div>
+        <p className="mt-4 text-sm leading-7 text-slate-600">{sriModelConfig.formula}</p>
+        <div className="mt-4 grid gap-3 lg:grid-cols-4">
+          {sriModelConfig.thresholds.map((item) => (
+            <div key={item.range} className="rounded-md border border-slate-200 bg-slate-50 p-3">
+              <p className="font-mono text-sm font-semibold text-slate-950">{item.range}</p>
+              <p className="mt-1 text-sm font-semibold text-slate-900">{item.level}</p>
+              <p className="mt-2 text-xs leading-5 text-slate-600">{item.action}</p>
+            </div>
+          ))}
+        </div>
+        <p className="mt-4 rounded-md border border-amber-200 bg-amber-50 p-3 text-sm leading-6 text-amber-900">
+          {sriModelConfig.disclaimer}
+        </p>
       </section>
 
       {/* 交互导出：保留现有客户端组件，不改变路由和 API contract。 */}

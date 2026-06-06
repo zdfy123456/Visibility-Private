@@ -2385,5 +2385,280 @@
         "related_bugs":  [],
         "occurrences":  1,
         "last_seen":  "2026-06-04T20:49:00+08:00"
+    },
+    {
+        "id":  "bug-129",
+        "timestamp":  "2026-06-05T11:48:00+08:00",
+        "error_message":  "Error response from daemon: failed to set up container networking: network 929487bbcde20217fc98929573ef9b581bf9d52e6353cda1ff6a729ed6a5a9a6 not found",
+        "file":  "silver-travel-risk/docker-compose.yml",
+        "root_cause":  "Redis 旧容器引用了已不存在的 Docker Compose network，导致普通 docker compose up -d redis 无法启动容器。",
+        "fix":  "使用 docker compose up -d --force-recreate redis 重建 Redis 容器，保留 Postgres 数据卷和项目数据。",
+        "tags":  [
+                     "docker",
+                     "redis",
+                     "p1-delivery",
+                     "smoke"
+                 ],
+        "related_bugs":  [],
+        "occurrences":  1,
+        "last_seen":  "2026-06-05T11:48:00+08:00"
+    },
+    {
+        "id":  "bug-130",
+        "timestamp":  "2026-06-05T11:57:00+08:00",
+        "error_message":  "Cannot overwrite variable PID because it is read-only or constant.",
+        "file":  ".wolf/buglog.json",
+        "root_cause":  "PowerShell 的 $PID 是只读保留变量，foreach($pid in ...) 会尝试覆盖保留变量。",
+        "fix":  "将循环变量改为 $procId 后成功停止本轮验证启动的 8000/3000 进程并清理临时日志。",
+        "tags":  [
+                     "powershell",
+                     "cleanup",
+                     "p1-delivery"
+                 ],
+        "related_bugs":  [],
+        "occurrences":  1,
+        "last_seen":  "2026-06-05T11:57:00+08:00"
+    },
+    {
+        "id":  "bug-131",
+        "timestamp":  "2026-06-05T13:17:00+08:00",
+        "error_message":  "env file G:\\银发AI项目\\silver-travel-risk\\.env.production not found: CreateFile G:\\银发AI项目\\silver-travel-risk\\.env.production: The system cannot find the file specified.",
+        "file":  "silver-travel-risk/docker-compose.prod.yml",
+        "root_cause":  "生产 compose 的 backend/postgres services 显式引用 .env.production；当前本机没有真实生产 env，compose config 会在启动前失败。",
+        "fix":  "未创建或提交真实 .env.production，改走 B 路径：Docker Postgres/Redis + 本机 uvicorn + Next production start，并在交付文档说明生产部署前需从 .env.production.example 填入真实值。",
+        "tags":  [
+                     "p2-delivery",
+                     "docker-compose",
+                     "env-production",
+                     "smoke"
+                 ],
+        "related_bugs":  [],
+        "occurrences":  1,
+        "last_seen":  "2026-06-05T13:17:00+08:00"
+    },
+    {
+        "id":  "bug-132",
+        "timestamp":  "2026-06-05T13:18:00+08:00",
+        "error_message":  "socket.gaierror: [Errno 11001] getaddrinfo failed",
+        "file":  "silver-travel-risk/.env",
+        "root_cause":  "本机 Alembic 进程拿到容器内数据库地址 postgres:5432，宿主机模式无法解析 Docker service hostname。",
+        "fix":  "P2 本机验证脚本读取 silver-travel-risk/.env 后仅在当前进程内把 @postgres:5432 替换为 @localhost:5433，并把 redis://redis:6379 替换为 redis://localhost:6379。",
+        "tags":  [
+                     "p2-delivery",
+                     "alembic",
+                     "postgres",
+                     "local-smoke"
+                 ],
+        "related_bugs":  [
+                             "bug-129"
+                         ],
+        "occurrences":  1,
+        "last_seen":  "2026-06-05T13:18:00+08:00"
+    },
+    {
+        "id":  "bug-133",
+        "timestamp":  "2026-06-05T13:25:00+08:00",
+        "error_message":  "Unexpected token '﻿', \"﻿{\\r\\n    \"e\"... is not valid JSON",
+        "file":  "delivery/screenshots/",
+        "root_cause":  "PowerShell Set-Content -Encoding UTF8 写出的临时 auth JSON 带 BOM，Node JSON.parse 不能直接解析。",
+        "fix":  "Playwright 截图脚本读取临时 auth JSON 后先执行 .replace(/^\\uFEFF/, \"\") 再 JSON.parse。",
+        "tags":  [
+                     "p2-delivery",
+                     "playwright",
+                     "powershell",
+                     "bom"
+                 ],
+        "related_bugs":  [],
+        "occurrences":  1,
+        "last_seen":  "2026-06-05T13:25:00+08:00"
+    },
+    {
+        "id":  "bug-134",
+        "timestamp":  "2026-06-05T15:00:00+08:00",
+        "error_message":  ".FullName.Replace : The term '.FullName.Replace' is not recognized as the name of a cmdlet, function, script file, or operable program.",
+        "file":  "no source file changed",
+        "root_cause":  "在 rtk powershell -NoProfile -Command 外层双引号中使用 ForEach-Object { $_.FullName... }，$_. 被外层命令提前展开为空，PowerShell 收到 .FullName.Replace 并当作命令执行。",
+        "fix":  "改用单引号包裹整个 PowerShell command，保留 $_ 管道变量，再重新运行 delivery 目录核对命令。",
+        "tags":  [
+                     "powershell",
+                     "rtk",
+                     "command-wrapper",
+                     "p3-delivery"
+                 ],
+        "related_bugs":  [
+                             "bug-130"
+                         ],
+        "occurrences":  1,
+        "last_seen":  "2026-06-05T15:00:00+08:00"
+    },
+    {
+        "id":  "bug-135",
+        "timestamp":  "2026-06-05T15:11:00+08:00",
+        "error_message":  "PowerShell final demo upload scripts failed with parser errors and Invoke-RestMethod: A parameter cannot be found that matches parameter name 'Form'.",
+        "file":  "verification command",
+        "root_cause":  "Windows PowerShell command quoting was brittle for inline JSON/Chinese strings, and this PowerShell version does not support Invoke-RestMethod -Form multipart upload.",
+        "fix":  "Used a temporary Node fetch/FormData script to register a test user and POST /api/risk-analysis/upload-and-assess, then removed the temp script.",
+        "tags":  [
+                     "powershell",
+                     "multipart",
+                     "final-demo",
+                     "upload"
+                 ],
+        "related_bugs":  [
+                             "bug-134"
+                         ],
+        "occurrences":  1,
+        "last_seen":  "2026-06-05T15:11:00+08:00"
+    },
+    {
+        "id":  "bug-136",
+        "timestamp":  "2026-06-05T15:12:00+08:00",
+        "error_message":  "playwright/browser_resize tool call failed: Transport closed",
+        "file":  "browser MCP verification",
+        "root_cause":  "The in-app Playwright MCP transport was unavailable during final demo verification.",
+        "fix":  "Used the project's local Playwright dependency in a temporary Node script to perform browser-level status, console, pageerror and bad-response checks.",
+        "tags":  [
+                     "browser",
+                     "playwright",
+                     "mcp",
+                     "final-demo"
+                 ],
+        "related_bugs":  [],
+        "occurrences":  1,
+        "last_seen":  "2026-06-05T15:12:00+08:00"
+    },
+    {
+        "id":  "bug-137",
+        "timestamp":  "2026-06-05T15:17:00+08:00",
+        "error_message":  "Standalone production pages returned 200 but browser loaded _next/static assets with 404.",
+        "file":  "silver-travel-risk/frontend/.next/standalone",
+        "root_cause":  "The local standalone runtime directory did not contain .next/standalone/.next/static, so server.js could render HTML but not serve built static CSS/JS chunks.",
+        "fix":  "Copied generated .next/static into .next/standalone/.next/static and public into .next/standalone/public, then restarted node .next/standalone/server.js and reran login-state Playwright checks with zero bad responses.",
+        "tags":  [
+                     "nextjs",
+                     "standalone",
+                     "static-assets",
+                     "final-demo"
+                 ],
+        "related_bugs":  [
+                             "bug-131"
+                         ],
+        "occurrences":  1,
+        "last_seen":  "2026-06-05T15:17:00+08:00"
+    },
+    {
+        "id":  "bug-138",
+        "timestamp":  "2026-06-05T15:20:00+08:00",
+        "error_message":  "Remove-Item could not remove frontend-start-logs because frontend stdout/stderr log files were being used by the running process.",
+        "file":  "silver-travel-risk/frontend-start-logs",
+        "root_cause":  "The final demo frontend process was started with stdout/stderr redirected into a project-local temporary log directory, so Windows locked those files while the process was running.",
+        "fix":  "Stopped the 3000 listener, removed the project-local log directory, and restarted standalone frontend with stdout/stderr redirected to %TEMP% instead.",
+        "tags":  [
+                     "windows",
+                     "logs",
+                     "cleanup",
+                     "final-demo"
+                 ],
+        "related_bugs":  [
+                             "bug-137"
+                         ],
+        "occurrences":  1,
+        "last_seen":  "2026-06-05T15:20:00+08:00"
+    },
+    {
+        "id": "bug-139",
+        "timestamp": "2026-06-05T16:20:00+08:00",
+        "error_message": "src/features/dashboard/DashboardView.tsx(158,10): error TS17008: JSX element 'div' has no corresponding closing tag.",
+        "file": "silver-travel-risk/frontend/src/features/dashboard/DashboardView.tsx",
+        "root_cause": "Dashboard executive command center JSX replacement left the grid wrapper div unclosed before the section closed.",
+        "fix": "Added the missing closing div around the executive command center grid and reran npm run typecheck successfully.",
+        "tags": ["typescript", "jsx", "dashboard", "typecheck"],
+        "related_bugs": [],
+        "occurrences": 1,
+        "last_seen": "2026-06-05T16:20:00+08:00"
+    },
+    {
+        "id": "bug-140",
+        "timestamp": "2026-06-05T23:29:00+08:00",
+        "error_message": "Vitest failed after Report/Dashboard copy changes because tests still expected old labels such as Five-Dimension Dashboard, KRI Monitoring Panel, Scenario Analysis, Benchmarking, and 旅行社银发线路风控工作台.",
+        "file": "silver-travel-risk/frontend/src/components/__tests__/ReportView.test.tsx; silver-travel-risk/frontend/src/components/__tests__/RiskWorkbench.test.tsx",
+        "root_cause": "Commercial credibility copywriting intentionally changed visible UI labels, but component tests still asserted legacy English and workbench-first copy.",
+        "fix": "Updated tests to assert the new Chinese consulting-report labels and executive Dashboard labels, then reran npm run test successfully.",
+        "tags": ["vitest", "copywriting", "report", "dashboard"],
+        "related_bugs": [],
+        "occurrences": 1,
+        "last_seen": "2026-06-05T23:29:00+08:00"
+    },
+    {
+        "id": "bug-141",
+        "timestamp": "2026-06-05T23:40:00+08:00",
+        "error_message": "npm run build timed out twice while stale node processes held the frontend .next/standalone output.",
+        "file": "silver-travel-risk/frontend/.next",
+        "root_cause": "A previous standalone server process was still running from .next/standalone/server.js, so cleaning/rebuilding the generated .next directory stalled until that process was stopped.",
+        "fix": "Stopped only the current project's standalone server PID, removed the generated .next directory, disabled Next telemetry, and reran npm run build successfully.",
+        "tags": ["nextjs", "build", "windows", "standalone"],
+        "related_bugs": ["bug-138"],
+        "occurrences": 1,
+        "last_seen": "2026-06-05T23:40:00+08:00"
+    },
+    {
+        "id": "bug-142",
+        "timestamp": "2026-06-06T00:09:00+08:00",
+        "error_message": "PowerShell inline Playwright script failed because JS template strings and here-string content were parsed by the shell before reaching node.",
+        "file": "dashboard authenticated screenshot verification command",
+        "root_cause": "Nested PowerShell quoting around node stdin and Start-Process command strings stripped quotes and interpreted JavaScript content.",
+        "fix": "Switched the authenticated screenshot check to a single-line `rtk node -e` command with simple string concatenation and no shell-expanded template literals.",
+        "tags": ["powershell", "playwright", "dashboard", "auth-screenshot"],
+        "related_bugs": ["bug-135"],
+        "occurrences": 1,
+        "last_seen": "2026-06-06T00:09:00+08:00"
+    },
+    {
+        "id": "bug-143",
+        "timestamp": "2026-06-06T00:12:00+08:00",
+        "error_message": "Real UI registration on http://localhost:3000/dashboard returned 请求参数错误 (404) for /api/auth/register.",
+        "file": "silver-travel-risk/frontend/src/lib/api.ts",
+        "root_cause": "The running 3000 dev server was started without NEXT_PUBLIC_API_URL and the frontend has no Next rewrite for /api, so browser auth requests stayed on the frontend origin.",
+        "fix": "Started a temporary dev server with NEXT_PUBLIC_API_URL=http://localhost:8000/api, then completed real register/login and captured the authenticated Dashboard screenshot without faking localStorage or AuthGate.",
+        "tags": ["auth", "dashboard", "next-public-api-url", "demo"],
+        "related_bugs": ["bug-128"],
+        "occurrences": 1,
+        "last_seen": "2026-06-06T00:12:00+08:00"
+    },
+    {
+        "id": "bug-144",
+        "timestamp": "2026-06-06T00:19:00+08:00",
+        "error_message": "Next dev overlay on /pricing showed Runtime TypeError: __webpack_modules__[moduleId] is not a function after build/dev cache changes.",
+        "file": "silver-travel-risk/frontend/.next",
+        "root_cause": "The long-running 3000 dev process held stale .next development cache after code and production build changes.",
+        "fix": "Stopped only the 3000 listener, removed the generated frontend .next directory after verifying the path stayed inside the frontend workspace, and restarted npm run dev with NEXT_PUBLIC_API_URL set to the backend API.",
+        "tags": ["nextjs", "dev-cache", "pricing", "runtime-overlay"],
+        "related_bugs": ["bug-141"],
+        "occurrences": 1,
+        "last_seen": "2026-06-06T00:19:00+08:00"
+    },
+    {
+        "id": "bug-145",
+        "timestamp": "2026-06-06T09:25:00+08:00",
+        "error_message": "src/app/insurance/page.tsx(310,44): error TS2322: Type 'InsuranceComplianceReviewStatus' is not assignable to type 'ComplianceStatus'. Type '\"verified\"' is not assignable to type 'ComplianceStatus'.",
+        "file": "silver-travel-risk/frontend/src/lib/data-status.ts",
+        "root_cause": "The new ComplianceStatusBadge accepted the new compliance status union but the existing insurance data type still allowed the legacy verified value.",
+        "fix": "Added verified to the shared ComplianceStatus union and COMPLIANCE_STATUS_META, then reran npm run typecheck successfully.",
+        "tags": ["typescript", "insurance", "compliance-status", "typecheck"],
+        "related_bugs": [],
+        "occurrences": 1,
+        "last_seen": "2026-06-06T09:25:00+08:00"
+    },
+    {
+        "id": "bug-146",
+        "timestamp": "2026-06-06T09:30:00+08:00",
+        "error_message": "PowerShell commands failed when $ variables or | separators were parsed before reaching the intended command.",
+        "file": "frontend verification shell commands",
+        "root_cause": "Outer double-quoted rtk powershell commands expanded $p/$log variables and treated | as a pipeline separator inside inline checks.",
+        "fix": "Used single-quoted outer PowerShell commands for variable-heavy scripts and replaced the check output separator with a comma.",
+        "tags": ["powershell", "rtk", "verification", "quoting"],
+        "related_bugs": ["bug-142"],
+        "occurrences": 1,
+        "last_seen": "2026-06-06T09:30:00+08:00"
     }
 ]

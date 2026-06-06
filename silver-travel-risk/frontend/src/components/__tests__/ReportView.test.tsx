@@ -27,7 +27,7 @@ describe("ReportView", () => {
     render(<ReportView itineraryId="test-itinerary-001" />);
 
     await waitFor(() => {
-      expect(screen.getByText("Five-Dimension Dashboard")).toBeInTheDocument();
+      expect(screen.getByText("五维风险仪表盘")).toBeInTheDocument();
     });
   });
 
@@ -36,7 +36,7 @@ describe("ReportView", () => {
 
     await waitFor(() => {
       expect(screen.getByText("Executive Summary")).toBeInTheDocument();
-      expect(screen.getByText("KRI Monitoring Panel")).toBeInTheDocument();
+      expect(screen.getByText("关键风险指标监测")).toBeInTheDocument();
     });
   });
 
@@ -71,7 +71,7 @@ describe("ReportView", () => {
     render(<ReportView itineraryId="test-itinerary-001" />);
 
     await waitFor(() => {
-      expect(screen.getByText("Advisory Narrative")).toBeInTheDocument();
+      expect(screen.getByText("咨询式结论摘要")).toBeInTheDocument();
       expect(screen.getByText(/该行程总体风险较高/)).toBeInTheDocument();
     });
   });
@@ -89,8 +89,8 @@ describe("ReportView", () => {
     render(<ReportView itineraryId="test-itinerary-001" />);
 
     await waitFor(() => {
-      expect(screen.getByText("Scenario Analysis")).toBeInTheDocument();
-      expect(screen.getByText("Benchmarking")).toBeInTheDocument();
+      expect(screen.getByText("情景分析")).toBeInTheDocument();
+      expect(screen.getByText("目的地 Benchmark（成熟度对标）")).toBeInTheDocument();
     });
   });
 

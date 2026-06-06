@@ -11,6 +11,8 @@ import RiskBadge from "@/components/RiskBadge";
 import DimensionChart from "@/components/DimensionChart";
 import KillRuleAlert from "@/components/KillRuleAlert";
 import StackingRiskCard from "@/components/StackingRiskCard";
+import DataStatusBadge from "@/components/common/DataStatusBadge";
+import { sriModelConfig } from "@/data/sri-model-config";
 import { useReport } from "@/hooks/useReport";
 import { toast } from "sonner";
 
@@ -116,6 +118,11 @@ export default function ReportView({ itineraryId }: Props) {
                 </p>
               </div>
             )}
+            <div className="flex flex-wrap gap-2">
+              <DataStatusBadge status="real_assessment" size="md" />
+              <DataStatusBadge status={sriModelConfig.dataStatus} size="md" />
+              <DataStatusBadge status="legal_review_required" size="md" />
+            </div>
           </div>
           <div className="flex flex-col gap-3 lg:items-end">
             <div className="flex flex-wrap items-center gap-3">
@@ -142,14 +149,14 @@ export default function ReportView({ itineraryId }: Props) {
               </Button>
             </div>
             <div className="grid w-full gap-3 sm:grid-cols-3 lg:w-[440px]">
-              <MetricCard label="Overall Score" value={`${report.overall_score}/100`} />
+              <MetricCard label="综合风险分" value={`${report.overall_score}/100`} />
               <MetricCard
-                label="SRI"
+                label={`SRI™ ${sriModelConfig.modelVersion}`}
                 value={report.sri ? `${report.sri.score}` : "N/A"}
                 accent="text-sky-300"
               />
               <MetricCard
-                label="Percentile"
+                label="相对分位"
                 value={report.sri ? `${report.sri.percentile}%` : "N/A"}
                 accent="text-emerald-300"
               />
@@ -162,7 +169,7 @@ export default function ReportView({ itineraryId }: Props) {
         <div className="space-y-6">
           <Card className="border-slate-200/80">
             <CardHeader>
-              <CardTitle className="text-lg">Five-Dimension Dashboard</CardTitle>
+              <CardTitle className="text-lg">五维风险仪表盘</CardTitle>
             </CardHeader>
             <CardContent>
               <DimensionChart scores={report.dimension_scores} />
@@ -172,7 +179,7 @@ export default function ReportView({ itineraryId }: Props) {
           {report.risk_heatmap && report.risk_heatmap.length > 0 && (
             <Card className="border-slate-200/80">
               <CardHeader>
-                <CardTitle className="text-lg">Residual Risk Heatmap</CardTitle>
+                <CardTitle className="text-lg">剩余风险热力表</CardTitle>
               </CardHeader>
               <CardContent className="overflow-x-auto">
                 <table className="w-full min-w-[720px] text-sm">
@@ -210,7 +217,7 @@ export default function ReportView({ itineraryId }: Props) {
           {report.kri_dashboard && report.kri_dashboard.length > 0 && (
             <Card className="border-slate-200/80">
               <CardHeader>
-                <CardTitle className="text-lg">KRI Monitoring Panel</CardTitle>
+                <CardTitle className="text-lg">关键风险指标监测</CardTitle>
               </CardHeader>
               <CardContent className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
                 {report.kri_dashboard.map((item) => (
@@ -233,7 +240,7 @@ export default function ReportView({ itineraryId }: Props) {
           {report.scenario_analysis && report.scenario_analysis.length > 0 && (
             <Card className="border-slate-200/80">
               <CardHeader>
-                <CardTitle className="text-lg">Scenario Analysis</CardTitle>
+                <CardTitle className="text-lg">情景分析</CardTitle>
               </CardHeader>
               <CardContent className="grid gap-4 lg:grid-cols-3">
                 {report.scenario_analysis.map((item) => (
@@ -256,7 +263,7 @@ export default function ReportView({ itineraryId }: Props) {
           {report.journey_risk_map && report.journey_risk_map.length > 0 && (
             <Card className="border-slate-200/80">
               <CardHeader>
-                <CardTitle className="text-lg">Journey Risk Lifecycle</CardTitle>
+                <CardTitle className="text-lg">行程风险生命周期</CardTitle>
               </CardHeader>
               <CardContent className="grid gap-4 lg:grid-cols-2">
                 {report.journey_risk_map.map((item) => (
@@ -333,7 +340,7 @@ export default function ReportView({ itineraryId }: Props) {
           {report.strategic_recommendations && report.strategic_recommendations.length > 0 && (
             <Card className="border-slate-200/80">
               <CardHeader>
-                <CardTitle className="text-lg">Strategic Recommendations</CardTitle>
+                <CardTitle className="text-lg">管理层建议行动</CardTitle>
               </CardHeader>
               <CardContent className="space-y-3">
                 {report.strategic_recommendations.map((item) => (
@@ -357,9 +364,18 @@ export default function ReportView({ itineraryId }: Props) {
           {report.insurance_liability && (
             <Card className="border-slate-200/80">
               <CardHeader>
-                <CardTitle className="text-lg">Insurance & Liability</CardTitle>
+                <CardTitle className="text-lg">保险保障缺口与责任暴露</CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
+                <div className="flex flex-wrap gap-2">
+                  <DataStatusBadge status="placeholder" />
+                  <DataStatusBadge status="internal_reference" />
+                  <DataStatusBadge status="legal_review_required" />
+                </div>
+                <p className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs leading-5 text-amber-900">
+                  保险模块当前为 placeholder/internal reference 展示。正式交付前需接入真实保单文本 PDF/Word，
+                  脱敏案例需客户或保险方授权，并完成保险合规复核；不构成核保、理赔、精算或保险销售建议。
+                </p>
                 <p className="text-sm leading-6 text-slate-600">
                   {report.insurance_liability.overview}
                 </p>
@@ -384,9 +400,19 @@ export default function ReportView({ itineraryId }: Props) {
           {report.benchmarking && report.benchmarking.markets.length > 0 && (
             <Card className="border-slate-200/80">
               <CardHeader>
-                <CardTitle className="text-lg">Benchmarking</CardTitle>
+                <CardTitle className="text-lg">目的地 Benchmark（成熟度对标）</CardTitle>
               </CardHeader>
               <CardContent className="space-y-4 overflow-x-auto">
+                <div className="flex flex-wrap gap-2">
+                  <DataStatusBadge status="mock" />
+                  <DataStatusBadge status="internal_reference" />
+                  <DataStatusBadge status="legal_review_required" />
+                </div>
+                <p className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs leading-5 text-amber-900">
+                  Benchmark 当前为 mock/internal reference，不是权威年度指标或官方排名。
+                  正式交付前需接入可追溯年度指标库，并补齐 sourceName、sourceUrl、sourceYear、
+                  metricDefinition、updateFrequency 和 dataStatus。
+                </p>
                 <p className="text-sm leading-6 text-slate-600">{report.benchmarking.note}</p>
                 <table className="w-full min-w-[520px] text-sm">
                   <thead className="text-left text-xs uppercase tracking-[0.18em] text-slate-500">
@@ -433,7 +459,7 @@ export default function ReportView({ itineraryId }: Props) {
           {report.summary_text && (
             <Card>
               <CardHeader>
-                <CardTitle className="text-lg">Advisory Narrative</CardTitle>
+                <CardTitle className="text-lg">咨询式结论摘要</CardTitle>
               </CardHeader>
               <CardContent>
                 <p className="whitespace-pre-wrap text-sm leading-relaxed text-muted-foreground">
@@ -442,6 +468,32 @@ export default function ReportView({ itineraryId }: Props) {
               </CardContent>
             </Card>
           )}
+
+          <Card className="border-slate-200/80">
+            <CardHeader>
+              <CardTitle className="text-lg">附录：SRI™ 模型说明与边界</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4 text-sm leading-7 text-slate-600">
+              <div className="flex flex-wrap gap-2">
+                <DataStatusBadge status={sriModelConfig.dataStatus} />
+                <DataStatusBadge status="legal_review_required" />
+              </div>
+              <p>
+                <span className="font-semibold text-slate-950">{sriModelConfig.modelVersion}</span>
+                ：{sriModelConfig.formula}
+              </p>
+              <div className="grid gap-2">
+                {sriModelConfig.thresholds.map((item) => (
+                  <div key={item.range} className="rounded-md border border-slate-200 bg-slate-50 px-3 py-2">
+                    {item.range}：{item.level}。{item.action}
+                  </div>
+                ))}
+              </div>
+              <p className="rounded-md border border-amber-200 bg-amber-50 p-3 text-amber-900">
+                {sriModelConfig.disclaimer}
+              </p>
+            </CardContent>
+          </Card>
         </div>
       </div>
     </div>

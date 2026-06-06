@@ -6,10 +6,10 @@ describe("RiskWorkbench", () => {
   it("renders the connected agency risk-control dashboard", async () => {
     render(<RiskWorkbench />);
 
-    expect(await screen.findByText("旅行社银发线路风控工作台")).toBeInTheDocument();
-    expect(screen.getByText("新线路评审")).toBeInTheDocument();
+    expect(await screen.findByText("银发行程企业风险管理看板")).toBeInTheDocument();
+    expect(screen.getByText("新增评估 / 导入行程")).toBeInTheDocument();
     expect(screen.getByText("风险信号雷达")).toBeInTheDocument();
-    expect(screen.getByText("机构组合视图")).toBeInTheDocument();
+    expect(screen.getByText("总风险指数")).toBeInTheDocument();
     expect(screen.getByText("整改闭环率")).toBeInTheDocument();
     expect(screen.getByText("复测通过率")).toBeInTheDocument();
     expect(screen.getByText("权限与模板")).toBeInTheDocument();

@@ -45,6 +45,11 @@
 - **[2026-06-04] LibreOffice Windows CLI env flag:** LibreOffice user profile isolation must use `-env:UserInstallation=file:///...` with a single dash. `--env:UserInstallation=...` prints CLI usage and fails conversion.
 - **[2026-06-04] Windows PPTX visual conversion:** Prefer `soffice.com` over `soffice.exe` for script-driven Windows runs, use a temporary LibreOffice profile, and enforce a watchdog that kills the process tree on timeout. This prevents hung visual checks from leaving stale soffice processes.
 - **[2026-06-04] PPTX strict baseline path:** Stable PPTX visual baselines live in `silver-travel-risk/frontend/test-baselines/pptx-visual/`. `outputs/` remains ignored for temporary render, diff and local artifact output; do not commit temporary PNGs from `outputs/`.
+- **[2026-06-05] Compose stale Redis network:** 如果 `docker compose up -d redis` 报 `failed to set up container networking: network ... not found`，优先用 `docker compose up -d --force-recreate redis` 重建 Redis 容器，保留 Postgres 数据卷，不要为了修 Redis 直接 `down -v`。
+- **[2026-06-05] PowerShell reserved PID variable:** PowerShell 的 `$PID` 是只读保留变量；循环停止进程时不要用 `$pid` 作为 foreach 变量名，改用 `$procId`。
+- **[2026-06-05] P2 production smoke env split:** `docker-compose.prod.yml config` 会因为缺少 `silver-travel-risk/.env.production` 直接失败；不要为了本地 P2 冒烟提交真实 `.env.production`。走本机 B 路径时从 `silver-travel-risk/.env` 读取变量后把 `@postgres:5432` 替换成 `@localhost:5433`、把 `redis://redis:6379` 替换成 `redis://localhost:6379`。
+- **[2026-06-05] Playwright auth temp JSON BOM:** PowerShell `Set-Content -Encoding UTF8` 可能写入 BOM；Node/Playwright 读取临时 auth JSON 前用 `.replace(/^\uFEFF/, "")`，否则会报 `Unexpected token '﻿' ... is not valid JSON`。
+- **[2026-06-06] Dashboard authenticated screenshot env:** `/dashboard` 真实登录截图不能伪造 `silver_travel_auth_token`/`silver_travel_auth_user`。本地直连 `localhost:3000` 时必须用 `NEXT_PUBLIC_API_URL=http://localhost:8000/api` 启动前端，或走 nginx/反向代理；否则 `/api/auth/register` 会打到前端并返回 404。
 
 ## Key Learnings
 
@@ -87,6 +92,11 @@
 - **Phase 7 Verification Design (2026-06-04):** Baseline PNGs are not generated or committed from this Windows workstation because LibreOffice is missing and `outputs/` is ignored. CI should run smoke by default, switch to strict only when `frontend/test-baselines/pptx-visual/` contains reviewed PNGs, and upload output/diff artifacts for review.
 - **Phase 7 Local Verification (2026-06-04):** Standard `npm run artifacts:e2e:s3` can target local MinIO by loading ignored `.env.local` files from `silver-travel-risk/.env.local` and `silver-travel-risk/frontend/.env.local`; shell env keeps precedence. On this workstation LibreOffice exists at the Windows default install path, and `visual:pptx` smoke/baseline/strict can generate and compare the current single PNG output.
 - **Phase 8 Visual Baseline Strict Mode (2026-06-04):** CI no longer falls back to PPTX visual smoke when the stable baseline exists; it runs `PPTX_VISUAL_MODE=strict` against `frontend/test-baselines/pptx-visual/` and uploads output/diff artifacts for review. Current baseline is one LibreOffice-generated summary PNG, not per-slide PNG.
+- **P1 Delivery Smoke Env (2026-06-05):** 交付封版复现采用 Docker Postgres/Redis + 本机后端/前端：本机后端 `DATABASE_URL` 用 `localhost:5433`，`REDIS_URL` 用 `localhost:6379`；只有后端跑在 Docker Compose 容器内时才用 `postgres:5432` 和 `redis:6379`。
+- **P2 Delivery Package (2026-06-05):** P2 交付包位于根目录 `delivery/`，截图位于 `delivery/screenshots/`；本轮真实 ID 为 `5ee4f6eb-3ff1-44e9-85d8-418e3064f612`，生产模式页面 `/`、`/assess/[id]`、`/report/[id]`、`/agent/[id]`、`/government`、`/benchmark`、`/insurance` 首访/刷新均为 200。
+- **P3 Commercial Demo Package (2026-06-05):** P3 商业演示包装集中在根目录 `delivery/`，新增演示脚本、商业定位、报价包装、政府/保险/Benchmark 场景、截图索引、客户 FAQ 和演示风险控制材料；该阶段只包装交付口径，不修改业务代码、规则引擎或数据库 schema。
+- **Final Demo Verification (2026-06-05):** 最终演示新真实 ID 为 `b76dd6df-e61e-47f0-a198-7ffeea70ab2b`。Next standalone 本机演示必须确保 `.next/standalone/.next/static` 存在，否则页面 200 但 `_next/static` 资源会 404；该目录属于生成物，不放入 `delivery/`。
+- **Demo Data Status Controls (2026-06-06):** 客户演示前数据状态收敛应同时覆盖数据结构、页面和报告三层；统一使用 `DataStatusBadge`、`ComplianceStatusBadge`、`SourceDisclosurePanel` 展示 mock/internal reference/placeholder/client provided/anonymized/pending legal/compliance review，不要把 placeholder 包装为真实结论。
 - **MCP Architecture (2026-05-19):** 项目新增 MCP (Model Context Protocol) 工具系统, 三层架构:
   - `MCPClient` — JSON-RPC 2.0 通信层, 通过 stdio 子进程管理 MCP server 生命周期
   - `MCPRouter` — 路由层, 集成 timeout + retry (指数退避, tenacity) + fallback (本地 JSON) + cache (Redis)

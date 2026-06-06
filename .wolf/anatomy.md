@@ -82,10 +82,46 @@
 
 ## docs/
 
-- `DEPLOY.md` — 银发行程风险裁判系统 — 部署文档 (~1392 tok)
+- `DEPLOY.md` — 银发行程风险裁判系统 — 部署文档；含生产 `.env.production` 必填变量、本地/容器地址差异和 Docker Compose 部署流程 (~1700 tok)
+- `benchmark-annual-indicator-register.md` — Benchmark 年度指标库字段结构、pending source URL 规则和演示边界说明. (~420 tok)
+- `dashboard-authenticated-screenshot.md` — Dashboard 真实登录态验证与首屏截图归档流程，禁止伪造 AuthGate/token/localStorage. (~420 tok)
+- `DELIVERY_CHECKLIST.md` — P1/P2 交付封版检查清单：环境配置、复现命令、真实 ID 验收、生产模式页面和截图归档结果 (~1200 tok)
+- `insurance-data-entry-guide.md` — Insurance 正式保单条款、脱敏理赔/投诉案例接入字段和合规复核边界. (~420 tok)
 - `LAUNCH_CHECKLIST.md` — 银发行程风险裁判系统 — 首次用户验证 & 上线清单 (~997 tok)
+- `pilot-sample-data.md` — ¥280,000 试点样本数据结构、placeholder 状态和交付边界说明. (~380 tok)
+- `RELEASE_NOTES.md` — 当前封版 release notes：P0/P1/P2 通过内容、已知限制、真实 ID 规则和后续建议 (~900 tok)
+- `SMOKE_TEST_REPORT.md` — P0/P1/P2 冒烟测试报告：数据库修复、migration、health/ready、注册、上传评估、真实 ID 页面、生产模式截图和剩余风险 (~1500 tok)
 - `sri-refactor-blueprint.md` — SRI 重构蓝图：统一数据层、Dashboard、报告和 SaaS 演进顺序 (~1200 tok)
 - `workflow-review-2026-05-11.md` — 工作流程审查报告 — 2026-05-11 (~996 tok)
+
+## delivery/
+
+- `README_DELIVERY.md` — P2/P3 交付包入口：启动说明、P2 验收材料、P3 商业演示包装索引、不包含内容、真实 ID 验收和截图目录 (~900 tok)
+- `CHECKLIST.md` — P2 交付检查清单：P0/P1/P2 验收项、部署前注意事项和新真实 ID (~650 tok)
+- `ENVIRONMENT.md` — 交付环境说明：后端/前端必填变量、本地/生产取值、migration 和密钥规则 (~900 tok)
+- `SMOKE_TEST_REPORT.md` — P2 生产模式冒烟报告：compose 阻断原因、B 路径验证结果、页面状态和截图清单 (~900 tok)
+- `release-notes.md` — 交付包内 release notes：P0/P1/P2 状态、已知限制和后续建议 (~450 tok)
+- `DEMO_SCRIPT.md` — P3 商业演示脚本：3/8/15 分钟脚本、客户/政府/保险/投资人路径、页面讲法和技术问题备用话术 (~3600 tok)
+- `COMMERCIAL_POSITIONING.md` — P3 商业定位：一句话/30 秒/2 分钟介绍、政府/保险/旅行社/养老机构/投资人价值主张和非普通旅游工具边界 (~1400 tok)
+- `PRICING_PACKAGING.md` — P3 报价包装：基础演示、专业交付、政府/保险定制、私有化部署、年度维护、数据接入、API、咨询和 10 万以上报价逻辑 (~2600 tok)
+- `GOVERNMENT_SCENARIO.md` — P3 政府版材料：适用部门、项目场景、演示话术、交付物、采购/试点口径和政策法规 mock data 复核边界 (~1800 tok)
+- `INSURANCE_SCENARIO.md` — P3 保险版材料：险种场景、输出结果、演示话术、交付物和不替代精算/核保/合规边界 (~1300 tok)
+- `BENCHMARK_SCENARIO.md` — P3 Benchmark 体系材料：新加坡/日本等对标、指标结构、横向比较、3-5 年矩阵用途和 mock data 替换边界 (~1500 tok)
+- `SCREENSHOT_INDEX.md` — P3 截图说明：7 张截图对应页面、材料用途、政府/保险/投资人适配和截图边界 (~1500 tok)
+- `CLIENT_FAQ.md` — P3 客户 FAQ：35 个客户答疑，覆盖定位、数据、部署、安全、API、验收、LLM key、真实 ID 和商业化 (~2400 tok)
+- `DEMO_RISK_CONTROL.md` — P3 演示风险控制：演示前检查、环境变量、Postgres/Redis/LLM、真实 ID、401/404/上传/网络失败备用方案和承诺边界 (~1800 tok)
+- `FINAL_DEMO_NOTES.md` — 最终对外演示备注：本轮新真实 ID、访问地址、后端/前端地址、演示顺序、检查项、兜底方案和最终核对摘要 (~1700 tok)
+- `PACKAGE_MANIFEST.md` — 最终交付包 Manifest：目录结构、文件用途、必须/禁止交付内容、截图/文档清单、已知限制和验收方式 (~1700 tok)
+
+## delivery/screenshots/
+
+- `01-home-desktop.png` — P2 production start 首页桌面截图 (~binary)
+- `02-assess-real-id-desktop.png` — P2 production start `/assess/[真实ID]` 桌面截图 (~binary)
+- `03-report-real-id-desktop.png` — P2 production start `/report/[真实ID]` 桌面截图 (~binary)
+- `04-agent-real-id-desktop.png` — P2 production start `/agent/[真实ID]` 桌面截图 (~binary)
+- `05-government-desktop.png` — P2 production start `/government` 桌面截图 (~binary)
+- `06-benchmark-desktop.png` — P2 production start `/benchmark` 桌面截图 (~binary)
+- `07-insurance-desktop.png` — P2 production start `/insurance` 桌面截图 (~binary)
 
 ## docs/architecture/
 
@@ -214,6 +250,7 @@
 
 ## silver-travel-risk/backend/
 
+- `.env.example` — 后端本机运行环境变量示例：localhost:5433 Postgres、localhost:6379 Redis、DashScope/Qwen 占位、CORS allowlist (~350 tok)
 - `alembic.ini` (~158 tok)
 - `docker-entrypoint.sh` (~51 tok)
 - `Dockerfile` — Docker container definition (~114 tok)
@@ -1138,6 +1175,7 @@
 
 ## silver-travel-risk/frontend/
 
+- `.env.example` — 前端本地交付冒烟环境变量示例：NEXT_PUBLIC_API_URL、local artifact storage、S3/MinIO E2E 占位 (~300 tok)
 - `Dockerfile.prod` — ── 银发行程风险裁判系统 — 前端生产镜像 ────────────────── (~256 tok)
 - `package.json` — 前端脚本与依赖；包含 `typecheck`、`artifacts:e2e:s3` 和 `visual:pptx` 验证入口. (~520 tok)
 - `vitest.config.ts` — /*.{test,spec}.{ts,tsx}"], (~436 tok)
@@ -1212,6 +1250,12 @@
 - `TextInputPanel.tsx` — TextInputPanel (~988 tok)
 - `WordUploadPanel.tsx` — formatSize (~1878 tok)
 
+## silver-travel-risk/frontend/src/components/common/
+
+- `ComplianceStatusBadge.tsx` — 统一合规/法务/保险复核状态徽标，消费 `COMPLIANCE_STATUS_META`. (~180 tok)
+- `DataStatusBadge.tsx` — 统一数据状态徽标，展示 mock/internal reference/placeholder/client provided 等状态. (~170 tok)
+- `SourceDisclosurePanel.tsx` — 页面级数据来源、口径和复核边界说明面板，组合 DataStatusBadge 与 ComplianceStatusBadge. (~360 tok)
+
 ## silver-travel-risk/frontend/src/components/__tests__/
 
 - `AssessmentView.test.tsx` — skeletons (~816 tok)
@@ -1232,6 +1276,7 @@
 - `benchmark-history.json` — Phase 5 Benchmark 2021-2025 多国多指标历史矩阵 fixture，包含 6 国趋势解读和保险/医疗转运/监管等对比指标。 (~1600 tok)
 - `benchmark-markets.json` — Phase 1 cross-market senior-travel readiness benchmark fixture used by frontend benchmark model utilities. (~220 tok)
 - `insurance-exposures.json` — Phase 1 insurance and liability exposure fixture used by frontend insurance model utilities. (~260 tok)
+- `pilot-trip-samples.ts` — ¥280,000 试点样本 placeholder/schema 配置，包含 sample/source/verification/data status 和建议控制项. (~900 tok)
 - `sri-baselines.json` — Phase 1 SRI baseline segments and heatmap bands used by frontend SRI model utilities. (~420 tok)
 
 ## silver-travel-risk/frontend/src/hooks/

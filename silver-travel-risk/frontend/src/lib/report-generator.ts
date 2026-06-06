@@ -157,10 +157,24 @@ function buildFallbackKeyMessage(page: ReportTemplatePage, inputs: ReportDataInp
 }
 
 function dataSourcesForSection(section: string): string[] {
-  if (section.includes("Benchmark")) return ["benchmark"];
-  if (section.includes("Insurance")) return ["insurance"];
-  if (section.includes("SRI") || section.includes("Portfolio") || section.includes("Operational")) {
-    return ["sri"];
+  if (section.includes("Benchmark")) {
+    return [
+      "Benchmark mock/internal reference / 非权威排名 / 正式交付前需接入可追溯年度指标库",
+      "年度指标库字段需包含 sourceName、sourceUrl、sourceYear、metricDefinition、updateFrequency、dataStatus",
+    ];
   }
-  return ["sri", "benchmark", "insurance"];
+  if (section.includes("Insurance")) {
+    return [
+      "保险条款映射 / placeholder 与 internal reference / 正式交付前需接入真实保单 PDF/Word",
+      "脱敏案例需客户或保险方授权，并完成保险合规复核；不构成核保、理赔、精算或保险销售建议",
+    ];
+  }
+  if (section.includes("SRI") || section.includes("Portfolio") || section.includes("Operational")) {
+    return ["SRI™ v0.3-demo / real assessment + internal reference / 需人工复核"];
+  }
+  return [
+    "SRI™ v0.3-demo / real assessment + internal reference / 需人工复核",
+    "Benchmark mock/internal reference / 非权威排名 / 正式交付前需替换为可追溯年度指标库",
+    "保险条款映射 / placeholder 与 internal reference / 不构成保险结论",
+  ];
 }

@@ -1,6 +1,9 @@
 import BenchmarkTable from "@/components/BenchmarkTable";
+import DataStatusBadge from "@/components/common/DataStatusBadge";
+import SourceDisclosurePanel from "@/components/common/SourceDisclosurePanel";
 import RiskRadar from "@/components/RiskRadar";
 import benchmarkHistory from "@/data/benchmark-history.json";
+import { benchmarkSourceMetrics } from "@/data/benchmark-sources";
 import { buildBenchmarking } from "@/lib/benchmark";
 import { buildSRIProfile } from "@/lib/sri";
 
@@ -111,8 +114,14 @@ export default function BenchmarkDashboardPage() {
             </h1>
             <p className="mt-4 max-w-3xl text-sm leading-7 text-slate-600">
               对比中国、日本、新加坡、韩国、泰国和马来西亚在医疗、通行、应急和保险维度的成熟度，
-              为出境线路上架、保险配置和目的地选择提供量化依据。
+              为出境线路上架、保险配置和目的地选择提供演示级量化依据。当前数据为示例数据，
+              非权威排名，正式交付前需替换为可追溯年度指标库。
             </p>
+            <div className="mt-4 flex flex-wrap gap-2">
+              <DataStatusBadge status="mock" size="md" />
+              <DataStatusBadge status="internal_reference" size="md" />
+              <DataStatusBadge status="legal_review_required" size="md" />
+            </div>
           </div>
           <div className="grid gap-3 sm:grid-cols-2">
             {dimensions.map((item) => (
@@ -127,6 +136,18 @@ export default function BenchmarkDashboardPage() {
           </div>
         </div>
       </section>
+
+      <SourceDisclosurePanel
+        title="数据来源与口径说明"
+        body="本页面当前展示 mock/internal reference 指标和静态趋势矩阵，仅用于受控商业演示、试点售前和方案共创。正式交付前需接入可追溯年度指标库，补齐来源名称、URL、年份、指标定义、更新频率和复核记录。"
+        dataStatuses={["mock", "internal_reference"]}
+        complianceStatuses={["pending_compliance_review", "not_for_formal_assessment"]}
+        items={[
+          "不得解读为官方排名、主权评级、保险核保结论或政府监管判断。",
+          "当前 0-100 分值为演示口径，不是可追溯年度统计结论。",
+          "正式年度指标库应保留 sourceName、sourceUrl、sourceYear、metricDefinition、updateFrequency 和 dataStatus。",
+        ]}
+      />
 
       <div className="grid gap-5 xl:grid-cols-[0.75fr_1.25fr]">
         {/* 风险轮廓：复用 SRI 雷达，作为目的地选择的线路侧风险输入。 */}
@@ -241,6 +262,72 @@ export default function BenchmarkDashboardPage() {
             </article>
           ))}
         </div>
+      </section>
+
+      <section className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <p className="text-xs font-semibold tracking-[0.18em] text-slate-500">
+              DATA SOURCE REGISTER
+            </p>
+            <h2 className="mt-2 text-2xl font-semibold text-slate-950">Benchmark 数据来源与状态表</h2>
+          </div>
+          <p className="max-w-xl text-sm leading-6 text-slate-600">
+            每个国家/地区、指标和值均保留来源、年份、口径和数据状态，便于后续替换为真实目的地指标库。
+          </p>
+        </div>
+        <div className="mt-5 overflow-x-auto">
+          <table className="min-w-[1180px] border-collapse text-left text-sm">
+            <thead>
+              <tr className="border-y border-slate-200 bg-slate-50 text-xs font-semibold text-slate-600">
+                <th className="px-3 py-3">国家/地区</th>
+                <th className="px-3 py-3">指标</th>
+                <th className="px-3 py-3">数值</th>
+                <th className="px-3 py-3">单位</th>
+                <th className="px-3 py-3">年份</th>
+                <th className="px-3 py-3">来源</th>
+                <th className="px-3 py-3">发布日期</th>
+                <th className="px-3 py-3">指标定义</th>
+                <th className="px-3 py-3">口径</th>
+                <th className="px-3 py-3">更新频率</th>
+                <th className="px-3 py-3">复核状态</th>
+                <th className="px-3 py-3">数据状态</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100">
+              {benchmarkSourceMetrics.slice(0, 18).map((item) => (
+                <tr key={`${item.market}-${item.metric}`} className="align-top">
+                  <td className="px-3 py-3 font-semibold text-slate-950">{item.market}</td>
+                  <td className="px-3 py-3 text-slate-700">{item.metricLabel}</td>
+                  <td className="px-3 py-3 font-mono font-semibold text-slate-950">{item.value}</td>
+                  <td className="px-3 py-3 text-slate-600">{item.unit}</td>
+                  <td className="px-3 py-3 text-slate-600">{item.sourceYear}</td>
+                  <td className="px-3 py-3 leading-6 text-slate-600">
+                    <span className="block font-medium text-slate-700">{item.sourceName}</span>
+                    <span className="block text-xs text-amber-700">
+                      {item.sourceUrl ?? item.pendingSourceUrl}
+                    </span>
+                  </td>
+                  <td className="px-3 py-3 text-slate-600">{item.sourcePublicationDate}</td>
+                  <td className="px-3 py-3 text-slate-600">{item.metricDefinition}</td>
+                  <td className="px-3 py-3 text-slate-600">{item.methodology}</td>
+                  <td className="px-3 py-3 text-slate-600">{item.updateFrequency}</td>
+                  <td className="px-3 py-3">
+                    <span className="rounded-md border border-amber-200 bg-amber-50 px-2 py-1 text-xs font-medium text-amber-800">
+                      {item.verificationStatus === "pending_verification" ? "待复核 / Pending" : item.verificationStatus}
+                    </span>
+                  </td>
+                  <td className="px-3 py-3">
+                    <DataStatusBadge status={item.dataStatus} />
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p className="mt-3 text-xs leading-5 text-slate-500">
+          表格仅展示部分指标以保证桌面端演示可读；完整配置位于 benchmark-sources 数据结构。
+        </p>
       </section>
 
       {/* 政策/市场洞察：把国家差异转为上架决策提示。 */}

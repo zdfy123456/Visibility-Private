@@ -1,5 +1,13 @@
 import InsuranceExposureMatrix from "@/components/InsuranceExposureMatrix";
+import ComplianceStatusBadge from "@/components/common/ComplianceStatusBadge";
+import DataStatusBadge from "@/components/common/DataStatusBadge";
+import SourceDisclosurePanel from "@/components/common/SourceDisclosurePanel";
 import RiskMatrix, { type RiskMatrixItem } from "@/components/RiskMatrix";
+import {
+  insuranceCaseEntries,
+  insuranceClauseMap,
+  insuranceClauseTypeLabels,
+} from "@/data/insurance-clause-map";
 import { buildInsuranceLiability } from "@/lib/insurance";
 import { buildSRIProfile } from "@/lib/sri";
 
@@ -159,8 +167,14 @@ export default function InsuranceDashboardPage() {
             </h1>
             <p className="mt-4 max-w-3xl text-sm leading-7 text-slate-300">
               面向保险合规、产品风控和运营中台，把承保缺口、免责条款、既往症、高海拔、
-              转运责任和保单错配集中到一套可解释的核保视图。
+              转运责任和保单错配集中到一套可解释的风控视图。当前不构成保险建议、核保、
+              理赔、精算或法律意见，具体保障以保险合同和保险公司最终解释为准。
             </p>
+            <div className="mt-4 flex flex-wrap gap-2">
+              <DataStatusBadge status="mock" size="md" />
+              <DataStatusBadge status="internal_reference" size="md" />
+              <DataStatusBadge status="legal_review_required" size="md" />
+            </div>
           </div>
           <aside className="border-t border-white/10 bg-white/[0.04] p-6 sm:p-8 lg:border-l lg:border-t-0">
             <p className="text-xs font-semibold tracking-[0.18em] text-slate-400">DECISION POSTURE</p>
@@ -172,6 +186,18 @@ export default function InsuranceDashboardPage() {
           </aside>
         </div>
       </section>
+
+      <SourceDisclosurePanel
+        title="保险数据与合规边界"
+        body="本模块用于条款映射和风控沟通，不构成保险建议、核保、理赔、精算或保险销售建议。正式交付前需接入真实保单文本 PDF/Word，脱敏案例需客户或保险方授权，并完成保险合规复核。"
+        dataStatuses={["mock", "internal_reference", "placeholder"]}
+        complianceStatuses={["pending_insurance_compliance", "not_for_formal_assessment"]}
+        items={[
+          "当前示例条款不对应真实保险合同，不得作为承保或理赔依据。",
+          "脱敏理赔/投诉案例必须保留授权状态、来源、脱敏状态和复核结论。",
+          "正式交付前需保险合规复核，不构成核保、理赔、精算或保险销售建议。",
+        ]}
+      />
 
       {/* 风险矩阵：静态承保因子，案例模块可 hover/focus/移动端展开，不依赖 title。 */}
       <section className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
@@ -219,6 +245,126 @@ export default function InsuranceDashboardPage() {
                 </dl>
               </article>
             ))}
+        </div>
+      </section>
+
+      <section className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <p className="text-xs font-semibold tracking-[0.18em] text-slate-500">
+              POLICY CLAUSE MAPPING
+            </p>
+            <h2 className="mt-2 text-2xl font-semibold text-slate-950">保险条款映射与数据状态</h2>
+          </div>
+          <p className="max-w-2xl text-sm leading-6 text-slate-600">
+            将保障责任、免责条款、理赔触发条件、投诉争议和银发旅行风险场景放在同一张表中，
+            便于后续接入真实保单文本和脱敏案例库。
+          </p>
+        </div>
+        <div className="mt-5 overflow-x-auto">
+          <table className="min-w-[1680px] border-collapse text-left text-sm">
+            <thead>
+              <tr className="border-y border-slate-200 bg-slate-50 text-xs font-semibold text-slate-600">
+                <th className="px-3 py-3">保单/案例</th>
+                <th className="px-3 py-3">保险公司/来源</th>
+                <th className="px-3 py-3">保单文本</th>
+                <th className="px-3 py-3">类型</th>
+                <th className="px-3 py-3">条款标题</th>
+                <th className="px-3 py-3">条款/案例文本</th>
+                <th className="px-3 py-3">来源文件</th>
+                <th className="px-3 py-3">授权/脱敏</th>
+                <th className="px-3 py-3">适用场景</th>
+                <th className="px-3 py-3">风险标签</th>
+                <th className="px-3 py-3">复核状态</th>
+                <th className="px-3 py-3">替换路径</th>
+                <th className="px-3 py-3">法律/保险边界</th>
+                <th className="px-3 py-3">数据状态</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100">
+              {insuranceClauseMap.map((item) => (
+                <tr key={item.id} className="align-top">
+                  <td className="px-3 py-3 font-semibold text-slate-950">{item.policyName}</td>
+                  <td className="px-3 py-3 text-slate-700">{item.insurer}</td>
+                  <td className="px-3 py-3 leading-6 text-slate-600">
+                    <span className="block font-medium text-slate-700">{item.policyDocumentName}</span>
+                    <span className="block font-mono text-xs text-amber-700">{item.policyDocumentType}</span>
+                  </td>
+                  <td className="px-3 py-3 text-slate-700">{insuranceClauseTypeLabels[item.clauseType]}</td>
+                  <td className="px-3 py-3 font-medium text-slate-950">{item.clauseTitle}</td>
+                  <td className="px-3 py-3 leading-6 text-slate-600">{item.clauseText}</td>
+                  <td className="px-3 py-3 leading-6 text-slate-600">
+                    <span className="block">{item.sourceDocument}</span>
+                    <span className="block text-xs text-amber-700">
+                      {item.sourceUrl ?? "pending source URL / 正式来源待接入"}
+                    </span>
+                  </td>
+                  <td className="px-3 py-3 leading-6 text-slate-600">
+                    <span className="block">授权：{item.authorizedCaseStatus}</span>
+                    <span className="block">案例来源：{item.claimCaseSource}</span>
+                    <span className="block">脱敏：{item.anonymizationStatus}</span>
+                  </td>
+                  <td className="px-3 py-3 leading-6 text-slate-600">{item.applicableScenario}</td>
+                  <td className="px-3 py-3 text-slate-700">{item.riskTag}</td>
+                  <td className="px-3 py-3">
+                    <ComplianceStatusBadge status={item.complianceReviewStatus} />
+                  </td>
+                  <td className="px-3 py-3 leading-6 text-slate-600">{item.replacementPath}</td>
+                  <td className="px-3 py-3 leading-6 text-rose-700">{item.legalDisclaimer}</td>
+                  <td className="px-3 py-3">
+                    <DataStatusBadge status={item.dataStatus} />
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <p className="text-xs font-semibold tracking-[0.18em] text-slate-500">
+              FORMAL DATA ENTRY POINTS
+            </p>
+            <h2 className="mt-2 text-2xl font-semibold text-slate-950">真实条款与脱敏案例接入入口</h2>
+          </div>
+          <p className="max-w-2xl text-sm leading-6 text-slate-600">
+            当前不填入未经授权的真实保单或案例。正式试点时由客户提供保单文本、脱敏理赔/投诉样本，
+            再完成保险合规复核后进入交付版。
+          </p>
+        </div>
+        <div className="mt-5 grid gap-4 lg:grid-cols-2">
+          {insuranceCaseEntries.map((item) => (
+            <article key={item.case_id} className="rounded-md border border-slate-200 bg-slate-50 p-4">
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div>
+                  <p className="font-mono text-xs font-semibold text-slate-500">{item.case_id}</p>
+                  <h3 className="mt-2 text-base font-semibold text-slate-950">
+                    {item.case_type === "claim" ? "脱敏理赔案例入口" : "脱敏投诉/争议案例入口"}
+                  </h3>
+                </div>
+                <DataStatusBadge status={item.data_status} />
+              </div>
+              <dl className="mt-4 grid gap-3 text-sm leading-6 text-slate-600">
+                <CaseField label="脱敏状态" value={item.anonymization_status} />
+                <CaseField label="授权状态" value={item.authorizedCaseStatus} />
+                <CaseField label="案例来源" value={item.claimCaseSource} />
+                <CaseField label="保单文本" value={`${item.policyDocumentName} / ${item.policyDocumentType}`} />
+                <CaseField label="场景摘要" value={item.scenario_summary} />
+                <CaseField label="处理结果" value={item.outcome_summary} />
+                <CaseField label="风险启示" value={item.key_risk_lesson} />
+                <CaseField label="来源状态" value={item.source_status} />
+                <div>
+                  <dt className="text-xs font-semibold text-slate-500">复核状态</dt>
+                  <dd className="mt-1">
+                    <ComplianceStatusBadge status={item.complianceReviewStatus} />
+                  </dd>
+                </div>
+                <CaseField label="边界声明" value={item.legalDisclaimer} />
+              </dl>
+            </article>
+          ))}
         </div>
       </section>
 

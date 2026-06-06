@@ -3,7 +3,6 @@
 import Link from "next/link";
 import {
   Activity,
-  AlertTriangle,
   ArrowRight,
   Bot,
   ClipboardCheck,
@@ -14,6 +13,7 @@ import {
   ShieldAlert,
 } from "lucide-react";
 import BenchmarkTable from "@/components/BenchmarkTable";
+import DataStatusBadge from "@/components/common/DataStatusBadge";
 import ExecutiveSummary from "@/components/ExecutiveSummary";
 import InsuranceExposureMatrix from "@/components/InsuranceExposureMatrix";
 import JourneyLifecycleMap from "@/components/JourneyLifecycleMap";
@@ -137,59 +137,69 @@ export default function DashboardView() {
     nearestHospitalKm: enterpriseProfile.score >= 60 ? 18 : 8,
     insuranceIncluded: enterpriseProfile.score < 65,
   });
+  const highRiskDestinationCount = benchmarking.markets.filter(
+    (market) => market.average_readiness < 70
+  ).length;
+  const insuranceGapCount = insuranceLiability.exposures.filter(
+    (item) => item.severity === "High"
+  ).length;
+  const policyRiskCount = 3;
+  const executiveActions = [
+    summary?.alerts[0]?.detail || "复核本周高风险线路，确认是否需要暂停上架或调整节奏。",
+    insuranceGapCount
+      ? `补齐 ${insuranceGapCount} 项保险责任与免责条款证据。`
+      : "保持保险责任、医疗转运和客户告知材料可追溯。",
+    "确认 Benchmark、政策和保险数据状态标签，避免把示例数据误认为正式结论。",
+  ];
 
   return (
     <div className="space-y-5">
-      <section className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_360px]">
-        <div className="min-w-0 space-y-3">
-          <div className="flex flex-wrap items-center gap-2 text-xs font-medium text-slate-600">
-            <span className="rounded-md border border-slate-200 bg-white px-2.5 py-1 text-slate-700">
-              {summary?.scope.label || "工作台视图"}
-            </span>
-            <span className="rounded-md border border-cyan-200 bg-cyan-50 px-2.5 py-1 text-cyan-700">
-              {summary ? `待处理 ${summary.metrics.pending_count}` : "待处理 0"}
-            </span>
-            <span className="rounded-md border border-amber-200 bg-amber-50 px-2.5 py-1 text-amber-700">
-              {summary ? `高风险占比 ${summary.metrics.high_risk_rate_pct}%` : "高风险占比 0%"}
-            </span>
+      <section className="overflow-hidden rounded-lg border border-slate-800 bg-slate-950 text-white shadow-2xl shadow-slate-950/20">
+        <div className="grid gap-0 xl:grid-cols-[minmax(0,1.35fr)_380px]">
+          <div className="space-y-6 p-5 sm:p-7">
+            <div className="flex flex-wrap items-center gap-2">
+              <DataStatusBadge status={summary ? "real_assessment" : "internal_reference"} size="md" />
+              <DataStatusBadge status="internal_reference" size="md" />
+              <DataStatusBadge status="legal_review_required" size="md" />
+            </div>
+            <div className="max-w-5xl">
+              <p className="text-xs font-semibold tracking-[0.24em] text-[#d6bd7f]">
+                EXECUTIVE RISK COMMAND CENTER
+              </p>
+              <h1 className="mt-3 text-3xl font-semibold leading-tight tracking-tight sm:text-5xl">
+                银发行程企业风险管理看板
+              </h1>
+              <p className="mt-4 max-w-4xl text-sm leading-7 text-slate-300">
+                面向管理层、政府/企业客户和投资人演示，集中呈现今日需关注、本周风险变化、
+                保险缺口、政策复核和报告交付状态。当前阶段定位为受控商业演示和试点售前。
+              </p>
+              {error ? (
+                <p className="mt-3 text-sm text-rose-300">Dashboard 聚合暂时不可用：{error}。</p>
+              ) : null}
+            </div>
+            <div className="grid gap-3 md:grid-cols-3 xl:grid-cols-6">
+              <CommandMetric label="总风险指数" value={String(summary?.metrics.average_score ?? 62)} helper="组合平均分" />
+              <CommandMetric label="高风险目的地" value={String(highRiskDestinationCount)} helper="内部 benchmark 提醒" />
+              <CommandMetric label="待复核行程" value={String(summary?.metrics.pending_count ?? 0)} helper="今日需关注" />
+              <CommandMetric label="保险缺口" value={String(insuranceGapCount)} helper="条款/免责待确认" />
+              <CommandMetric label="政策风险提醒" value={String(policyRiskCount)} helper="待法务复核" />
+              <CommandMetric label="报告交付" value={latestCompleted ? "可查看" : "待生成"} helper="最近评估报告" />
+            </div>
           </div>
-          <div className="space-y-2">
-            <h1 className="text-2xl font-semibold leading-tight text-slate-950 sm:text-3xl">
-              旅行社银发线路风控工作台
-            </h1>
-            <p className="max-w-4xl text-sm leading-6 text-slate-600">
-              面向机构风控、产品经理和审核负责人的 SaaS
-              组合视图，统一展示线路裁判、风险集中度、整改优先级和输出报告。
-            </p>
-            {summary ? (
-              <p className="text-sm leading-6 text-slate-700">{summary.portfolio.headline}</p>
-            ) : null}
-            {error ? (
-              <p className="text-sm text-red-600">Dashboard 聚合暂时不可用：{error}。</p>
-            ) : null}
-          </div>
-        </div>
-
-        <div className="grid grid-cols-2 gap-2 rounded-lg border border-slate-200 bg-white p-3 shadow-sm">
-          <div className="rounded-md border border-slate-100 bg-slate-50 p-3">
-            <p className="text-xs text-slate-500">当前组合状态</p>
-            <p className="mt-1 text-lg font-semibold text-slate-950">
-              {summary?.portfolio.operating_posture || "等待线路进入视图"}
-            </p>
-          </div>
-          <div className="rounded-md border border-slate-100 bg-slate-50 p-3">
-            <p className="text-xs text-slate-500">第一治理主题</p>
-            <p className="mt-1 text-lg font-semibold text-slate-950">
-              {summary?.portfolio.top_dimension_label || "体力"}
-            </p>
-          </div>
-          <div className="col-span-2 flex items-center gap-2 rounded-md border border-red-100 bg-red-50 px-3 py-2 text-sm text-red-700">
-            <AlertTriangle className="h-4 w-4 shrink-0" aria-hidden="true" />
-            <span>
-              {summary?.alerts[0]?.detail ||
-                "完成真实评估后，这里会给出组合层风险预警和整改管理动作。"}
-            </span>
-          </div>
+          <aside className="border-t border-white/10 bg-white/[0.04] p-5 sm:p-7 xl:border-l xl:border-t-0">
+            <p className="text-xs font-semibold tracking-[0.2em] text-slate-400">MANAGEMENT ACTIONS</p>
+            <div className="mt-5 space-y-3">
+              {executiveActions.map((item, index) => (
+                <div key={item} className="rounded-md border border-white/10 bg-white/[0.04] p-3">
+                  <p className="font-mono text-xs text-[#d6bd7f]">P{index}</p>
+                  <p className="mt-2 text-sm leading-6 text-slate-200">{item}</p>
+                </div>
+              ))}
+            </div>
+            <div className="mt-5 rounded-md border border-amber-300/30 bg-amber-300/10 p-3 text-xs leading-5 text-amber-100">
+              本看板不构成法律意见、医疗建议、保险核保/理赔/精算意见、政府监管判断或投资建议。
+            </div>
+          </aside>
         </div>
       </section>
 
@@ -235,9 +245,9 @@ export default function DashboardView() {
         <div className="min-w-0 space-y-4">
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
-              <h2 className="text-lg font-semibold text-slate-950">新线路评审</h2>
+              <h2 className="text-lg font-semibold text-slate-950">新增评估 / 导入行程</h2>
               <p className="mt-1 text-sm text-slate-600">
-                上传行程后生成风险等级、否决规则和整改建议，并自动进入机构组合视图。
+                操作入口已降级为执行区。导入行程后生成风险等级、否决规则和整改建议，并进入机构组合视图。
               </p>
             </div>
             <div className="flex flex-wrap gap-2">
@@ -535,6 +545,24 @@ function MetricCard({
         <p className="mt-1 text-xs text-slate-500">{helper}</p>
       </CardContent>
     </Card>
+  );
+}
+
+function CommandMetric({
+  label,
+  value,
+  helper,
+}: {
+  label: string;
+  value: string;
+  helper: string;
+}) {
+  return (
+    <div className="rounded-md border border-white/10 bg-white/[0.05] p-3">
+      <p className="text-xs text-slate-400">{label}</p>
+      <p className="mt-2 font-mono text-2xl font-semibold tabular-nums text-white">{value}</p>
+      <p className="mt-1 text-xs leading-5 text-slate-400">{helper}</p>
+    </div>
   );
 }
 
