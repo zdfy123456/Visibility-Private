@@ -11,7 +11,7 @@ interface ContentTypeCardProps {
 
 export default function ContentTypeCard({ item, lang, onGenerate }: ContentTypeCardProps) {
   return (
-    <article data-testid="content-type-card" className="grid min-h-full gap-4 border border-[#d6bd7f]/25 bg-[#101720] p-5">
+    <article data-testid="content-type-card" className="grid min-h-full gap-4 rounded-lg border border-[#d6bd7f]/25 bg-[#101720]/90 p-5 shadow-xl shadow-black/15">
       <div>
         <div className="flex flex-wrap items-center justify-between gap-3">
           <MockBadge lang={lang} label={getText(item.status, lang)} />

@@ -12,18 +12,18 @@ export default function ClosingCard({ card, mode, testId }: ClosingCardProps) {
   return (
     <article
       data-testid={testId}
-      className="grid min-h-full gap-4 border border-[#d8c59b] bg-[#fffaf0] p-5 shadow-[0_14px_38px_rgba(44,34,18,0.06)]"
+      className="grid min-h-full gap-4 rounded-lg border border-white/10 bg-[linear-gradient(180deg,rgba(255,255,255,0.055),rgba(15,23,42,0.36))] p-5 shadow-xl shadow-black/15"
     >
       <div>
         {card.badge ? (
-          <p className="mb-3 inline-flex rounded border border-[#d6bd7f] bg-[#f8efd8] px-2 py-1 font-mono text-[10px] uppercase tracking-[0.16em] text-[#7a5a1f]">
+          <p className="mb-3 inline-flex rounded border border-[#d6bd7f]/35 bg-[#d6bd7f]/10 px-2 py-1 font-mono text-[10px] uppercase tracking-[0.16em] text-[#f8e8bd]">
             <LocalizedTextBlock text={card.badge} mode={mode} />
           </p>
         ) : null}
-        <h3 className="text-xl font-semibold text-[#07111f]">
+        <h3 className="text-xl font-semibold text-white">
           <LocalizedTextBlock text={card.title} mode={mode} enClassName="text-slate-500" />
         </h3>
-        <p className="mt-3 text-sm leading-7 text-slate-600">
+        <p className="mt-3 text-sm leading-7 text-slate-300">
           <LocalizedTextBlock text={card.body} mode={mode} enClassName="text-slate-500" />
         </p>
       </div>

@@ -9,7 +9,7 @@ interface AuthorityScoreCardProps {
 
 export default function AuthorityScoreCard({ score, lang }: AuthorityScoreCardProps) {
   return (
-    <article data-testid="authority-score-card" className="border border-[#d6bd7f]/25 bg-[#101720] p-5">
+    <article data-testid="authority-score-card" className="rounded-lg border border-[#d6bd7f]/25 bg-[#101720]/90 p-5 shadow-xl shadow-black/15">
       <div className="flex items-start justify-between gap-4">
         <div>
           <p className="font-mono text-xs uppercase tracking-[0.18em] text-[#d6bd7f]">{score.label}</p>

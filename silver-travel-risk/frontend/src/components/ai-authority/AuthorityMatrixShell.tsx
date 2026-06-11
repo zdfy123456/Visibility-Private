@@ -26,9 +26,11 @@ export default function AuthorityMatrixShell({
   return (
     <div
       data-testid="authority-shell"
-      className="-mx-3 -my-4 min-h-[calc(100dvh-120px)] bg-[#070b12] text-white sm:-mx-6 sm:-my-8"
+      className="relative -mx-3 -my-4 min-h-[calc(100dvh-120px)] overflow-hidden bg-[#070b12] text-white sm:-mx-6 sm:-my-8"
     >
-      <div className="border-b border-[#d6bd7f]/25 bg-[#070b12]/95 px-5 py-4">
+      <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(rgba(148,163,184,0.055)_1px,transparent_1px),linear-gradient(90deg,rgba(148,163,184,0.045)_1px,transparent_1px)] bg-[size:32px_32px]" />
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-[520px] bg-[radial-gradient(circle_at_top_left,rgba(8,145,178,0.14),transparent_34%),radial-gradient(circle_at_top_right,rgba(214,189,127,0.18),transparent_32%)]" />
+      <div className="relative border-b border-[#d6bd7f]/25 bg-[#070b12]/90 px-5 py-4 backdrop-blur">
         <div className="mx-auto flex max-w-[1520px] flex-wrap items-center justify-between gap-4">
           <div>
             <p data-testid="authority-module-label" className="font-mono text-[11px] font-semibold uppercase tracking-[0.24em] text-[#d6bd7f]">
@@ -63,8 +65,10 @@ export default function AuthorityMatrixShell({
           ))}
         </nav>
       </div>
-      <main className="mx-auto grid max-w-[1520px] gap-8 px-5 py-8 sm:py-10">{children}</main>
-      <AuthorityDisclaimer disclaimer={disclaimer} lang={lang} />
+      <main className="relative mx-auto grid max-w-[1520px] gap-8 px-5 py-8 sm:py-10">{children}</main>
+      <div className="relative">
+        <AuthorityDisclaimer disclaimer={disclaimer} lang={lang} />
+      </div>
     </div>
   );
 }

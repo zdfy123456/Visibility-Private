@@ -10,7 +10,7 @@ interface ThoughtCardProps {
 
 export default function ThoughtCard({ item, lang }: ThoughtCardProps) {
   return (
-    <article data-testid="thought-card" className="border border-[#d6bd7f]/25 bg-[#101720] p-5">
+    <article data-testid="thought-card" className="rounded-lg border border-[#d6bd7f]/25 bg-[#101720]/90 p-5 shadow-xl shadow-black/15">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <MaturityBadge maturity={item.maturity} />
         <MockBadge lang={lang} label={lang === "en" ? "Maturity Placeholder" : "成熟度占位"} />

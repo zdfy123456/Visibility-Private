@@ -11,18 +11,18 @@ interface ClosingSectionProps {
 
 export default function ClosingSection({ section, mode, itemTestId, cardTestId }: ClosingSectionProps) {
   return (
-    <section className="grid gap-5 border-t border-[#d8c59b] pt-6">
+    <section className="grid gap-5 border-t border-[#d6bd7f]/25 pt-6">
       <div className="max-w-5xl">
         {section.eyebrow ? (
-          <p className="font-mono text-xs font-semibold uppercase tracking-[0.2em] text-[#7a5a1f]">
+          <p className="font-mono text-xs font-semibold uppercase tracking-[0.2em] text-[#d6bd7f]">
             <LocalizedTextBlock text={section.eyebrow} mode={mode} />
           </p>
         ) : null}
-        <h2 className="text-3xl font-semibold text-[#07111f]">
+        <h2 className="text-3xl font-semibold text-white">
           <LocalizedTextBlock text={section.title} mode={mode} enClassName="text-slate-500" />
         </h2>
         {section.body ? (
-          <p className="mt-3 text-base leading-8 text-slate-600">
+          <p className="mt-3 text-base leading-8 text-slate-300">
             <LocalizedTextBlock text={section.body} mode={mode} enClassName="text-slate-500" />
           </p>
         ) : null}
@@ -32,7 +32,7 @@ export default function ClosingSection({ section, mode, itemTestId, cardTestId }
           list={section.items}
           mode={mode}
           className="grid-cols-1 md:grid-cols-2 xl:grid-cols-3"
-          itemClassName="border border-[#e1d2ad] bg-white px-4 py-3 text-sm font-semibold text-[#07111f]"
+          itemClassName="rounded-lg border border-white/10 bg-white/[0.04] px-4 py-3 text-sm font-semibold text-slate-100"
           itemTestId={itemTestId}
         />
       ) : null}

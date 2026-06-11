@@ -94,7 +94,7 @@ function AuthoritySystemMap({ lang }: { lang: AuthorityLang }) {
   return (
     <section data-testid="authority-system-map" className="grid gap-3 md:grid-cols-3 xl:grid-cols-6">
       {items.map((item) => (
-        <article key={item.en} className="border border-[#d6bd7f]/20 bg-[#101720] p-4">
+        <article key={item.en} className="rounded-lg border border-[#d6bd7f]/20 bg-[#101720]/85 p-4 shadow-xl shadow-black/10">
           <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#d6bd7f]">Matrix Layer</p>
           <h3 className="mt-3 text-sm font-semibold text-white">{getText(item, lang)}</h3>
         </article>
@@ -119,7 +119,7 @@ function AuthorityEngineBody({ lang }: { lang: AuthorityLang }) {
       />
       <section className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
         {authorityTopics.map((topic) => (
-          <article key={topic.id} data-testid="authority-topic-card" className="border border-[#d6bd7f]/25 bg-[#101720] p-5">
+        <article key={topic.id} data-testid="authority-topic-card" className="rounded-lg border border-[#d6bd7f]/25 bg-[#101720]/90 p-5 shadow-xl shadow-black/15">
             <MockBadge lang={lang} label={getText(topic.status, lang)} />
             <h3 className="mt-4 text-xl font-semibold text-white">{getText(topic.title, lang)}</h3>
             <p className="mt-4 text-sm leading-7 text-slate-300">{getText(topic.angle, lang)}</p>
@@ -222,7 +222,7 @@ function ThoughtLeadershipBody({ lang }: { lang: AuthorityLang }) {
           ))}
         </section>
       ) : (
-        <section data-testid="thought-empty-state" className="border border-dashed border-[#d6bd7f]/35 bg-[#101720] p-8 text-center">
+        <section data-testid="thought-empty-state" className="rounded-lg border border-dashed border-[#d6bd7f]/35 bg-[#101720]/90 p-8 text-center">
           <MockBadge lang={lang} label={lang === "en" ? "Empty State / Mock" : "空状态 / mock"} />
           <h3 className="mt-4 text-2xl font-semibold text-white">{lang === "en" ? "No matching thought assets" : "没有匹配的观点资产"}</h3>
           <p className="mt-3 text-sm leading-7 text-slate-300">
@@ -282,7 +282,7 @@ function PromptCommandCenterBody({ lang }: { lang: AuthorityLang }) {
 
 function SectionHeader({ eyebrow, title, description }: { eyebrow: string; title: string; description: string }) {
   return (
-    <div className="max-w-5xl">
+    <div className="max-w-5xl rounded-lg border border-white/10 bg-white/[0.035] p-5">
       <p className="font-mono text-xs uppercase tracking-[0.22em] text-[#d6bd7f]">{eyebrow}</p>
       <h2 className="mt-2 text-3xl font-semibold text-white">{title}</h2>
       <p className="mt-3 text-sm leading-7 text-slate-300">{description}</p>

@@ -8,9 +8,9 @@ interface ClosingCTAProps {
 }
 
 const toneClasses = {
-  primary: "border-[#07111f] bg-[#07111f] text-[#fff8e8] hover:bg-[#111d2e]",
-  secondary: "border-[#b9954b] bg-[#b9954b] text-[#07111f] hover:bg-[#c9a85f]",
-  ghost: "border-[#d8c59b] bg-white text-[#07111f] hover:bg-[#fff8e8]",
+  primary: "border-[#d6bd7f] bg-[#d6bd7f] text-[#07111f] hover:bg-[#e4ca8b]",
+  secondary: "border-white/15 bg-white/[0.06] text-slate-100 hover:border-[#d6bd7f]/45 hover:text-white",
+  ghost: "border-white/10 bg-slate-950/40 text-slate-300 hover:border-[#d6bd7f]/35 hover:text-white",
 };
 
 export default function ClosingCTA({ item, mode }: ClosingCTAProps) {

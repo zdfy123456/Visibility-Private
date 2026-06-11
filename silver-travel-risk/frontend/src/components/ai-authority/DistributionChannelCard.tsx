@@ -9,7 +9,7 @@ interface DistributionChannelCardProps {
 
 export default function DistributionChannelCard({ item, lang }: DistributionChannelCardProps) {
   return (
-    <article data-testid="distribution-channel-card" className="border border-[#d6bd7f]/25 bg-[#101720] p-5">
+    <article data-testid="distribution-channel-card" className="rounded-lg border border-[#d6bd7f]/25 bg-[#101720]/90 p-5 shadow-xl shadow-black/15">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <h3 className="text-xl font-semibold text-white">{getText(item.channel, lang)}</h3>
         <MockBadge lang={lang} label={lang === "en" ? "Risk Note Placeholder" : "风险建议占位"} />

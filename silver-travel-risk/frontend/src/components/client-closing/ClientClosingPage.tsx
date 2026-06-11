@@ -128,7 +128,7 @@ function renderPageBody(content: ClientClosingPageContent, mode: CopyMode) {
 
 function ClosingCTAGroup({ content, mode }: { content: ClientClosingPageContent; mode: CopyMode }) {
   return (
-    <section data-testid="closing-cta" className="flex flex-wrap gap-3 border-t border-[#d8c59b] pt-6">
+    <section data-testid="closing-cta" className="flex flex-wrap gap-3 border-t border-[#d6bd7f]/25 pt-6">
       {content.ctas.map((cta) => (
         <ClosingCTA key={cta.label.en} item={cta} mode={mode} />
       ))}
@@ -140,12 +140,12 @@ function FrameworkLayerGrid({ layers, mode }: { layers: FrameworkLayer[]; mode: 
   return (
     <section className="grid gap-3 md:grid-cols-5">
       {layers.map((layer, index) => (
-        <article key={layer.name.en} data-testid="standard-framework-item" className="border border-[#d8c59b] bg-[#fffaf0] p-4">
-          <p className="font-mono text-xs text-[#7a5a1f]">{String(index + 1).padStart(2, "0")}</p>
-          <h3 className="mt-3 text-lg font-semibold text-[#07111f]">
+        <article key={layer.name.en} data-testid="standard-framework-item" className="rounded-lg border border-white/10 bg-white/[0.04] p-4">
+          <p className="font-mono text-xs text-[#d6bd7f]">{String(index + 1).padStart(2, "0")}</p>
+          <h3 className="mt-3 text-lg font-semibold text-white">
             <LocalizedTextBlock text={layer.name} mode={mode} enClassName="text-slate-500" />
           </h3>
-          <p className="mt-3 text-sm leading-7 text-slate-600">
+          <p className="mt-3 text-sm leading-7 text-slate-300">
             <LocalizedTextBlock text={layer.description} mode={mode} enClassName="text-slate-500" />
           </p>
         </article>
@@ -156,16 +156,16 @@ function FrameworkLayerGrid({ layers, mode }: { layers: FrameworkLayer[]; mode: 
 
 function RiskDimensionTable({ dimensions, mode }: { dimensions: RiskDimension[]; mode: CopyMode }) {
   return (
-    <section className="border border-[#d8c59b] bg-[#fffaf0] p-5">
-      <p className="font-mono text-xs uppercase tracking-[0.2em] text-[#7a5a1f]">Five-Dimension Risk Judge</p>
+    <section className="rounded-lg border border-white/10 bg-white/[0.04] p-5">
+      <p className="font-mono text-xs uppercase tracking-[0.2em] text-[#d6bd7f]">Five-Dimension Risk Judge</p>
       <div className="mt-5 grid gap-3">
         {dimensions.map((dimension) => (
           <article
             key={dimension.name.en}
             data-testid="risk-dimension-card"
-            className="grid gap-3 border border-[#eadbb8] bg-white p-4 xl:grid-cols-[220px_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)]"
+            className="grid gap-3 rounded-lg border border-white/10 bg-slate-950/35 p-4 xl:grid-cols-[220px_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)]"
           >
-            <h3 className="font-semibold text-[#07111f]">
+            <h3 className="font-semibold text-white">
               <LocalizedTextBlock text={dimension.name} mode={mode} enClassName="text-slate-500" />
             </h3>
             <Cell title={mode === "en" ? "Explanation" : "解释"}>
@@ -186,18 +186,18 @@ function RiskDimensionTable({ dimensions, mode }: { dimensions: RiskDimension[];
 
 function MaturityLevelTable({ levels, mode }: { levels: MaturityLevel[]; mode: CopyMode }) {
   return (
-    <section className="border border-[#d8c59b] bg-[#fffaf0] p-5">
-      <p className="font-mono text-xs uppercase tracking-[0.2em] text-[#7a5a1f]">Standard Maturity Levels</p>
+    <section className="rounded-lg border border-white/10 bg-white/[0.04] p-5">
+      <p className="font-mono text-xs uppercase tracking-[0.2em] text-[#d6bd7f]">Standard Maturity Levels</p>
       <div className="mt-5 grid gap-3">
         {levels.map((level) => (
           <article
             key={level.level}
             data-testid="maturity-level-card"
-            className="grid gap-3 border border-[#eadbb8] bg-white p-4 xl:grid-cols-[260px_repeat(4,minmax(0,1fr))]"
+            className="grid gap-3 rounded-lg border border-white/10 bg-slate-950/35 p-4 xl:grid-cols-[260px_repeat(4,minmax(0,1fr))]"
           >
             <div>
-              <p className="font-mono text-xs text-[#7a5a1f]">{level.level}</p>
-              <h3 className="mt-2 font-semibold text-[#07111f]">
+              <p className="font-mono text-xs text-[#d6bd7f]">{level.level}</p>
+              <h3 className="mt-2 font-semibold text-white">
                 <LocalizedTextBlock text={level.stage} mode={mode} enClassName="text-slate-500" />
               </h3>
             </div>
@@ -221,7 +221,7 @@ function InvitationCard({ content, mode }: { content: ClientClosingPageContent; 
   return (
     <section
       data-testid="pilot-invitation-card"
-      className="mx-auto w-full max-w-5xl border border-[#d8c59b] bg-[#fffdf8] p-8 shadow-[0_24px_80px_rgba(44,34,18,0.12)]"
+      className="mx-auto w-full max-w-5xl rounded-xl border border-[#d6bd7f]/25 bg-[linear-gradient(145deg,#fbf7ec,#efe2cc)] p-8 text-slate-950 shadow-2xl shadow-black/20"
     >
       <div className="border-b border-[#d8c59b] pb-6 text-center">
         <p className="font-mono text-xs uppercase tracking-[0.2em] text-[#7a5a1f]">Invitation Preview / Mock</p>
@@ -241,17 +241,17 @@ function InvitationCard({ content, mode }: { content: ClientClosingPageContent; 
 function WhitepaperAuthorityPlaceholders({ mode }: { mode: CopyMode }) {
   return (
     <section className="grid gap-4 md:grid-cols-2">
-      <article data-testid="whitepaper-citation-placeholder" className="border border-dashed border-[#d8c59b] bg-white p-5">
+      <article data-testid="whitepaper-citation-placeholder" className="rounded-lg border border-dashed border-[#d6bd7f]/40 bg-white/[0.05] p-5">
         <p className="font-mono text-xs uppercase tracking-[0.2em] text-[#7a5a1f]">Quote Placeholder</p>
-        <p className="mt-4 text-2xl font-semibold leading-snug text-[#07111f]">
+        <p className="mt-4 text-2xl font-semibold leading-snug text-white">
           {mode === "en"
             ? "A senior travel risk standard should make invisible exposure visible before incidents happen."
             : "银发旅行风险标准的价值，是在事故发生前让隐性风险可见。"}
         </p>
       </article>
-      <article className="border border-dashed border-[#d8c59b] bg-white p-5">
+      <article className="rounded-lg border border-dashed border-[#d6bd7f]/40 bg-white/[0.05] p-5">
         <p className="font-mono text-xs uppercase tracking-[0.2em] text-[#7a5a1f]">Data Validation Placeholder</p>
-        <p className="mt-4 text-sm leading-7 text-slate-600">
+        <p className="mt-4 text-sm leading-7 text-slate-300">
           {mode === "en"
             ? "All index values, market references and governance maturity indicators are placeholders and must be validated before external publication."
             : "所有指数、市场引用和治理成熟度指标均为占位，正式对外发布前必须完成数据验证。"}
@@ -283,8 +283,8 @@ function getSectionTestIds(pageId: string, title: string) {
 
 function Cell({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <div className="text-sm leading-7 text-slate-600">
-      <p className="mb-1 font-mono text-[10px] uppercase tracking-[0.16em] text-[#7a5a1f]">{title}</p>
+    <div className="text-sm leading-7 text-slate-300">
+      <p className="mb-1 font-mono text-[10px] uppercase tracking-[0.16em] text-[#d6bd7f]">{title}</p>
       {children}
     </div>
   );
