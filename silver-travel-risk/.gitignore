@@ -33,6 +33,7 @@ htmlcov/
 coverage.xml
 frontend/coverage/
 frontend/playwright-report/
+frontend/test-results.json
 frontend/test-results/
 frontend/test-output*.txt
 frontend/.next-dev*.log
