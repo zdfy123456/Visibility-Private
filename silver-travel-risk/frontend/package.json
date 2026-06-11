@@ -14,6 +14,7 @@
     "test:e2e": "playwright test",
     "test:e2e:ui": "playwright test --ui",
     "test:e2e:client-closing": "playwright test e2e/client-closing-matrix.spec.ts",
+    "test:screenshots:three-layer": "node scripts/run-three-layer-screenshots.mjs",
     "test:all": "vitest run && playwright test",
     "artifacts:e2e:s3": "node scripts/artifacts-e2e-s3.mjs",
     "artifacts:e2e:minio:local": "node scripts/artifacts-e2e-minio-local.mjs",
