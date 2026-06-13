@@ -1,86 +1,188 @@
-# 客户演示前 Checklist
+# 客户演示人员脚本清单
 
-## A. 数据检查
+适用项目：银发护航 · 银发出行风险智能平台
 
-- 是否生成新的真实评估 ID。
-- 当前演示 ID 是否有效。
-- 是否存在过期 mock data。
-- 是否所有 mock/internal reference 已标注。
-- 是否所有 placeholder 均显式标注为 placeholder only / not for formal assessment。
-- 是否页面、报告、数据结构三层都能看出 dataStatus、sourceType、reviewStatus 或复核状态。
-- Benchmark 来源是否显示。
-- Benchmark 是否显示 sourceName、sourceUrl/pendingSourceUrl、sourceYear、metricDefinition、updateFrequency、dataStatus。
-- Benchmark 是否明确当前为 mock/internal reference，正式交付需接入可追溯年度指标库。
-- Government 政策复核状态是否显示。
-- Government 是否显示 issuingAuthority、publicationDate、officialSourceUrl、jurisdiction、applicability。
-- Government 是否显示 legalReviewStatus 和 complianceReviewStatus。
-- Insurance 条款状态是否显示。
-- Insurance 是否显示 policyDocumentName、policyDocumentType、authorizedCaseStatus、claimCaseSource、anonymizationStatus、complianceReviewStatus。
-- Insurance 是否明确真实保单 PDF/Word、客户或保险方授权脱敏案例、保险合规复核仍待补齐。
-- Dashboard 是否已用真实登录态验证。
-- Dashboard 首屏截图是否已归档。
-- Benchmark 数据状态是否已标注。
-- Government 政策来源字段是否已补齐或标记 pending。
-- Insurance 条款/案例来源字段是否已补齐或标记 pending。
-- Investor 数字是否均标注 assumption/scenario/for discussion only。
-- Investor 是否明确当前数字为沟通假设，不构成融资材料或投资建议。
-- ¥280,000 试点样本是否已由客户授权；如未授权，是否仍标记为 placeholder。
-- ¥280,000 试点样本是否明确 client-provided sample required、placeholder only、not for formal assessment。
-- 是否提示正式评估需客户提供 3-5 条真实或脱敏行程。
-- 所有 mock/internal reference/demo only 标签是否肉眼可见。
-- 所有 mock/internal reference/placeholder 是否全站可见标注。
-- 截图与演示 ID 是否为当次有效数据。
+适用版本：本地客户演示 / 三层产品演示版
 
-## B. 技术检查
+## 开场介绍
 
-- 前端服务是否启动。
-- 后端服务是否启动。
-- Redis 是否启动。
-- Postgres 是否启动。
-- LLM key 是否注入。
-- 对象存储是否可用。
-- 登录态是否有效。
-- 报告导出是否可用。
-- 登录流程是否使用真实 login/register，不通过伪造 token、localStorage 或绕过 AuthGate。
+建议开场：
 
-## C. 演示检查
+```text
+银发护航不是一个单页 Dashboard，而是一套围绕银发出行风险的三层产品系统：传播层负责获客与权威塑造，展示层负责成交演示与决策展示，核心层负责真实操作与交付能力。
+```
 
-- Dashboard 首屏是否正常。
-- Benchmark 截图是否无固定栏遮挡。
-- Government 页面是否无布局错位。
-- Insurance hover/focus 是否可见。
-- Report 是否可导出。
-- Pricing 三档是否展示完整。
-- Investor 数据假设是否展示。
-- Pricing 页 ¥280,000 样本是否不会被误认为真实客户数据。
-- Report 页 Benchmark/Insurance 模块是否显示数据来源和复核边界。
-- 正式演示 ID、截图、报告和交付包路径是否已记录。
-- 法务/保险合规复核状态是否已记录。
+补充说明：
 
-## D. 兜底材料
+- 当前版本用于本地演示、客户沟通和试点前评估。
+- 页面中的案例、洞察、白皮书、Benchmark、政策、保险、报价等内容包含演示数据、脱敏样例、内部参考或待正式发布内容。
+- 正式项目需要客户授权数据、政策来源复核、保险条款复核和交付范围确认。
 
-- 是否准备截图。
-- 是否准备 PDF 报告样例。
-- 是否准备 PPT 或讲解提纲。
-- 是否准备无网络演示方案。
-- 是否准备失败时解释话术。
-- 是否准备 Dashboard 真实登录截图替代材料。
-- 是否准备客户无法提供真实样本时的 placeholder 解释话术。
+## 三层产品结构讲法
 
-## E. 交付归档路径
+### 传播层：获客与权威塑造
 
-- Dashboard 真实登录截图建议路径：`delivery/screenshots/dashboard-authenticated-first-screen.png`。
-- 试点样本说明：`docs/pilot-sample-data.md`。
-- Dashboard 截图流程：`docs/dashboard-authenticated-screenshot.md`。
-- Benchmark 年度指标库说明：`docs/benchmark-annual-indicator-register.md`。
-- Insurance 正式条款/案例接入说明：`docs/insurance-data-entry-guide.md`。
+传播层面向首次接触客户，用来解释为什么银发出行风险需要被系统化管理，并引导客户进入预约演示或方案沟通。
 
-## F. 正式交付前禁止事项
+关键词：
 
-- 禁止把 placeholder 包装为真实客户数据、真实评估结果或正式结论。
-- 禁止伪造真实 benchmark 年度指标、来源 URL、政策权威结论、保险条款、理赔案例、投诉案例或投资数据。
-- 禁止删除或弱化法律、保险、医疗、政府监管、投资相关风险提示。
-- 禁止使用未经客户或保险方授权的真实个人信息、健康数据、保单文本、理赔案例或投诉案例。
-- 禁止将 Investor 页面沟通假设直接用于融资材料、估值依据、投资建议或财务承诺。
-- 禁止将 Government 页面内部解读作为法律意见、政策解释结论或政府监管判断。
-- 禁止将 Insurance 页面内容作为核保、理赔、精算、保险销售建议或保险公司最终解释。
+- 行业问题。
+- 解决方案。
+- 典型场景。
+- 案例样例。
+- 报价合作。
+- 预约演示。
+
+### 展示层：成交演示与决策展示
+
+展示层面向管理层和决策人，用高端产品化界面展示风险总览、风险热力、五维模型、基准对标、保险协同、治理监管、应急联动和报告中心。
+
+关键词：
+
+- 管理层总览。
+- 风险热力。
+- 五维模型。
+- 基准对标。
+- 保险协同。
+- 治理监管。
+- 应急联动。
+- 报告交付。
+
+### 核心层：真实操作与交付能力
+
+核心层面向项目负责人、运营团队和交付团队，展示从工作台、数据上传、风险评估到报告生成和客户报告查看的交付链路。
+
+关键词：
+
+- 工作台。
+- 数据接入。
+- 风险评估。
+- 报告生成。
+- 客户交付。
+
+## 演示路线 1：外部客户首次看到
+
+```text
+/ → /solutions → /scenarios → /cases → /pricing → /book-demo
+```
+
+适合对象：
+
+- 首次接触客户。
+- 渠道伙伴。
+- 保险合作初筛。
+- 银发旅游相关合作方。
+
+讲解话术：
+
+```text
+我们先从外部客户的第一视角进入。首页先定义银发出行风险问题，再进入解决方案页，看企业、保险、政府和运营方各自怎么使用这套能力。行业场景页把风险落到跨境、高龄团队、医疗可达、保险缺口和应急联动等具体场景。案例页展示脱敏样例和演示案例，报价页说明试点和项目合作边界，最后通过预约演示进入下一步沟通。
+```
+
+## 演示路线 2：成交演示
+
+```text
+/executive-dashboard
+→ /risk-heatmap
+→ /five-dimension-dashboard
+→ /benchmark
+→ /insurance
+→ /government
+→ /emergency-response
+→ /report-center
+```
+
+适合对象：
+
+- 企业管理层。
+- 政府/园区。
+- 保险机构。
+- 投资人。
+- 决策会。
+
+讲解话术：
+
+```text
+这一段是给决策人看的成交演示。管理层先看总体风险和执行状态，再进入风险热力图看风险集中在哪里。五维模型解释平台如何从体力、医疗、尊严、责任、体验五个维度判断银发出行风险。基准对标帮助客户理解目的地和服务能力差距，保险协同展示保障缺口和残余责任，治理监管用于政府和园区沟通，应急联动说明发生事件时如何升级和留痕，最后报告中心展示可交付材料。
+```
+
+## 演示路线 3：交付能力展示
+
+```text
+/workspace
+→ /upload 或 /data-upload
+→ /assess
+→ /report
+→ /client/reports
+```
+
+适合对象：
+
+- 项目负责人。
+- 运营团队。
+- 交付团队。
+- 技术评审。
+- 客户执行团队。
+
+讲解话术：
+
+```text
+这一段展示真实交付链路。工作台承接任务和状态，上传页展示行程数据接入，评估页展示风险分级、保障缺口和政策复核，报告页展示报告生成与导出流程，客户报告页展示最终交付给客户查看的结果。报告导出语言选项只出现在导出模块，不作为全局网页语言切换。
+```
+
+## 关键页面讲解重点
+
+- `/`：定义银发出行风险问题，建立第一印象。
+- `/solutions`：说明企业、保险、政府和运营方的分层方案。
+- `/scenarios`：把风险落到真实场景。
+- `/cases`：强调脱敏样例、演示案例和内部参考。
+- `/pricing`：说明报价档位和不包含内容。
+- `/book-demo`：强调当前为静态预约入口，不连接真实客户关系管理系统或邮件系统。
+- `/executive-dashboard`：讲管理层视角和风险总览。
+- `/risk-heatmap`：讲风险集中度和优先级。
+- `/five-dimension-dashboard`：讲五维风险模型。
+- `/benchmark`：讲目的地和服务成熟度对标。
+- `/insurance`：讲保障缺口、免责争议和残余责任。
+- `/government`：讲治理监管、政策复核和试点价值。
+- `/emergency-response`：讲应急升级、响应阈值和证据留存。
+- `/report-center`：讲报告交付能力。
+- `/workspace`：讲真实工作台和任务流转。
+- `/upload`、`/data-upload`：讲数据接入。
+- `/assess`：讲风险评估和复核。
+- `/report`：讲报告生成和导出语言选项。
+- `/client/reports`：讲客户报告交付。
+
+## 客户常见问题回答
+
+### 这是正式生产系统吗？
+
+不是。当前版本用于本地演示、客户沟通和试点前评估。生产上线前还需要客户授权数据、部署环境、权限、安全、日志、备份、政策来源和保险条款复核。
+
+### 页面里的案例是真实客户案例吗？
+
+不是直接客户背书。当前案例包含脱敏样例、演示案例、内部参考或待正式发布内容，不应被解释为真实客户公开案例。
+
+### Benchmark 和政策内容可以作为正式结论吗？
+
+不可以。当前 Benchmark、政策、保险和报价内容用于演示方法论和交付形态。正式项目需要可追溯数据源、政策来源复核、保险条款复核和项目范围确认。
+
+### 报告可以直接给客户使用吗？
+
+演示报告可以用于沟通样例。正式报告需要基于客户授权数据生成，并经过业务、政策、保险和合规复核。
+
+### 是否已经连接真实客户关系管理系统或邮件？
+
+没有。预约演示表单当前是前端静态提交状态，不连接真实客户关系管理系统、不发送真实邮件、不写入生产数据库。
+
+## 边界声明话术
+
+```text
+当前版本用于本地演示、客户沟通和试点前评估。页面中的案例、洞察、白皮书、Benchmark、政策、保险、报价等内容包含演示数据、脱敏样例、内部参考或待正式发布内容。本系统当前输出不构成法律意见、保险核保/理赔结论、医疗建议、投资建议或正式监管文件。正式交付前需要客户授权数据、政策来源复核、保险条款复核和项目范围确认。
+```
+
+## 演示结束 CTA
+
+- 预约试点：确认客户愿意提供的样例行程、目标场景和试点范围。
+- 获取样例报告：发送或展示脱敏样例报告，不承诺正式结论。
+- 报价合作：根据 `¥98,000`、`¥280,000`、`¥680,000+` 三档进入商务沟通。
+- 技术评审：安排数据、权限、部署、安全、接口和交付范围评审。

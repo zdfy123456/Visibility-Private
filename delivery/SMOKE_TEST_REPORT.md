@@ -1,69 +1,117 @@
-# P2 生产模式冒烟测试报告
+# 三层产品主线冒烟测试报告
 
-测试日期：2026-06-05
+测试日期：2026-06-13
 
-## 验证方式
+测试范围：银发护航 · 银发出行风险智能平台三层演示主线。
 
-优先检查生产 Docker Compose；若本机无法完整闭环，则使用 Docker Postgres/Redis + 本机 FastAPI + Next production start 的最小可行生产模式验证。
+本报告只覆盖当前本地演示版的前端主线验证，不代表生产上线验收。
 
-本轮检查结论：
+## 验证命令
 
-- `silver-travel-risk/docker-compose.prod.yml config` 因当前机器未提供 `.env.production` 被阻断。
-- 未创建或提交真实 `.env.production`。
-- 本轮采用 B 路径：Docker Postgres/Redis + 本机 FastAPI + Next production start。
+前端目录：
+
+```powershell
+cd silver-travel-risk/frontend
+```
+
+执行命令：
+
+```powershell
+npm run lint
+npm run build
+npm run test -- src/components/__tests__/ReportView.test.tsx
+PHASE4_BASE_URL=http://127.0.0.1:3100 node scripts/phase4-growth-verify.mjs
+```
 
 ## 验证结果
 
-通过。后端、前端 production build/start、注册、上传评估、真实 ID 页面首访与刷新均完成。
+- `npm run lint`：通过。
+- `npm run build`：通过。
+- `npm run test -- src/components/__tests__/ReportView.test.tsx`：通过，12 passed。
+- `PHASE4_BASE_URL=http://127.0.0.1:3100 node scripts/phase4-growth-verify.mjs`：通过。
 
-## 新真实 ID
+## 覆盖范围
 
-```text
-5ee4f6eb-3ff1-44e9-85d8-418e3064f612
-```
+### 传播层
 
-## 接口结果
+已覆盖：
 
-- `/health`：200，`{"status":"ok","service":"silver-travel-risk"}`。
-- `/ready`：200，`{"status":"ready","checks":{"redis":"ok","postgres":"ok"}}`。
-- 注册接口：成功，`success=true`、`code=OK`。
-- 上传/评估接口：200，`success=true`、`code=OK`。
+- `/`
+- `/solutions`
+- `/scenarios`
+- `/cases`
+- `/pricing`
+- `/book-demo`
 
-## 页面结果
+验证重点：
 
-- `/`：首访 200，刷新 200，截图已归档。
-- `/assess/5ee4f6eb-3ff1-44e9-85d8-418e3064f612`：首访 200，刷新 200，截图已归档。
-- `/report/5ee4f6eb-3ff1-44e9-85d8-418e3064f612`：首访 200，刷新 200，截图已归档。
-- `/agent/5ee4f6eb-3ff1-44e9-85d8-418e3064f612`：首访 200，刷新 200，截图已归档。
-- `/government`：首访 200，刷新 200，截图已归档。
-- `/benchmark`：首访 200，刷新 200，截图已归档。
-- `/insurance`：首访 200，刷新 200，截图已归档。
+- CTA 链路。
+- 中文化。
+- 静态预约表单反馈。
+- 演示、脱敏、内部参考、待正式发布边界声明。
 
-## 错误检查
+### 展示层
 
-- 404：未发现。
-- 500：未发现。
-- hydration error：未发现。
-- runtime crash：未发现。
+已覆盖：
 
-说明：报告页正文包含业务阈值文本 `2500m`，曾命中通用字符串正则中的 `500`，已复核不是 HTTP 500 或错误态。
+- `/executive-dashboard`
+- `/risk-heatmap`
+- `/five-dimension-dashboard`
+- `/benchmark`
+- `/insurance`
+- `/government`
+- `/emergency-response`
+- `/report-center`
 
-## 截图目录
+验证重点：
 
-`delivery/screenshots/`
+- 高端风险科技产品展示感。
+- 管理层总览、五维模型、风险热力、基准对标、保险协同、治理监管、应急联动和报告交付。
+- 展示层截图归档。
 
-截图文件：
+### 核心层
 
-- `01-home-desktop.png`
-- `02-assess-real-id-desktop.png`
-- `03-report-real-id-desktop.png`
-- `04-agent-real-id-desktop.png`
-- `05-government-desktop.png`
-- `06-benchmark-desktop.png`
-- `07-insurance-desktop.png`
+已覆盖：
 
-## 剩余风险
+- `/workspace`
+- `/upload`
+- `/data-upload`
+- `/assess`
+- `/report`
+- `/client/reports`
 
-- 真实 LLM key 不能写入仓库，部署前必须在运行环境填入有效 DashScope/Qwen 配置。
-- 换库或清库后，真实 ID 会失效，验收必须重新上传生成 ID。
-- Playwright fresh context 无登录态时动态 API 返回 401 是鉴权边界，不是链路失败。
+验证重点：
+
+- 工作台、上传、风险评估、报告生成、客户报告访问。
+- ReportView 中文断言。
+- 报告导出语言选项仅出现在导出流程。
+
+## 截图归档
+
+- `delivery/screenshots/phase4-growth-layer`：传播层 14 张截图。
+- `delivery/screenshots/three-layer-product-design-refresh`：展示层 16 张截图。
+- 核心层截图：待补充核心层截图。
+
+## 已知提示
+
+- Next ESLint plugin warning 为既有提示，不阻塞 build。
+- Vitest Vite CJS deprecation 为既有提示，不阻塞 ReportView 测试。
+
+## 未执行项
+
+- 未跑全量 Playwright。
+- 未连接真实生产数据库。
+- 未连接真实客户关系管理系统。
+- 未发送真实邮件。
+- 未接入真实客户数据。
+- 未验证生产部署域名、HTTPS、备份恢复或生产监控。
+
+## 统一边界声明
+
+当前版本用于本地演示、客户沟通和试点前评估。
+
+页面中的案例、洞察、白皮书、Benchmark、政策、保险、报价等内容包含演示数据、脱敏样例、内部参考或待正式发布内容。
+
+本系统当前输出不构成法律意见、保险核保/理赔结论、医疗建议、投资建议或正式监管文件。
+
+正式交付前需要客户授权数据、政策来源复核、保险条款复核和项目范围确认。

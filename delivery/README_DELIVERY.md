@@ -1,86 +1,135 @@
-# Silver Travel Risk 交付包说明
+# 银发护航三层客户演示包
 
-交付阶段：P2 部署验证、截图归档、交付包整理；P3 最终商业演示包装
+项目名称：银发护航 · 银发出行风险智能平台
 
-## 启动说明
+当前版本定位：本地客户演示 / 三层产品演示版
 
-主应用目录：
+本交付包用于客户演示、内部讲解、试点前沟通和项目交付说明。它不是生产上线包，也不包含真实客户数据、真实政策库、真实保险条款库、客户关系管理系统或邮件系统接入。
 
-```powershell
-cd G:\银发AI项目\silver-travel-risk
+## 三层产品结构
+
+### 传播层：获客与权威塑造
+
+传播层面向首次接触客户、渠道伙伴、保险合作初筛和银发旅游相关合作方，用于解释行业问题、建立专业信任、展示解决方案和引导预约演示。
+
+核心路由：
+
+- `/`
+- `/solutions`
+- `/scenarios`
+- `/cases`
+- `/pricing`
+- `/book-demo`
+
+### 展示层：成交演示与决策展示
+
+展示层面向企业管理层、政府/园区、保险机构、投资人和决策会，用高端产品化界面展示风险总览、风险热力、五维模型、基准对标、保险协同、治理监管、应急联动和报告交付能力。
+
+核心路由：
+
+- `/executive-dashboard`
+- `/risk-heatmap`
+- `/five-dimension-dashboard`
+- `/benchmark`
+- `/insurance`
+- `/government`
+- `/emergency-response`
+- `/report-center`
+
+### 核心层：真实操作与交付能力
+
+核心层面向项目负责人、运营团队、交付团队、技术评审和客户执行团队，用于展示工作台、数据接入、风险评估、报告生成和客户报告查看。
+
+核心路由：
+
+- `/workspace`
+- `/upload`
+- `/data-upload`
+- `/assess`
+- `/report`
+- `/client/reports`
+
+## 三条客户演示路线
+
+### 路线 1：外部客户首次看到
+
+```text
+/ → /solutions → /scenarios → /cases → /pricing → /book-demo
 ```
 
-本地生产模式推荐路径：
+适合对象：首次接触客户、渠道伙伴、保险合作初筛、银发旅游相关合作方。
 
-```powershell
-rtk docker compose up -d postgres redis
+讲解重点：行业问题 → 解决方案 → 场景痛点 → 案例样例 → 报价合作 → 预约演示。
 
-cd G:\银发AI项目\silver-travel-risk\backend
-rtk python -m alembic upgrade head
-rtk python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
+### 路线 2：成交演示
 
-cd G:\银发AI项目\silver-travel-risk\frontend
-rtk powershell -NoProfile -Command '$env:NEXT_PUBLIC_API_URL="http://127.0.0.1:8000/api"; npm run build'
-rtk npm run start -- -p 3000
+```text
+/executive-dashboard
+→ /risk-heatmap
+→ /five-dimension-dashboard
+→ /benchmark
+→ /insurance
+→ /government
+→ /emergency-response
+→ /report-center
 ```
 
-如使用生产 Docker Compose，先复制并填写：
+适合对象：企业管理层、政府/园区、保险机构、投资人、决策会。
 
-```powershell
-cd G:\银发AI项目\silver-travel-risk
-copy .env.production.example .env.production
-rtk docker compose -f docker-compose.prod.yml up -d --build
+讲解重点：管理层总览 → 区域风险 → 五维模型 → 基准对标 → 保险协同 → 治理监管 → 应急联动 → 报告交付。
+
+### 路线 3：交付能力展示
+
+```text
+/workspace
+→ /upload 或 /data-upload
+→ /assess
+→ /report
+→ /client/reports
 ```
 
-## 交付包内容
+适合对象：项目负责人、运营团队、交付团队、技术评审、客户执行团队。
 
-- `README_DELIVERY.md`：交付包入口说明。
-- `CHECKLIST.md`：P0/P1/P2 验收清单。
-- `SMOKE_TEST_REPORT.md`：P2 生产模式冒烟验证报告。
-- `ENVIRONMENT.md`：环境变量、migration 和部署前配置说明。
-- `release-notes.md`：本次封版说明。
-- `screenshots/`：生产模式截图归档。
+讲解重点：工作台 → 数据接入 → 风险评估 → 报告生成 → 客户交付。
 
-## P3 商业演示包装索引
+## 截图目录
 
-- `DEMO_SCRIPT.md`：3 分钟、8 分钟、15 分钟演示脚本，客户/政府/保险/投资人演示路径和技术问题备用话术。
-- `COMMERCIAL_POSITIONING.md`：产品定位、客户价值主张和“非普通旅游工具、非简单 AI 聊天”的商业口径。
-- `PRICING_PACKAGING.md`：基础演示版、专业交付版、政府/保险定制版、企业私有化部署版和 10 万以上报价逻辑。
-- `GOVERNMENT_SCENARIO.md`：政府客户场景、适用部门、项目口径、交付物和政策法规数据边界。
-- `INSURANCE_SCENARIO.md`：保险客户场景、可服务险种、输出结果、交付物和核保/精算/合规边界。
-- `BENCHMARK_SCENARIO.md`：新加坡、日本等银发旅游 Benchmark 体系、指标结构、年度矩阵和 mock data 标注。
-- `SCREENSHOT_INDEX.md`：截图与页面、材料用途、政府/保险/投资人适用关系。
-- `CLIENT_FAQ.md`：客户答疑 FAQ，覆盖系统定位、数据、部署、安全、API、验收和商业化。
-- `DEMO_RISK_CONTROL.md`：演示前检查、真实 ID 重新生成、401/404/LLM/网络失败备用方案和演示承诺边界。
-- `FINAL_DEMO_NOTES.md`：最终演示真实 ID、访问地址、演示顺序、兜底方案和最终核对摘要。
-- `PACKAGE_MANIFEST.md`：最终交付包目录结构、文件用途、必须/禁止交付内容、截图清单和验收方式。
+- `delivery/screenshots/phase4-growth-layer`：传播层 14 张截图。
+- `delivery/screenshots/three-layer-product-design-refresh`：展示层 16 张截图。
+- 核心层截图：待补充核心层截图。
+
+## 验证结果摘要
+
+最近一次主线验证结果：
+
+- `npm run lint`：通过。
+- `npm run build`：通过。
+- `npm run test -- src/components/__tests__/ReportView.test.tsx`：通过，12 passed。
+- `PHASE4_BASE_URL=http://127.0.0.1:3100 node scripts/phase4-growth-verify.mjs`：通过。
+
+已知提示：
+
+- Next ESLint plugin warning 为既有提示，不阻塞 build。
+- Vitest Vite CJS deprecation 为既有提示，不阻塞 ReportView 测试。
 
 ## 不包含内容
 
-本交付包不包含真实密钥、`.env`、`.env.production`、`node_modules`、`.next`、`venv`、临时日志或数据库 dump。
+本演示包不包含：
 
-## 真实 ID 验收说明
+- 真实客户数据。
+- 真实生产数据库连接。
+- 真实客户关系管理系统接入。
+- 真实邮件发送能力。
+- 真实政策库建设。
+- 真实保险条款库或核保/理赔系统接入。
+- 生产部署凭证、密钥、`.env`、数据库 dump、`node_modules` 或 `.next` 生成物。
 
-静态 demo ID 的 404 不作为失败项。真实验收必须通过注册和上传评估流程重新生成真实 ID，再访问：
+## 统一边界声明
 
-- `/assess/[真实ID]`
-- `/report/[真实ID]`
-- `/agent/[真实ID]`
+当前版本用于本地演示、客户沟通和试点前评估。
 
-## 当前状态
+页面中的案例、洞察、白皮书、Benchmark、政策、保险、报价等内容包含演示数据、脱敏样例、内部参考或待正式发布内容。
 
-P2 已通过本地生产模式验证。
+本系统当前输出不构成法律意见、保险核保/理赔结论、医疗建议、投资建议或正式监管文件。
 
-新真实 ID：
-
-```text
-5ee4f6eb-3ff1-44e9-85d8-418e3064f612
-```
-
-截图目录：
-
-```text
-delivery/screenshots/
-```
-
-本轮生产 Docker Compose 因当前机器未提供 `.env.production` 未直接启动；实际部署前应由运行环境从 `.env.production.example` 复制并填入真实生产变量。本轮未创建或提交真实 `.env.production`。
+正式交付前需要客户授权数据、政策来源复核、保险条款复核和项目范围确认。
