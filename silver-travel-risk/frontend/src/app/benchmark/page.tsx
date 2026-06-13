@@ -5,13 +5,13 @@ import { benchmarkMarkets } from "@/data/silvershield-prototype";
 export default function BenchmarkIntelligencePage() {
   return (
     <PrototypeShell
-      eyebrow="Benchmark Intelligence"
-      title="Country maturity and destination readiness comparison"
-      subtitle="Benchmark Intelligence compares Japan, Singapore, China, Thailand and South Korea across healthcare, senior friendliness, emergency response, accessibility, medical density and policy maturity."
-      conclusion="日本与新加坡更适合作为治理参考，中国市场需要结合本地试点进行校准；所有数据仍为 mock / placeholder，需要真实来源、年份、口径和更新频率。"
+      eyebrow="基准对标"
+      title="目的地成熟度与银发服务能力对比"
+      subtitle="基准对标从医疗可达、银发友好、紧急响应、无障碍成熟度、医疗密度和政策成熟度六个维度比较目的地能力。"
+      conclusion="日本与新加坡更适合作为治理参考，中国市场需要结合本地试点进行校准；所有数据仍为演示数据和占位口径，需要真实来源、年份、口径和更新频率。"
     >
       <section className="mb-5 rounded-lg border border-[#d6bd7f]/30 bg-[#d6bd7f]/10 p-5">
-        <p className="font-mono text-xs uppercase tracking-[0.2em] text-[#d6bd7f]">Benchmark Insight</p>
+        <p className="text-xs font-semibold tracking-[0.2em] text-[#d6bd7f]">对标洞察</p>
         <h3 className="mt-2 text-2xl font-semibold tracking-tight text-white">基准洞察</h3>
         <p className="mt-3 max-w-5xl text-sm leading-7 text-slate-300">
           日本与新加坡更适合作为治理参考，中国市场需要结合本地试点进行校准。趋势图和宽表仅作为辅助证据，不替代真实年度指标库。
@@ -44,7 +44,7 @@ export default function BenchmarkIntelligencePage() {
 
       <section className="mt-5 rounded-lg border border-orange-300/25 bg-orange-500/10 p-4">
         <p className="text-sm leading-7 text-orange-50">
-          当前 Benchmark 数据为 mock / placeholder，仅用于演示和内部风险判断。正式使用前必须补充来源、年份、统计口径、区域粒度和更新频率。
+          当前基准对标数据为演示数据和占位口径，仅用于演示和内部风险判断。正式使用前必须补充来源、年份、统计口径、区域粒度和更新频率。
         </p>
       </section>
     </PrototypeShell>

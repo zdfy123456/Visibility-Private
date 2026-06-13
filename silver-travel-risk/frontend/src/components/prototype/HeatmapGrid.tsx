@@ -12,6 +12,27 @@ const cellTone: Record<HeatmapRisk["level"], string> = {
   CRITICAL: "border-red-300/45 bg-red-600/16",
 };
 
+const probabilityLabel: Record<HeatmapRisk["probability"], string> = {
+  LOW: "低概率",
+  MEDIUM: "中概率",
+  HIGH: "高概率",
+  CRITICAL: "极高概率",
+};
+
+const impactLabel: Record<HeatmapRisk["impact"], string> = {
+  LOW: "低影响",
+  MEDIUM: "中影响",
+  HIGH: "高影响",
+  EXTREME: "极高影响",
+};
+
+const decisionText: Record<HeatmapRisk["decision"], string> = {
+  Go: "通过",
+  "Conditional Go": "条件通过",
+  Hold: "暂缓",
+  "No-Go": "不通过",
+};
+
 export default function HeatmapGrid({ risks }: { risks: HeatmapRisk[] }) {
   return (
     <div className="overflow-x-auto rounded-lg border border-white/10 bg-[#0b111c]/90 p-4">
@@ -19,7 +40,7 @@ export default function HeatmapGrid({ risks }: { risks: HeatmapRisk[] }) {
         <div />
         {impactAxis.map((impact) => (
           <div key={impact} className="rounded border border-white/10 bg-white/[0.03] px-3 py-2 text-center font-mono text-xs text-slate-400">
-            Impact / {impact}
+            影响程度 / {impactLabel[impact]}
           </div>
         ))}
         {[...probabilityAxis].reverse().map((probability) => (
@@ -40,7 +61,7 @@ function Row({
   return (
     <>
       <div className="flex items-center rounded border border-white/10 bg-white/[0.03] px-3 py-3 font-mono text-xs text-slate-400">
-        Probability / {probability}
+        发生概率 / {probabilityLabel[probability]}
       </div>
       {impactAxis.map((impact) => {
         const cellRisks = risks.filter((risk) => risk.probability === probability && risk.impact === impact);
@@ -50,7 +71,7 @@ function Row({
               {cellRisks.length ? (
                 cellRisks.map((risk) => <RiskChip key={risk.name} risk={risk} index={risks.findIndex((item) => item.name === risk.name) + 1} />)
               ) : (
-                <span className="rounded border border-white/5 px-2 py-6 text-center text-xs text-slate-600">No material exposure</span>
+                <span className="rounded border border-white/5 px-2 py-6 text-center text-xs text-slate-600">暂无重大暴露</span>
               )}
             </div>
           </div>
@@ -80,11 +101,11 @@ function RiskChip({ risk, index }: { risk: HeatmapRisk; index: number }) {
           <DecisionBadge decision={risk.decision} />
         </div>
         <dl className="mt-3 grid gap-3 text-xs leading-5 text-slate-200">
-          <Field label="Risk Driver" value={risk.driver} />
-          <Field label="Evidence" value={risk.evidence} />
-          <Field label="Owner" value={risk.owner} />
-          <Field label="Control" value={risk.control} />
-          <Field label="Decision" value={risk.decision} />
+          <Field label="风险驱动" value={risk.driver} />
+          <Field label="证据要求" value={risk.evidence} />
+          <Field label="责任人" value={risk.owner} />
+          <Field label="控制动作" value={risk.control} />
+          <Field label="决策状态" value={decisionText[risk.decision]} />
         </dl>
       </div>
     </article>
@@ -94,7 +115,7 @@ function RiskChip({ risk, index }: { risk: HeatmapRisk; index: number }) {
 function Field({ label, value }: { label: string; value: string }) {
   return (
     <div>
-      <dt className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#d6bd7f]">{label}</dt>
+      <dt className="text-[10px] font-semibold tracking-[0.18em] text-[#d6bd7f]">{label}</dt>
       <dd className="mt-1 text-slate-200">{value}</dd>
     </div>
   );

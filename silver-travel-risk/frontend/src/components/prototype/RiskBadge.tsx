@@ -15,18 +15,33 @@ const decisionClass: Record<DecisionPosture, string> = {
   "No-Go": "border-red-300/45 bg-red-600/16 text-red-50",
 };
 
+const riskLabel: Record<RiskLevel, string> = {
+  LOW: "低风险",
+  MODERATE: "中低风险",
+  HIGH: "高风险",
+  SEVERE: "严重风险",
+  CRITICAL: "极高风险",
+};
+
+const decisionLabel: Record<DecisionPosture, string> = {
+  Go: "通过",
+  "Conditional Go": "条件通过",
+  Hold: "暂缓",
+  "No-Go": "不通过",
+};
+
 export function RiskBadge({ level }: { level: RiskLevel }) {
   return (
-    <span className={`inline-flex rounded border px-2 py-1 font-mono text-[11px] font-semibold ${riskClass[level]}`}>
-      {level}
+    <span className={`inline-flex rounded border px-2 py-1 text-[11px] font-semibold ${riskClass[level]}`}>
+      {riskLabel[level]}
     </span>
   );
 }
 
 export function DecisionBadge({ decision }: { decision: DecisionPosture }) {
   return (
-    <span className={`inline-flex rounded border px-2 py-1 font-mono text-[11px] font-semibold ${decisionClass[decision]}`}>
-      {decision}
+    <span className={`inline-flex rounded border px-2 py-1 text-[11px] font-semibold ${decisionClass[decision]}`}>
+      {decisionLabel[decision]}
     </span>
   );
 }

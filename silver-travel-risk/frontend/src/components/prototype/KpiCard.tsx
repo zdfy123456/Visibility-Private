@@ -22,10 +22,10 @@ export default function KpiCard({ kpi }: { kpi: PrototypeKpi }) {
 
       <div className="pointer-events-none absolute left-3 right-3 top-[calc(100%-0.75rem)] z-20 hidden rounded-lg border border-slate-600 bg-[#05070b] p-4 text-xs leading-5 text-slate-200 shadow-2xl shadow-black/40 group-hover:block group-focus:block group-focus-within:block">
         <dl className="grid gap-3">
-          <DisclosureRow label="Metric definition" value={kpi.definition} />
-          <DisclosureRow label="Risk meaning" value={kpi.implication} />
-          <DisclosureRow label="Evidence required" value={kpi.evidence} />
-          <DisclosureRow label="Recommended action" value={kpi.action} />
+          <DisclosureRow label="指标定义" value={kpi.definition} />
+          <DisclosureRow label="风险含义" value={kpi.implication} />
+          <DisclosureRow label="所需证据" value={kpi.evidence} />
+          <DisclosureRow label="建议动作" value={kpi.action} />
         </dl>
       </div>
     </article>
@@ -35,7 +35,7 @@ export default function KpiCard({ kpi }: { kpi: PrototypeKpi }) {
 function DisclosureRow({ label, value }: { label: string; value: string }) {
   return (
     <div>
-      <dt className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#d6bd7f]">{label}</dt>
+      <dt className="text-[10px] font-semibold tracking-[0.18em] text-[#d6bd7f]">{label}</dt>
       <dd className="mt-1 text-slate-200">{value}</dd>
     </div>
   );

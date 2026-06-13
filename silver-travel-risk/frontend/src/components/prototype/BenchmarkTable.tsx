@@ -14,23 +14,23 @@ export default function PrototypeBenchmarkTable({ markets }: { markets: Benchmar
     <section className="rounded-lg border border-white/10 bg-[#0b111c]/90 p-4">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p className="font-mono text-xs uppercase tracking-[0.2em] text-[#d6bd7f]">Benchmark Intelligence</p>
-          <h3 className="mt-2 text-xl font-semibold text-white">Country / destination maturity matrix</h3>
+          <p className="text-xs font-semibold tracking-[0.2em] text-[#d6bd7f]">基准对标</p>
+          <h3 className="mt-2 text-xl font-semibold text-white">目的地成熟度矩阵</h3>
         </div>
         <p className="max-w-2xl text-sm leading-6 text-slate-400">
-          Mock benchmark values are scored 0-100. Formal use requires source URL, year, methodology, geography and update frequency.
+          当前对标分值为 0-100 的演示数据。正式使用前必须补充来源链接、年份、统计方法、区域粒度和更新频率。
         </p>
       </div>
       <div className="mt-5 overflow-x-auto">
         <table className="min-w-[1280px] border-collapse text-left text-sm">
           <thead>
             <tr className="border-y border-white/10 bg-white/[0.04] text-xs uppercase tracking-wide text-slate-400">
-              <th className="px-3 py-3">Market</th>
+                <th className="px-3 py-3">市场</th>
               {metricColumns.map((column) => (
                 <th key={column.key} className="px-3 py-3">{column.label}</th>
               ))}
               <th className="px-3 py-3">3-5 年趋势</th>
-              <th className="px-3 py-3">Management interpretation</th>
+              <th className="px-3 py-3">管理解读</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-white/10">
@@ -39,7 +39,7 @@ export default function PrototypeBenchmarkTable({ markets }: { markets: Benchmar
                 <td className="px-3 py-4">
                   <span className="block font-semibold text-white">{market.market}</span>
                   <span className="mt-1 block font-mono text-[10px] uppercase tracking-[0.16em] text-slate-500">
-                    Annual indicator
+                    年度指标
                   </span>
                 </td>
                 {metricColumns.map((column) => (

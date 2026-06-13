@@ -55,8 +55,8 @@ export const DATA_STATUS_META: Record<DataStatus, DataStatusMeta> = {
     className: "border-blue-200 bg-blue-50 text-blue-800",
   },
   placeholder: {
-    label: "Placeholder",
-    shortLabel: "Placeholder",
+    label: "占位内容",
+    shortLabel: "占位",
     description: "占位内容，仅用于展示结构或演示流程，不代表真实客户数据或正式结论。",
     deliveryUse: "不得用于正式评估；正式交付前必须替换为客户授权、脱敏或可追溯来源。",
     className: "border-orange-200 bg-orange-50 text-orange-800",

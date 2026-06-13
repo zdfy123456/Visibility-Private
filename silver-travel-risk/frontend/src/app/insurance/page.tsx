@@ -8,10 +8,10 @@ import { insuranceExposures } from "@/data/silvershield-prototype";
 export default function InsuranceExposurePage() {
   return (
     <PrototypeShell
-      eyebrow="Insurance Exposure"
-      title="Coverage fit, exclusions and retained operator liability"
-      subtitle="An insurance-grade view of policy coverage fit, claim rejection exposure, exclusion mapping, pre-existing condition disclosure, medical evacuation risk and retained operator liability."
-      conclusion="Insurance vulnerability is the most commercially sensitive gap. The route should stay on Hold until exclusion mapping, disclosure evidence and evacuation confirmation are closed."
+      eyebrow="保险协同"
+      title="保障匹配、免责争议与运营方残余责任"
+      subtitle="面向保险合作方呈现保单匹配、拒赔暴露、免责映射、既往症披露、医疗转运和运营方留责。"
+      conclusion="保险保障缺口是当前最敏感的商业风险。免责映射、披露证据和转运确认闭环前，线路应保持暂缓。"
       disclosure={
         <section className="max-w-5xl rounded border border-[#d6bd7f]/25 bg-[#d6bd7f]/10 p-3">
           <div className="flex flex-wrap gap-2">
@@ -21,15 +21,14 @@ export default function InsuranceExposurePage() {
             <ComplianceStatusBadge status="not_for_formal_assessment" />
           </div>
           <p className="mt-2 text-xs leading-6 text-slate-300">
-            Insurance exposure values are illustrative placeholders for demo discussion. They do not constitute underwriting,
-            claims adjustment, actuarial analysis, insurance sales advice or a binding coverage interpretation.
+            当前保险暴露数值为演示占位内容，仅用于方案沟通；不构成核保、理赔、精算、保险销售建议或有约束力的保障解释。
           </p>
         </section>
       }
       rightRail={<DecisionBadge decision="Hold" />}
     >
       <section className="mb-5 rounded-lg border border-[#d6bd7f]/30 bg-[#d6bd7f]/10 p-5">
-        <p className="font-mono text-xs uppercase tracking-[0.2em] text-[#d6bd7f]">Insurance Decision Layer</p>
+        <p className="text-xs font-semibold tracking-[0.2em] text-[#d6bd7f]">保险决策层</p>
         <h3 className="mt-2 text-2xl font-semibold tracking-tight text-white">承保前控制重点</h3>
         <div className="mt-4 grid gap-3 md:grid-cols-3">
           {["条款触发风险", "免责争议风险", "理赔复杂度"].map((item) => (
@@ -39,7 +38,7 @@ export default function InsuranceExposurePage() {
           ))}
         </div>
         <p className="mt-4 text-sm leading-7 text-slate-300">
-          表格和卡片只用于展示保险客户会关注的风险控制字段：投诉风险、核保建议、证据要求与 Control Recommendation。
+          表格和卡片用于展示保险客户会关注的风险控制字段：投诉风险、核保建议、证据要求与控制建议。
         </p>
       </section>
 
@@ -48,23 +47,23 @@ export default function InsuranceExposurePage() {
       <section className="mt-5 rounded-lg border border-white/10 bg-[#0b111c]/90 p-4">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <p className="font-mono text-xs uppercase tracking-[0.2em] text-[#d6bd7f]">Underwriting View</p>
-            <h3 className="mt-2 text-xl font-semibold text-white">Exposure by claim pathway</h3>
+            <p className="text-xs font-semibold tracking-[0.2em] text-[#d6bd7f]">承保视角</p>
+            <h3 className="mt-2 text-xl font-semibold text-white">按理赔路径拆解风险暴露</h3>
           </div>
           <p className="max-w-2xl text-sm leading-6 text-slate-400">
-            Current data is illustrative. Formal use requires real policy wording, authorized anonymized claim cases and insurance compliance review.
+            当前数据为演示口径。正式使用需要真实保单条款、授权脱敏理赔案例和保险合规复核。
           </p>
         </div>
         <div className="mt-5 overflow-x-auto">
           <table className="min-w-[1280px] border-collapse text-left text-sm">
             <thead>
               <tr className="border-y border-white/10 bg-white/[0.04] text-xs uppercase tracking-wide text-slate-400">
-                <th className="px-3 py-3">Risk item</th>
-                <th className="px-3 py-3">Claim Trigger</th>
-                <th className="px-3 py-3">Exclusion Risk</th>
-                <th className="px-3 py-3">Evidence Required</th>
-                <th className="px-3 py-3">Residual Liability</th>
-                <th className="px-3 py-3">Recommended Control</th>
+                <th className="px-3 py-3">风险项</th>
+                <th className="px-3 py-3">触发场景</th>
+                <th className="px-3 py-3">免责风险</th>
+                <th className="px-3 py-3">证据要求</th>
+                <th className="px-3 py-3">残余责任</th>
+                <th className="px-3 py-3">建议控制</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-white/10">

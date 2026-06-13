@@ -7,11 +7,11 @@ export default function InsuranceMatrix({ exposures }: { exposures: InsuranceExp
     <section className="rounded-lg border border-white/10 bg-[#0b111c]/90 p-4">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p className="font-mono text-xs uppercase tracking-[0.2em] text-[#d6bd7f]">Insurance Exposure</p>
-          <h3 className="mt-2 text-xl font-semibold text-white">Insurance Exposure Matrix</h3>
+          <p className="text-xs font-semibold tracking-[0.2em] text-[#d6bd7f]">保险协同</p>
+          <h3 className="mt-2 text-xl font-semibold text-white">保障缺口与留责矩阵</h3>
         </div>
         <p className="max-w-2xl text-sm leading-6 text-slate-400">
-          Hover or focus each item to inspect claim trigger, exclusion risk, evidence and residual operator liability.
+          聚焦保障触发、免责争议、理赔证据和机构残余责任，便于保险合作方快速判断协同重点。
         </p>
       </div>
       <div className="mt-5 grid gap-3 lg:grid-cols-2 xl:grid-cols-3">
@@ -32,18 +32,18 @@ export default function InsuranceMatrix({ exposures }: { exposures: InsuranceExp
               <RiskBadge level={exposure.level} />
             </div>
             <dl className="mt-5 grid gap-3 text-xs leading-5 text-slate-300">
-              <Field label="Claim Trigger" value={exposure.claimTrigger} />
-              <Field label="Exclusion Risk" value={exposure.exclusionRisk} />
-              <Field label="Evidence Required" value={exposure.evidenceRequired} />
+              <Field label="触发场景" value={exposure.claimTrigger} />
+              <Field label="免责风险" value={exposure.exclusionRisk} />
+              <Field label="证据要求" value={exposure.evidenceRequired} />
             </dl>
             <div className="mt-4 rounded border border-[#d6bd7f]/20 bg-[#d6bd7f]/10 px-3 py-3 text-xs leading-5 text-amber-50">
-              <Field label="Control Recommendation" value={exposure.recommendedControl} />
+              <Field label="控制建议" value={exposure.recommendedControl} />
             </div>
             <div className="pointer-events-none absolute left-3 right-3 top-[calc(100%-0.5rem)] z-20 hidden rounded-lg border border-slate-600 bg-[#05070b] p-4 text-xs leading-5 text-slate-200 shadow-2xl shadow-black/40 group-hover:block group-focus:block">
-              <Field label="Case explanation" value={exposure.example} />
+              <Field label="案例说明" value={exposure.example} />
               <div className="mt-3 grid gap-3">
-                <Field label="Residual Liability" value={exposure.residualLiability} />
-                <Field label="Recommended Control" value={exposure.recommendedControl} />
+                <Field label="残余责任" value={exposure.residualLiability} />
+                <Field label="建议动作" value={exposure.recommendedControl} />
               </div>
             </div>
           </article>
@@ -56,7 +56,7 @@ export default function InsuranceMatrix({ exposures }: { exposures: InsuranceExp
 function Field({ label, value }: { label: string; value: string }) {
   return (
     <div>
-      <dt className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#d6bd7f]">{label}</dt>
+      <dt className="text-[10px] font-semibold tracking-[0.18em] text-[#d6bd7f]">{label}</dt>
       <dd className="mt-1 text-slate-200">{value}</dd>
     </div>
   );
