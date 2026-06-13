@@ -1,17 +1,111 @@
-"use client";
+import Link from "next/link";
+import { AlertTriangle, CheckCircle2, ShieldQuestion } from "lucide-react";
+import AuthGate from "@/components/AuthGate";
+import DataStatusBadge from "@/components/common/DataStatusBadge";
+import { CoreMetricCard, CorePanel, CoreShell, CoreWorkflow } from "@/components/core/CoreLayer";
+import { Button } from "@/components/ui/button";
 
-import { ShieldQuestion } from "lucide-react";
-import { EmptyState } from "@/components/EmptyState";
+const steps = [
+  { title: "基础校验", description: "字段、日期、目的地和客群约束已识别。", status: "done" as const },
+  { title: "规则裁判", description: "Kill Rules 与五维评分正在生成。", status: "running" as const },
+  { title: "人工复核", description: "高风险项、责任边界和保障缺口需复核。", status: "todo" as const },
+  { title: "报告生成", description: "复核通过后进入导出流程。", status: "todo" as const },
+];
+
+const dimensions = [
+  ["体力风险", "76", "日均步行、连续换乘、休息窗口不足"],
+  ["医疗风险", "82", "既往症披露、急救半径、药品可获得性"],
+  ["尊严风险", "58", "无障碍体验、隐私照护、候车安排"],
+  ["责任风险", "71", "免责边界、供应商责任、证据留存"],
+  ["体验风险", "64", "节奏压缩、等待时长、投诉触发点"],
+];
+
+const queue = [
+  ["新加坡康养考察 5 日", "评估中", "责任风险待复核", "进入评估详情"],
+  ["海南冬季旅居 14 日", "可生成报告", "五维评分已确认", "生成报告"],
+  ["日本关西 7 日银发团", "待补材料", "客户授权与保险附件缺失", "返回上传"],
+];
 
 export default function AssessIndexPage() {
   return (
-    <div className="mx-auto max-w-3xl">
-      <EmptyState
-        icon={<ShieldQuestion className="h-8 w-8 text-muted-foreground" />}
-        title="请选择要评估的行程"
-        description="评估结果需要绑定具体行程。请先上传行程并完成风险评估，再查看评估详情。"
-        action={{ label: "返回上传", onClick: () => (window.location.href = "/") }}
-      />
-    </div>
+    <AuthGate>
+      <CoreShell
+        title="风险评估流程"
+        description="围绕行程数据、规则裁判、风险分级、保障缺口和政策复核形成可追踪的评估任务流。"
+        badges={
+          <>
+            <DataStatusBadge status="real_assessment" size="md" />
+            <DataStatusBadge status="internal_reference" size="md" />
+            <DataStatusBadge status="legal_review_required" size="md" />
+          </>
+        }
+        actions={
+          <>
+            <Button asChild>
+              <Link href="/upload">补充数据</Link>
+            </Button>
+            <Button asChild variant="outline">
+              <Link href="/assess/demo">查看演示评估</Link>
+            </Button>
+          </>
+        }
+      >
+        <CorePanel title="评估工作流" description="真实评估页只展示可执行状态与复核动作。">
+          <CoreWorkflow steps={steps} />
+        </CorePanel>
+
+        <div className="grid gap-4 md:grid-cols-4">
+          <CoreMetricCard label="待评估" value="7" helper="已通过上传校验，等待规则裁判" tone="blue" />
+          <CoreMetricCard label="需人工复核" value="4" helper="涉及医疗、责任和保险条款解释" tone="orange" />
+          <CoreMetricCard label="不可售片段" value="2" helper="触发高强度活动与保障缺口规则" tone="red" />
+          <CoreMetricCard label="已完成" value="18" helper="本周已生成可交付评估结论" tone="green" />
+        </div>
+
+        <div className="grid gap-4 xl:grid-cols-[0.95fr_1.05fr]">
+          <CorePanel title="五维评分预览" description="分数为示例任务的当前评估状态，正式结论以报告复核后版本为准。">
+            <div className="space-y-3">
+              {dimensions.map(([name, score, reason]) => (
+                <div key={name} className="rounded-lg border border-slate-200 bg-slate-50 p-4">
+                  <div className="flex items-center justify-between gap-4">
+                    <span className="font-medium text-slate-950">{name}</span>
+                    <span className="rounded-md bg-slate-950 px-2 py-1 text-sm font-semibold text-white">
+                      {score}/100
+                    </span>
+                  </div>
+                  <div className="mt-3 h-2 rounded-full bg-slate-200">
+                    <div className="h-2 rounded-full bg-blue-700" style={{ width: `${score}%` }} />
+                  </div>
+                  <p className="mt-2 text-xs leading-5 text-slate-600">{reason}</p>
+                </div>
+              ))}
+            </div>
+          </CorePanel>
+
+          <CorePanel title="评估队列" description="不同状态对应不同下一步动作，不混入展示层叙事。">
+            <div className="space-y-3">
+              {queue.map(([trip, status, note, action]) => (
+                <article key={trip} className="rounded-lg border border-slate-200 bg-white p-4">
+                  <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                    <div>
+                      <p className="font-medium text-slate-950">{trip}</p>
+                      <p className="mt-1 text-sm text-slate-600">{note}</p>
+                    </div>
+                    <span className="inline-flex w-fit items-center gap-1 rounded-md border border-slate-200 bg-slate-50 px-2 py-1 text-xs text-slate-700">
+                      {status === "可生成报告" ? <CheckCircle2 className="h-3 w-3" /> : status === "待补材料" ? <AlertTriangle className="h-3 w-3" /> : <ShieldQuestion className="h-3 w-3" />}
+                      {status}
+                    </span>
+                  </div>
+                  <Button asChild variant="outline" size="sm" className="mt-4">
+                    <Link href={action === "返回上传" ? "/upload" : action === "生成报告" ? "/report" : "/assess/demo"}>
+                      {action}
+                    </Link>
+                  </Button>
+                </article>
+              ))}
+            </div>
+          </CorePanel>
+        </div>
+      </CoreShell>
+    </AuthGate>
   );
 }

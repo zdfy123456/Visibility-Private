@@ -35,7 +35,7 @@ describe("ReportView", () => {
     render(<ReportView itineraryId="test-itinerary-001" />);
 
     await waitFor(() => {
-      expect(screen.getByText("Executive Summary")).toBeInTheDocument();
+      expect(screen.getByText("执行摘要")).toBeInTheDocument();
       expect(screen.getByText("关键风险指标监测")).toBeInTheDocument();
     });
   });
@@ -90,7 +90,7 @@ describe("ReportView", () => {
 
     await waitFor(() => {
       expect(screen.getByText("情景分析")).toBeInTheDocument();
-      expect(screen.getByText("目的地 Benchmark（成熟度对标）")).toBeInTheDocument();
+      expect(screen.getByText("目的地基准对标（成熟度对标）")).toBeInTheDocument();
     });
   });
 

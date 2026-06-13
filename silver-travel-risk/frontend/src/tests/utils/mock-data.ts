@@ -172,12 +172,12 @@ export const mockReport: ReportData = {
   total_days: 5,
   worst_case_warnings: [{ day: 2, description: "海拔 3200m 过夜，高原反应风险", severity: "high" }],
   unsellable_segments: [],
-  report_title: "SILVERSHIELD™ Senior Travel Risk Intelligence System",
-  framework_name: "Silver Mobility Risk Intelligence & Governance Framework",
+  report_title: "银发护航风险评估报告",
+  framework_name: "银发出行风险智能评估框架",
   executive_summary: {
-    headline: "SRI 72.5 (Critical) with 高风险 operating disposition",
+    headline: "SRI™ 72.5，当前处于高风险处置状态",
     board_statement: "该线路应按治理对象而非普通旅游产品进行审批。",
-    top_exposures: ["Mobility Risk", "Cardiovascular Risk", "Emergency Response Risk"],
+    top_exposures: ["行动能力风险", "心血管风险", "应急响应风险"],
     recommendation: "减少步行时间至 3 小时以内",
   },
   strategic_context: {

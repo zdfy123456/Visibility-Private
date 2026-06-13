@@ -1,6 +1,6 @@
 "use client";
 
-import { FileDown } from "lucide-react";
+import { FileDown, Languages } from "lucide-react";
 import { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -91,10 +91,10 @@ export default function ReportView({ itineraryId }: Props) {
           <div className="space-y-4">
             <div>
               <p className="text-xs uppercase tracking-[0.28em] text-sky-300">
-                {report.framework_name || "Silver Mobility Risk Intelligence & Governance Framework"}
+                {report.framework_name || "银发出行风险智能评估框架"}
               </p>
               <h1 className="mt-3 max-w-4xl text-3xl font-semibold leading-tight md:text-5xl">
-                {report.report_title || "SILVERSHIELD™ Senior Travel Risk Intelligence System"}
+                {report.report_title || "银发护航风险评估报告"}
               </h1>
             </div>
             <div>
@@ -110,7 +110,7 @@ export default function ReportView({ itineraryId }: Props) {
             {report.executive_summary && (
               <div className="max-w-3xl space-y-2 rounded-2xl border border-slate-700/80 bg-slate-900/45 p-5">
                 <h2 className="text-sm font-semibold uppercase tracking-[0.2em] text-slate-400">
-                  Executive Summary
+                  执行摘要
                 </h2>
                 <p className="text-xl font-semibold text-white">{report.executive_summary.headline}</p>
                 <p className="text-sm leading-6 text-slate-300">
@@ -124,7 +124,20 @@ export default function ReportView({ itineraryId }: Props) {
               <DataStatusBadge status="legal_review_required" size="md" />
             </div>
           </div>
-          <div className="flex flex-col gap-3 lg:items-end">
+            <div className="flex flex-col gap-3 lg:items-end">
+            <div className="grid w-full gap-2 sm:grid-cols-3 lg:w-[520px]">
+              {["中文报告", "英文报告", "中英双语报告"].map((label) => (
+                <div key={label} className="rounded-xl border border-slate-700/80 bg-slate-950/35 p-3">
+                  <div className="flex items-center gap-2 text-xs font-semibold text-slate-200">
+                    <Languages className="h-3.5 w-3.5 text-sky-300" aria-hidden="true" />
+                    {label}
+                  </div>
+                  <p className="mt-2 text-[11px] leading-4 text-slate-400">
+                    仅影响导出交付物，网页界面保持中文。
+                  </p>
+                </div>
+              ))}
+            </div>
             <div className="flex flex-wrap items-center gap-3">
               <RiskBadge level={report.risk_level} score={report.overall_score} />
               <Button
@@ -152,12 +165,12 @@ export default function ReportView({ itineraryId }: Props) {
               <MetricCard label="综合风险分" value={`${report.overall_score}/100`} />
               <MetricCard
                 label={`SRI™ ${sriModelConfig.modelVersion}`}
-                value={report.sri ? `${report.sri.score}` : "N/A"}
+                value={report.sri ? `${report.sri.score}` : "暂无"}
                 accent="text-sky-300"
               />
               <MetricCard
                 label="相对分位"
-                value={report.sri ? `${report.sri.percentile}%` : "N/A"}
+                value={report.sri ? `${report.sri.percentile}%` : "暂无"}
                 accent="text-emerald-300"
               />
             </div>
@@ -185,12 +198,12 @@ export default function ReportView({ itineraryId }: Props) {
                 <table className="w-full min-w-[720px] text-sm">
                   <thead className="text-left text-xs uppercase tracking-[0.18em] text-slate-500">
                     <tr>
-                      <th className="pb-3">Risk</th>
+                      <th className="pb-3">风险项</th>
                       <th className="pb-3">P</th>
                       <th className="pb-3">I</th>
                       <th className="pb-3">V</th>
-                      <th className="pb-3">Control</th>
-                      <th className="pb-3">Residual</th>
+                      <th className="pb-3">控制效果</th>
+                      <th className="pb-3">剩余风险</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -229,7 +242,7 @@ export default function ReportView({ itineraryId }: Props) {
                     <p className={`mt-3 text-2xl font-semibold ${statusClass(item.status)}`}>
                       {item.current}
                     </p>
-                    <p className="mt-2 text-xs text-slate-500">Threshold: {item.threshold}</p>
+                    <p className="mt-2 text-xs text-slate-500">阈值：{item.threshold}</p>
                     <p className="mt-3 text-sm leading-6 text-slate-600">{item.rationale}</p>
                   </div>
                 ))}
@@ -252,7 +265,7 @@ export default function ReportView({ itineraryId }: Props) {
                     <p className="mt-3 text-sm leading-6 text-slate-600">{item.narrative}</p>
                     <p className="mt-4 text-sm font-medium text-slate-900">{item.impact}</p>
                     <p className="mt-2 text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">
-                      Residual: {item.residual_risk}
+                      剩余风险：{item.residual_risk}
                     </p>
                   </div>
                 ))}
@@ -373,7 +386,7 @@ export default function ReportView({ itineraryId }: Props) {
                   <DataStatusBadge status="legal_review_required" />
                 </div>
                 <p className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs leading-5 text-amber-900">
-                  保险模块当前为 placeholder/internal reference 展示。正式交付前需接入真实保单文本 PDF/Word，
+                  保险模块当前为占位内容/内部参考展示。正式交付前需接入真实保单文本 PDF/Word，
                   脱敏案例需客户或保险方授权，并完成保险合规复核；不构成核保、理赔、精算或保险销售建议。
                 </p>
                 <p className="text-sm leading-6 text-slate-600">
@@ -389,7 +402,7 @@ export default function ReportView({ itineraryId }: Props) {
                     </div>
                     <p className="mt-2 text-sm leading-6 text-slate-600">{item.description}</p>
                     <p className="mt-3 text-xs text-slate-500">
-                      Underwriting note: {item.underwriting_note}
+                      核保提示：{item.underwriting_note}
                     </p>
                   </div>
                 ))}
@@ -400,7 +413,7 @@ export default function ReportView({ itineraryId }: Props) {
           {report.benchmarking && report.benchmarking.markets.length > 0 && (
             <Card className="border-slate-200/80">
               <CardHeader>
-                <CardTitle className="text-lg">目的地 Benchmark（成熟度对标）</CardTitle>
+                <CardTitle className="text-lg">目的地基准对标（成熟度对标）</CardTitle>
               </CardHeader>
               <CardContent className="space-y-4 overflow-x-auto">
                 <div className="flex flex-wrap gap-2">
@@ -409,7 +422,7 @@ export default function ReportView({ itineraryId }: Props) {
                   <DataStatusBadge status="legal_review_required" />
                 </div>
                 <p className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs leading-5 text-amber-900">
-                  Benchmark 当前为 mock/internal reference，不是权威年度指标或官方排名。
+                  基准对标当前为示例数据/内部参考，不是权威年度指标或官方排名。
                   正式交付前需接入可追溯年度指标库，并补齐 sourceName、sourceUrl、sourceYear、
                   metricDefinition、updateFrequency 和 dataStatus。
                 </p>
@@ -417,10 +430,10 @@ export default function ReportView({ itineraryId }: Props) {
                 <table className="w-full min-w-[520px] text-sm">
                   <thead className="text-left text-xs uppercase tracking-[0.18em] text-slate-500">
                     <tr>
-                      <th className="pb-3">Market</th>
-                      <th className="pb-3">Healthcare</th>
-                      <th className="pb-3">Mobility</th>
-                      <th className="pb-3">Emergency</th>
+                      <th className="pb-3">市场</th>
+                      <th className="pb-3">医疗可达性</th>
+                      <th className="pb-3">适老出行成熟度</th>
+                      <th className="pb-3">应急响应成熟度</th>
                     </tr>
                   </thead>
                   <tbody>

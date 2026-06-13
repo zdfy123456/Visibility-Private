@@ -1311,3 +1311,4 @@
 | 14:08 | Phase 4 传播层定向验收与截图归档 | `frontend/scripts/phase4-growth-verify.mjs`, `delivery/screenshots/phase4-growth-layer`, `delivery/phase4-growth-layer-acceptance.md`, `.wolf/*` | 7 个传播层路由 1440/1920 截图共 14 张；CTA、中文化、边界声明、无横向溢出和预约静态提交反馈通过；`npm run lint`、`npm run build` 通过 | ~2800 |
 | 14:34 | Phase 4 提交前整理与最终验证 | `frontend/scripts/phase4-growth-verify.mjs`, `delivery/screenshots/phase4-growth-layer`, `.wolf/*` | 重新跑 `npm run lint`、`npm run build`、3100 生产预览和 Phase 4 定向验证均通过；梳理应提交/排除范围和人工走查清单 | ~2200 |
 | 14:47 | Phase 4 接受标记与后续提交拆分策略 | git tag, `.wolf/cerebrum.md` | 创建本地 tag `phase4-growth-layer-accepted` 指向 `76f4c20`；记录后续 Phase 1/2/3 应拆为 showcase 与 core 两个提交 | ~700 |
+| 15:08 | Phase 3 核心层产品化提交 B 整理 | core routes, `components/core`, `ReportView`, ReportView tests | 按用户要求仅整理核心层工作台、上传、评估、报告、demo 路由、核心组件和 ReportView 中文断言；排除 AuthGate、e2e、日志、旧截图和传播/展示层 | ~1300 |
