@@ -2,8 +2,14 @@ import Link from "next/link";
 import { Download, FileCheck2, Languages } from "lucide-react";
 import AuthGate from "@/components/AuthGate";
 import DataStatusBadge from "@/components/common/DataStatusBadge";
+import DomesticRouteAssessmentButton from "@/components/domestic-routes/DomesticRouteAssessmentButton";
 import { CoreMetricCard, CorePanel, CoreShell, CoreWorkflow } from "@/components/core/CoreLayer";
 import { Button } from "@/components/ui/button";
+import {
+  domesticRouteBoundaryDisclaimer,
+  domesticRouteScenarioCount,
+  domesticRouteTestScenarios,
+} from "@/data/domestic-route-test-scenarios";
 
 const steps = [
   { title: "选择评估结果", description: "确认行程、版本和复核记录。", status: "done" as const },
@@ -18,11 +24,14 @@ const languageCards = [
   ["中英双语报告", "适用于跨境保险、投资沟通或多方会议材料。"],
 ];
 
-const reports = [
-  ["海南冬季旅居 14 日", "已复核", "中文报告", "可导出"],
-  ["新加坡康养考察 5 日", "待法务复核", "中文报告", "暂缓导出"],
-  ["日本关西 7 日银发团", "待客户授权", "中英双语报告", "待补材料"],
-];
+const reports = domesticRouteTestScenarios.map((route, index) => ({
+  id: route.id,
+  trip: route.name,
+  route,
+  review: `${route.boundaryLabel} / ${route.referenceLabel}`,
+  language: route.reportLanguageOptions[index % route.reportLanguageOptions.length],
+  status: "样本可预览",
+}));
 
 export default function ReportPage() {
   return (
@@ -52,7 +61,7 @@ export default function ReportPage() {
         }
       >
         <div className="grid gap-4 md:grid-cols-4">
-          <CoreMetricCard label="可导出报告" value="5" helper="已完成复核并记录边界声明" tone="green" />
+          <CoreMetricCard label="路线样本报告" value={`${domesticRouteScenarioCount}`} helper="已记录演示样本和内部参考边界" tone="green" />
           <CoreMetricCard label="待复核报告" value="4" helper="涉及保险、政策或责任解释" tone="orange" />
           <CoreMetricCard label="导出格式" value="PDF / HTML" helper="真实文件生成仍由既有接口处理" tone="blue" />
           <CoreMetricCard label="交付对象" value="3 类" helper="客户、政府沟通、保险合作方" tone="slate" />
@@ -82,6 +91,7 @@ export default function ReportPage() {
             <table className="w-full min-w-[760px] text-sm">
               <thead className="border-b border-slate-200 text-left text-xs text-slate-500">
                 <tr>
+                  <th className="py-3 font-medium">编号</th>
                   <th className="py-3 font-medium">行程</th>
                   <th className="py-3 font-medium">复核状态</th>
                   <th className="py-3 font-medium">拟导出版本</th>
@@ -90,12 +100,13 @@ export default function ReportPage() {
                 </tr>
               </thead>
               <tbody>
-                {reports.map(([trip, review, language, status]) => (
-                  <tr key={trip} className="border-b border-slate-100">
-                    <td className="py-3 font-medium text-slate-950">{trip}</td>
-                    <td className="py-3 text-slate-700">{review}</td>
-                    <td className="py-3 text-slate-700">{language}</td>
-                    <td className="py-3 text-slate-600">{status}</td>
+                {reports.map((report) => (
+                  <tr key={report.id} className="border-b border-slate-100">
+                    <td className="py-3 font-mono text-xs text-slate-500">{report.id}</td>
+                    <td className="py-3 font-medium text-slate-950">{report.trip}</td>
+                    <td className="py-3 text-slate-700">{report.review}</td>
+                    <td className="py-3 text-slate-700">{report.language}</td>
+                    <td className="py-3 text-slate-600">{report.status}</td>
                     <td className="py-3">
                       <Button asChild variant="outline" size="sm">
                         <Link href="/report/demo">
@@ -103,12 +114,16 @@ export default function ReportPage() {
                           进入导出
                         </Link>
                       </Button>
+                      <div className="mt-2">
+                        <DomesticRouteAssessmentButton route={report.route} variant="outline" />
+                      </div>
                     </td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
+          <p className="mt-3 text-xs leading-5 text-slate-500">{domesticRouteBoundaryDisclaimer}</p>
         </CorePanel>
       </CoreShell>
     </AuthGate>

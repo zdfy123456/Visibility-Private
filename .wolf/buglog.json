@@ -2864,5 +2864,53 @@
         "related_bugs": ["bug-159"],
         "occurrences": 1,
         "last_seen": "2026-06-13T14:34:00+08:00"
+    },
+    {
+        "id": "bug-164",
+        "timestamp": "2026-06-13T19:29:00+08:00",
+        "error_message": "Final cleanup initially deleted tracked AI authority screenshot PNGs under silver-travel-risk/delivery/screenshots/task-b-ai-authority while removing old screenshot artifacts.",
+        "file": "silver-travel-risk/delivery/screenshots/task-b-ai-authority",
+        "root_cause": "The cleanup target used the whole task-b-ai-authority directory, but that directory contained tracked PNG screenshots as well as temporary log files.",
+        "fix": "Restored the tracked directory with git restore and kept only log/untracked screenshot cleanup. Future cleanup must list tracked status before recursive directory deletion.",
+        "tags": ["cleanup", "screenshots", "git-restore", "tracked-files"],
+        "related_bugs": [],
+        "occurrences": 1,
+        "last_seen": "2026-06-13T19:29:00+08:00"
+    },
+    {
+        "id": "bug-165",
+        "timestamp": "2026-06-13T20:39:00+08:00",
+        "error_message": "RTK-wrapped PowerShell anatomy lookup failed after outer double quotes stripped $_ and $lines variables, producing parser errors such as 'An expression was expected after '('' and 'Missing type name after '[''.",
+        "file": "local verification commands",
+        "root_cause": "PowerShell variables inside a double-quoted command were expanded before reaching the intended script body.",
+        "fix": "Reran anatomy lookups with single-quoted outer PowerShell commands and doubled inner single quotes for literal paths.",
+        "tags": ["powershell", "rtk", "quoting", "openwolf"],
+        "related_bugs": ["bug-163"],
+        "occurrences": 1,
+        "last_seen": "2026-06-13T20:39:00+08:00"
+    },
+    {
+        "id": "bug-166",
+        "timestamp": "2026-06-13T20:48:00+08:00",
+        "error_message": "docker compose up -d postgres redis backend failed with 'failed to set up container networking: network ... not found' while starting backend.",
+        "file": "silver-travel-risk/docker-compose.yml",
+        "root_cause": "The existing backend container referenced a stale Docker network after prior compose runs.",
+        "fix": "Kept Postgres/Redis running and recreated only the backend container with docker compose up -d --force-recreate backend.",
+        "tags": ["docker", "compose", "backend", "stale-network"],
+        "related_bugs": ["bug-159"],
+        "occurrences": 1,
+        "last_seen": "2026-06-13T20:48:00+08:00"
+    },
+    {
+        "id": "bug-167",
+        "timestamp": "2026-06-13T21:38:00+08:00",
+        "error_message": "After running next build, the existing Next dev server on localhost:3001 served 404 for _next/static/css/app/layout.css, main-app.js, and app-pages-internals.js, leaving /assess with an empty main content area.",
+        "file": "silver-travel-risk/frontend/.next",
+        "root_cause": "The production build rewrote .next artifacts while the older dev server process was still serving stale asset references.",
+        "fix": "Stopped the silver-travel-risk next dev parent/server processes for port 3001 and restarted npm run dev -p 3001 with NEXT_PUBLIC_API_URL=http://localhost:8000/api.",
+        "tags": ["nextjs", "dev-server", "static-assets", "verification"],
+        "related_bugs": ["bug-163"],
+        "occurrences": 1,
+        "last_seen": "2026-06-13T21:38:00+08:00"
     }
 ]

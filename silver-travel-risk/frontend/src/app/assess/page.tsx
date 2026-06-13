@@ -2,8 +2,16 @@ import Link from "next/link";
 import { AlertTriangle, CheckCircle2, ShieldQuestion } from "lucide-react";
 import AuthGate from "@/components/AuthGate";
 import DataStatusBadge from "@/components/common/DataStatusBadge";
+import DomesticRouteAssessmentButton from "@/components/domestic-routes/DomesticRouteAssessmentButton";
 import { CoreMetricCard, CorePanel, CoreShell, CoreWorkflow } from "@/components/core/CoreLayer";
 import { Button } from "@/components/ui/button";
+import {
+  domesticRouteBoundaryDisclaimer,
+  domesticRouteRiskDimensionLabels,
+  domesticRouteRiskLevelScore,
+  domesticRouteScenarioCount,
+  domesticRouteTestScenarios,
+} from "@/data/domestic-route-test-scenarios";
 
 const steps = [
   { title: "基础校验", description: "字段、日期、目的地和客群约束已识别。", status: "done" as const },
@@ -55,11 +63,61 @@ export default function AssessIndexPage() {
         </CorePanel>
 
         <div className="grid gap-4 md:grid-cols-4">
-          <CoreMetricCard label="待评估" value="7" helper="已通过上传校验，等待规则裁判" tone="blue" />
+          <CoreMetricCard label="实测样本" value={`${domesticRouteScenarioCount}`} helper="已通过演示边界标记，等待规则裁判" tone="blue" />
           <CoreMetricCard label="需人工复核" value="4" helper="涉及医疗、责任和保险条款解释" tone="orange" />
           <CoreMetricCard label="不可售片段" value="2" helper="触发高强度活动与保障缺口规则" tone="red" />
           <CoreMetricCard label="已完成" value="18" helper="本周已生成可交付评估结论" tone="green" />
         </div>
+
+        <CorePanel
+          title="8 条国内路线评估样本"
+          description="以下路线仅用于验证体力、医疗、尊严、责任、体验五维风险呈现，不进入真实客户评估链路。"
+        >
+          <div className="grid gap-3 xl:grid-cols-2">
+            {domesticRouteTestScenarios.map((route) => (
+              <article key={route.id} className="rounded-lg border border-slate-200 bg-white p-4">
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                  <div>
+                    <p className="font-mono text-xs font-semibold text-blue-700">{route.id}</p>
+                    <h2 className="mt-1 text-base font-semibold text-slate-950">{route.name}</h2>
+                    <p className="mt-1 text-sm text-slate-600">
+                      {route.audience} / {route.travelers} 人 / {route.days} 天
+                    </p>
+                  </div>
+                  <span className="inline-flex w-fit rounded-md border border-blue-200 bg-blue-50 px-2 py-1 text-xs text-blue-800">
+                    {route.boundaryLabel} / {route.referenceLabel}
+                  </span>
+                </div>
+                <div className="mt-4 grid gap-2 sm:grid-cols-5">
+                  {Object.entries(route.expectedRisk).map(([dimension, level]) => (
+                    <div key={dimension} className="rounded-md border border-slate-200 bg-slate-50 p-2">
+                      <p className="text-[11px] text-slate-500">
+                        {domesticRouteRiskDimensionLabels[dimension as keyof typeof domesticRouteRiskDimensionLabels]}
+                      </p>
+                      <p className="mt-1 text-sm font-semibold text-slate-950">{level}</p>
+                      <div className="mt-2 h-1.5 rounded-full bg-slate-200">
+                        <div
+                          className="h-1.5 rounded-full bg-blue-700"
+                          style={{ width: `${domesticRouteRiskLevelScore[level]}%` }}
+                        />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+                <p className="mt-3 text-xs leading-5 text-slate-500">
+                  测试重点：{route.testFocus.slice(0, 4).join("、")}
+                </p>
+                <div className="mt-4 flex flex-wrap gap-2">
+                  <Button asChild variant="outline" size="sm">
+                    <Link href="/five-dimension-dashboard">查看风险</Link>
+                  </Button>
+                  <DomesticRouteAssessmentButton route={route} />
+                </div>
+              </article>
+            ))}
+          </div>
+          <p className="mt-3 text-xs leading-5 text-slate-500">{domesticRouteBoundaryDisclaimer}</p>
+        </CorePanel>
 
         <div className="grid gap-4 xl:grid-cols-[0.95fr_1.05fr]">
           <CorePanel title="五维评分预览" description="分数为示例任务的当前评估状态，正式结论以报告复核后版本为准。">

@@ -114,6 +114,11 @@
 - `PACKAGE_MANIFEST.md` — 最终交付包 Manifest：目录结构、文件用途、必须/禁止交付内容、截图/文档清单、已知限制和验收方式 (~1700 tok)
 - `silvershield-desktop-screenshot-acceptance-checklist-2026-06-06.md` — SILVERSHIELD 1920/1440 桌面端截图验收清单：10 个路由截图路径、页面结论、P0/P1/P2 问题、剩余风险和下一步建议。 (~1700 tok)
 
+## delivery/route-tests/
+
+- `README.md` — 国内热门路线实测样本包入口，记录 v0.1 数据边界、文件清单、页面接入和未扩展展示层页面。 (~500 tok)
+- `domestic-hot-routes-v0.1.md` — 8 条国内热门路线样本清单、五维风险预期、页面接入结果、未扩展页面和验收标准。 (~1100 tok)
+
 ## delivery/screenshots/
 
 - `01-home-desktop.png` — P2 production start 首页桌面截图 (~binary)
@@ -1277,6 +1282,10 @@
 - `TextInputPanel.tsx` — TextInputPanel (~988 tok)
 - `WordUploadPanel.tsx` — formatSize (~1878 tok)
 
+## silver-travel-risk/frontend/src/components/domestic-routes/
+
+- `DomesticRouteAssessmentButton.tsx` — 国内热门路线一键真实评估按钮：将静态路线样本转文本、调用现有 uploadAndAssess、显示生成状态并跳转 `/report/{itinerary_id}`。 (~1100 tok)
+
 ## silver-travel-risk/frontend/src/components/common/
 
 - `ComplianceStatusBadge.tsx` — 统一合规/法务/保险复核状态徽标，消费 `COMPLIANCE_STATUS_META`. (~180 tok)
@@ -1322,6 +1331,7 @@
 
 - `benchmark-history.json` — Phase 5 Benchmark 2021-2025 多国多指标历史矩阵 fixture，包含 6 国趋势解读和保险/医疗转运/监管等对比指标。 (~1600 tok)
 - `benchmark-markets.json` — Phase 1 cross-market senior-travel readiness benchmark fixture used by frontend benchmark model utilities. (~220 tok)
+- `domestic-route-test-scenarios.ts` — 国内热门路线实测样本 v0.1，集中定义 R01-R08、五维风险、测试重点、边界声明和报告语言选项。 (~3000 tok)
 - `insurance-exposures.json` — Phase 1 insurance and liability exposure fixture used by frontend insurance model utilities. (~260 tok)
 - `pilot-trip-samples.ts` — ¥280,000 试点样本 placeholder/schema 配置，包含 sample/source/verification/data status 和建议控制项. (~900 tok)
 - `sri-baselines.json` — Phase 1 SRI baseline segments and heatmap bands used by frontend SRI model utilities. (~420 tok)
@@ -1336,6 +1346,7 @@
 - `api.ts` — API client：上传、线路、评估、报告、PDF 导出和 Dashboard summary. (~2300 tok)
 - `artifact-storage.ts` — 前端服务端报告 artifact storage provider + metadata repository；支持 local、S3、MinIO 配置，默认 local 写对象、`.metadata.json` 和 JSON index，可替换为真实对象存储. (~2200 tok)
 - `benchmark.ts` — Phase 1 pure benchmark model builder: imports benchmark JSON and returns fresh `Benchmarking` structures with computed readiness averages. (~700 tok)
+- `domestic-route-to-itinerary-text.ts` — 国内路线样本转真实评估输入 helper，生成可上传行程文本、默认年龄段和演示健康风险标签。 (~850 tok)
 - `insurance.ts` — Phase 1 pure insurance-liability model builder: imports exposure JSON and derives deterministic severity from typed route risk inputs. (~850 tok)
 - `report-auth-context.ts` — Next report export 用户上下文解析 helper；优先验证 HS256 Bearer JWT，缺少密钥/token 时降级为 header-fallback/development/anonymous 并标记 source. (~800 tok)
 - `sri.ts` — Phase 1 pure SRI model builder: imports baseline JSON and returns stable `SRIProfile` heatmap, baseline and agency comparison structures. (~2600 tok)

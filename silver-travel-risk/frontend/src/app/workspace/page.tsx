@@ -2,6 +2,7 @@ import Link from "next/link";
 import { AlertTriangle, CheckCircle2, Clock3, FileText, Upload } from "lucide-react";
 import AuthGate from "@/components/AuthGate";
 import DataStatusBadge from "@/components/common/DataStatusBadge";
+import DomesticRouteAssessmentButton from "@/components/domestic-routes/DomesticRouteAssessmentButton";
 import {
   CoreMetricCard,
   CorePanel,
@@ -10,6 +11,11 @@ import {
   CoreWorkflow,
 } from "@/components/core/CoreLayer";
 import { Button } from "@/components/ui/button";
+import {
+  domesticRouteBoundaryDisclaimer,
+  domesticRouteScenarioCount,
+  domesticRouteTestScenarios,
+} from "@/data/domestic-route-test-scenarios";
 
 const workflowSteps = [
   { title: "行程数据上传", description: "接收客户授权文件或脱敏文本。", status: "done" as const },
@@ -56,13 +62,65 @@ export default function WorkspacePage() {
       >
         <div className="grid gap-4 md:grid-cols-4">
           <CoreMetricCard label="待处理任务" value="12" helper="含 3 个授权缺口和 2 个法务复核项" tone="orange" />
-          <CoreMetricCard label="评估中行程" value="8" helper="规则引擎队列正常，无失败任务" tone="blue" />
+          <CoreMetricCard label="实测路线样本" value={`${domesticRouteScenarioCount}`} helper="国内热门路线演示样本已载入核心层" tone="blue" />
           <CoreMetricCard label="可交付报告" value="5" helper="已完成复核，可进入导出流程" tone="green" />
           <CoreMetricCard label="高风险预警" value="2" helper="涉及不可售片段与医疗保障缺口" tone="red" />
         </div>
 
         <CorePanel title="当前工作流" description="核心层强调可执行状态，不将展示页叙事混入操作台。">
           <CoreWorkflow steps={workflowSteps} />
+        </CorePanel>
+
+        <CorePanel
+          title="国内热门路线实测样本"
+          description="8 条路线均为演示样本和内部参考，用于验证核心层工作流，不包含真实客户数据。"
+          action={
+            <Button asChild variant="outline" size="sm">
+              <Link href="/assess">进入样本评估</Link>
+            </Button>
+          }
+        >
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[860px] text-sm">
+              <thead className="border-b border-slate-200 text-left text-xs text-slate-500">
+                <tr>
+                  <th className="py-3 font-medium">编号</th>
+                  <th className="py-3 font-medium">路线任务</th>
+                  <th className="py-3 font-medium">客群</th>
+                  <th className="py-3 font-medium">天数 / 人数</th>
+                  <th className="py-3 font-medium">重点验证</th>
+                  <th className="py-3 font-medium">状态</th>
+                  <th className="py-3 font-medium">动作</th>
+                </tr>
+              </thead>
+              <tbody>
+                {domesticRouteTestScenarios.map((route) => (
+                  <tr key={route.id} className="border-b border-slate-100">
+                    <td className="py-3 font-mono text-xs text-slate-500">{route.id}</td>
+                    <td className="py-3 font-medium text-slate-950">{route.name}</td>
+                    <td className="py-3 text-slate-700">{route.audience}</td>
+                    <td className="py-3 text-slate-700">
+                      {route.days} 天 / {route.travelers} 人
+                    </td>
+                    <td className="py-3 text-slate-600">{route.testFocus.slice(0, 3).join("、")}</td>
+                    <td className="py-3">
+                      <span className="rounded-md border border-blue-200 bg-blue-50 px-2 py-1 text-xs text-blue-800">
+                        {route.boundaryLabel} / {route.referenceLabel}
+                      </span>
+                    </td>
+                    <td className="py-3">
+                      <DomesticRouteAssessmentButton
+                        route={route}
+                        variant="outline"
+                        idleLabel="开始真实评估"
+                      />
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p className="mt-3 text-xs leading-5 text-slate-500">{domesticRouteBoundaryDisclaimer}</p>
         </CorePanel>
 
         <div className="grid gap-4 lg:grid-cols-[1.2fr_0.8fr]">
