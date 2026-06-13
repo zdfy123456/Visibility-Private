@@ -50,6 +50,11 @@
 - **[2026-06-05] P2 production smoke env split:** `docker-compose.prod.yml config` 会因为缺少 `silver-travel-risk/.env.production` 直接失败；不要为了本地 P2 冒烟提交真实 `.env.production`。走本机 B 路径时从 `silver-travel-risk/.env` 读取变量后把 `@postgres:5432` 替换成 `@localhost:5433`、把 `redis://redis:6379` 替换成 `redis://localhost:6379`。
 - **[2026-06-05] Playwright auth temp JSON BOM:** PowerShell `Set-Content -Encoding UTF8` 可能写入 BOM；Node/Playwright 读取临时 auth JSON 前用 `.replace(/^\uFEFF/, "")`，否则会报 `Unexpected token '﻿' ... is not valid JSON`。
 - **[2026-06-06] Dashboard authenticated screenshot env:** `/dashboard` 真实登录截图不能伪造 `silver_travel_auth_token`/`silver_travel_auth_user`。本地直连 `localhost:3000` 时必须用 `NEXT_PUBLIC_API_URL=http://localhost:8000/api` 启动前端，或走 nginx/反向代理；否则 `/api/auth/register` 会打到前端并返回 404。
+- **[2026-06-11] Windows Start-Process npm shim:** 用 PowerShell `Start-Process` 启动前端 dev server 时不要用 `npm`，会报 `%1 is not a valid Win32 application`；改用 `npm.cmd`，并继续加 `-WindowStyle Hidden` 与日志重定向。
+- **[2026-06-11] Playwright export-center assertions:** 对 `/export-center` 这类重复标题页面，heading 断言要限定 level 或 scope，避免 strict mode 命中 Hero 和子模块两个标题；`<option disabled>` 不要用 `toBeDisabled()`，用 `toHaveAttribute("disabled", "")` 或 evaluate `option.disabled`。
+- **[2026-06-11] PowerShell Select-String switch syntax:** 在 PowerShell 中不要写 `-CaseSensitive:$false` 这类字符串化 switch 参数；省略 `-CaseSensitive` 即默认大小写不敏感，或使用原生布尔绑定方式，避免 `Cannot convert 'System.String' to SwitchParameter`。
+- **[2026-06-11] SILVERSHIELD screenshot heading contract:** Product Design 精修不能改 `phase5-p1-screenshots.spec.ts` 依赖的主标题文本；如需中文主表达，放在 insight/decision/supporting sections，保留被测 heading 原文。
+- **[2026-06-11] Playwright webServer contention:** 多个 `npx playwright test ...` 命令不要并行跑同一个 Next dev `webServer`，否则可能出现 `PASS (0) FAIL (0)` 但 exit 1、`Process from config.webServer exited early` 或 timeout；串行跑相关 suites。
 
 ## Key Learnings
 
@@ -97,6 +102,11 @@
 - **P3 Commercial Demo Package (2026-06-05):** P3 商业演示包装集中在根目录 `delivery/`，新增演示脚本、商业定位、报价包装、政府/保险/Benchmark 场景、截图索引、客户 FAQ 和演示风险控制材料；该阶段只包装交付口径，不修改业务代码、规则引擎或数据库 schema。
 - **Final Demo Verification (2026-06-05):** 最终演示新真实 ID 为 `b76dd6df-e61e-47f0-a198-7ffeea70ab2b`。Next standalone 本机演示必须确保 `.next/standalone/.next/static` 存在，否则页面 200 但 `_next/static` 资源会 404；该目录属于生成物，不放入 `delivery/`。
 - **Demo Data Status Controls (2026-06-06):** 客户演示前数据状态收敛应同时覆盖数据结构、页面和报告三层；统一使用 `DataStatusBadge`、`ComplianceStatusBadge`、`SourceDisclosurePanel` 展示 mock/internal reference/placeholder/client provided/anonymized/pending legal/compliance review，不要把 placeholder 包装为真实结论。
+- **SILVERSHIELD Prototype Frontend (2026-06-06):** 高端桌面原型入口集中在 `silver-travel-risk/frontend/src/components/prototype/` 和 `src/data/silvershield-prototype.ts`；页面包括 `/executive-dashboard`、`/sri-scorecard`、`/risk-heatmap`、`/five-dimension-dashboard`、`/benchmark`、`/insurance`、`/government`、`/emergency-response`、`/report`。
+- **银发护航三层 Product Design (2026-06-13):** 展示层品牌统一为“银发护航 · 银发出行风险智能平台”，网页主界面中文化；`frontend/docs/three-layer-design-system.md` 记录核心层/展示层/传播层路由、色彩、组件和验收规则。展示层主线为 `/executive-dashboard`、`/risk-heatmap`、`/five-dimension-dashboard`、`/benchmark`、`/insurance`、`/government`、`/emergency-response`、`/report-center`，`/report` 作为兼容入口复用报告中心；五维风险固定为体力、医疗、尊严、责任、体验。
+- **Phase 4 Growth Layer (2026-06-13):** 传播层官网入口集中在 `/`、`/solutions`、`/scenarios`、`/insights`、`/cases`、`/pricing`、`/book-demo`，共享 `frontend/src/components/growth/GrowthLayer.tsx`。传播层应保持全中文、无全局语言切换，CTA 指向预约演示/样例报告/展示层；静态预约表单不得连接真实客户关系管理系统或邮件服务，案例和洞察必须标注脱敏样例/演示案例/内部参考/待正式发布。
+- **Phase 4 Growth Screenshot QA (2026-06-13):** 传播层定向验收使用 `frontend/scripts/phase4-growth-verify.mjs`，只覆盖 7 个传播层路由和 1440/1920 桌面截图。fullPage 截图前需注入截图专用 CSS，将全局 sticky header 改为 static 并隐藏 toast/dev overlay，避免截图中段重复页头或环境控件污染。
+- **Phase 4 Submit Prep (2026-06-13):** 提交 Phase 4 growth 时不要使用 `git add .`；工作区混有 Phase 1/2/3 页面、export/demo/client-closing 历史改动、日志、旧截图和 `tsconfig.tsbuildinfo`。应按路径精确纳入传播层页面、`GrowthLayer`、`growth-hero.png`、导航、`phase4-growth-verify.mjs`、`delivery/screenshots/phase4-growth-layer`、验收报告和 OpenWolf 记录。
 - **MCP Architecture (2026-05-19):** 项目新增 MCP (Model Context Protocol) 工具系统, 三层架构:
   - `MCPClient` — JSON-RPC 2.0 通信层, 通过 stdio 子进程管理 MCP server 生命周期
   - `MCPRouter` — 路由层, 集成 timeout + retry (指数退避, tenacity) + fallback (本地 JSON) + cache (Redis)

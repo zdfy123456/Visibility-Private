@@ -3,13 +3,16 @@
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Menu, X, Upload, BarChart3, MapPin } from "lucide-react";
+import { Menu, X, BarChart3, CalendarCheck, FileText, Home, Layers, Map } from "lucide-react";
 import { Button } from "./ui/button";
 
 const NAV_ITEMS = [
-  { href: "/", label: "上传评估", icon: Upload },
-  { href: "/assess", label: "评估历史", icon: BarChart3 },
-  { href: "/live", label: "行中评估", icon: MapPin },
+  { href: "/", label: "首页", icon: Home },
+  { href: "/solutions", label: "方案", icon: Layers },
+  { href: "/scenarios", label: "场景", icon: Map },
+  { href: "/pricing", label: "报价", icon: FileText },
+  { href: "/book-demo", label: "预约", icon: CalendarCheck },
+  { href: "/workspace", label: "工作台", icon: BarChart3 },
 ];
 
 export function MobileNav() {

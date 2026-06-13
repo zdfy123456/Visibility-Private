@@ -112,6 +112,7 @@
 - `DEMO_RISK_CONTROL.md` — P3 演示风险控制：演示前检查、环境变量、Postgres/Redis/LLM、真实 ID、401/404/上传/网络失败备用方案和承诺边界 (~1800 tok)
 - `FINAL_DEMO_NOTES.md` — 最终对外演示备注：本轮新真实 ID、访问地址、后端/前端地址、演示顺序、检查项、兜底方案和最终核对摘要 (~1700 tok)
 - `PACKAGE_MANIFEST.md` — 最终交付包 Manifest：目录结构、文件用途、必须/禁止交付内容、截图/文档清单、已知限制和验收方式 (~1700 tok)
+- `silvershield-desktop-screenshot-acceptance-checklist-2026-06-06.md` — SILVERSHIELD 1920/1440 桌面端截图验收清单：10 个路由截图路径、页面结论、P0/P1/P2 问题、剩余风险和下一步建议。 (~1700 tok)
 
 ## delivery/screenshots/
 
@@ -1182,25 +1183,51 @@
 
 ## silver-travel-risk/frontend/e2e/
 
-- `golden-path.spec.ts` — Golden path E2E tests — upload → assess → report. (~1660 tok)
-- `phase5-p1-screenshots.spec.ts` — Phase 5 P1 Playwright 截图审查脚本，桌面/移动端捕获 government 政策法规表、benchmark 历史矩阵和 insurance hover/focus 案例面板。 (~900 tok)
+- `golden-path.spec.ts` — 核心链路 E2E：上传 → 评估 → 报告，报告断言已同步为中文标题和五维风险仪表盘。 (~1660 tok)
+- `phase5-p1-screenshots.spec.ts` — 银发护航展示层桌面截图脚本：覆盖 `/executive-dashboard`、`/risk-heatmap`、`/benchmark`、`/government`、`/insurance`、`/investor`、`/sri-scorecard`、`/five-dimension-dashboard`、`/emergency-response`、`/report` 的 1920/1440 截图，并验证中文 KPI/热力图/保险 hover/focus 面板和核心报告导出页。 (~1800 tok)
 
 ## silver-travel-risk/frontend/public/
 
+- `growth-hero.png` — Phase 4 传播层首页 Hero 本地位图视觉资产，表现风险识别、保障缺口、政策复核和报告交付链路。 (~binary)
 - `manifest.json` (~117 tok)
 - `sw.js` — Service Worker — 缓存关键静态资源, 离线提示 (~372 tok)
 
+## silver-travel-risk/frontend/docs/
+
+- `three-layer-design-system.md` — 银发护航三层产品架构与设计系统说明，定义核心层、展示层、传播层路由、品牌、色彩、组件复用和验收规则。 (~1600 tok)
+
 ## silver-travel-risk/frontend/src/app/
 
-- `benchmark/page.tsx` — Phase 3 Country Benchmark Dashboard 静态入口页，展示 SRI 摘要、雷达图和国家成熟度对标. (~420 tok)
+- `benchmark/page.tsx` — 银发护航展示层“基准对标”页，展示目的地成熟度、银发服务能力、2021-2025 趋势和演示数据边界。 (~260 tok)
+- `agent/demo/page.tsx` — 核心层 Agent 演示追踪页，保留 `/agent/demo` 兼容路由，展示解析、规则裁判、报告草稿和人工复核轨迹，明确示例/内部参考/待复核边界。 (~520 tok)
+- `assess/page.tsx` — 核心层风险评估流程页，展示基础校验、规则裁判、人工复核、报告生成步骤、五维评分预览和评估队列。 (~900 tok)
+- `assess/demo/page.tsx` — 核心层演示评估页，保留 `/assess/demo` 兼容路由，使用示例数据展示规则评估、保障缺口和待复核结论。 (~520 tok)
+- `book-demo/page.tsx` — 传播层“预约演示”页，提供静态前端表单、合作类型、关注场景和提交状态，不连接真实客户关系管理系统或邮件服务。 (~420 tok)
+- `cases/page.tsx` — 传播层“案例与成果”页，展示脱敏样例、演示案例、内部参考、交付前后对比和样例报告入口，不暗示真实客户背书。 (~700 tok)
+- `client/reports/page.tsx` — 核心层客户报告访问页，展示授权状态、报告版本、访问状态和交付边界，不接真实对象存储权限。 (~620 tok)
 - `dashboard/page.tsx` — Dashboard 路由，复用 AuthGate + RiskWorkbench. (~70 tok)
 - `dashboard/templates/page.tsx` — Dashboard 模板配置入口页：承接整改主题、复测闸门和报告输出模板分区. (~620 tok)
-- `government/page.tsx` — Phase 3 Government Dashboard 静态入口页，展示监管治理视角的热力图、benchmark 和生命周期. (~430 tok)
-- `insurance/page.tsx` — Phase 3 Insurance Dashboard 静态入口页，展示保险责任暴露矩阵和相对风险指数. (~650 tok)
+- `data-upload/page.tsx` — `/data-upload` 兼容别名，重定向到核心层 `/upload`。 (~30 tok)
+- `emergency-response/page.tsx` — 银发护航展示层“应急联动”页，复用 GovernanceTimeline 展示升级梯队、响应阈值、责任矩阵和证据留存。 (~90 tok)
+- `executive-dashboard/page.tsx` — 银发护航展示层“管理层风险总览”页，展示品牌、SRI™、关键指标、管理结论和证据/责任/决策登记表。 (~900 tok)
+- `five-dimension-dashboard/page.tsx` — 银发护航展示层“五维风险模型”页，按体力、医疗、尊严、责任、体验展示 score/severity/driver/control gap/action。 (~420 tok)
+- `government/page.tsx` — 银发护航展示层“治理监管”页，展示政策占位免责声明、治理关键词和政策引用/法务复核矩阵。 (~520 tok)
+- `insights/page.tsx` — 传播层“洞察与白皮书”页，展示行业洞察、白皮书样例、Benchmark 专题、风险趋势和政策解读，并明确演示样例/内部参考/待正式发布状态。 (~700 tok)
+- `insurance/page.tsx` — 银发护航展示层“保险协同”页，展示保障缺口矩阵、hover/focus 案例说明和触发/免责/证据/残余责任表。 (~520 tok)
 - `investor/page.tsx` — Phase 3 Investor Dashboard 静态入口页，展示投资人视角风险质量和增长/赔付暴露. (~600 tok)
-- `layout.tsx` — metadata (~562 tok)
-- `report/page.tsx` — Phase 4 报告框架预览页，展示 30 页咨询报告目录、PDF/PPT 导出状态、导出 PPT 按钮和未来接入路径，不替代 `/report/[id]` 真实报告页. (~1700 tok)
+- `layout.tsx` — 全局 Next shell，品牌统一为银发护航；桌面导航以传播层首页/解决方案/场景/洞察/案例/报价/预约为主，并保留展示中心与核心工作台入口。 (~900 tok)
+- `page.tsx` — 传播层首页，公开获客入口，展示行业问题、产品能力、三层体系、五维方法论、适用对象和 CTA；真实工作台保留在 `/workspace`。 (~1000 tok)
+- `pricing/page.tsx` — 传播层“报价与合作”页，三档报价为 ¥98,000、¥280,000、¥680,000+，展示交付物、边界和合作路径，不连接真实支付或合同系统。 (~700 tok)
+- `report/page.tsx` — 核心层报告生成与导出页，展示复核、导出语言选择、报告队列和交付边界；展示层报告中心保留在 `/report-center`。 (~850 tok)
+- `report-center/page.tsx` — 展示层报告中心入口，复用 ReportCenterShowcase，集中展示报告目录、关键发现、导出语言和交付路线图。 (~80 tok)
+- `report/demo/page.tsx` — 核心层演示报告导出页，保留 `/report/demo` 兼容路由，展示中文/英文/中英双语报告卡片和样例导出边界。 (~520 tok)
 - `report/ReportPptExportButton.tsx` — `/report` 客户端 PPTX 导出与最近 artifact 列表控件；支持文件名定制、生成中/完成 toast、blob 下载、artifact URL 展示、列表刷新和下载回放. (~1700 tok)
+- `risk-heatmap/page.tsx` — 银发护航展示层“风险热力图”页，展示概率 x 影响矩阵、重点风险清单和证据/责任/控制/决策说明。 (~220 tok)
+- `scenarios/page.tsx` — 传播层“行业场景”页，覆盖跨境银发旅游、高龄团队游、医疗可达、保险缺口、应急联动、政策签证风险。 (~760 tok)
+- `solutions/page.tsx` — 传播层“解决方案”页，面向企业、保险、政府和银发旅游运营风控展示痛点、解决方式、交付物、适用客户和试点路径。 (~760 tok)
+- `sri-scorecard/page.tsx` — 中文 SRI™ 评分卡原型页，展示 A/C/M/E/H/T/I 权重公式、总分、风险等级条和通过/条件通过/暂缓/不通过决策建议。 (~700 tok)
+- `upload/page.tsx` — 核心层数据上传工作台，展示 CSV/XLSX/XLS 导入、字段识别、数据复核、最近上传任务和授权/脱敏边界。 (~850 tok)
+- `workspace/page.tsx` — 核心层主工作台，展示待处理任务、评估中行程、可交付报告、高风险预警、工作流和快捷入口。 (~900 tok)
 
 ## silver-travel-risk/frontend/src/app/api/report/artifacts/
 
@@ -1217,7 +1244,7 @@
 
 ## silver-travel-risk/frontend/src/features/report/
 
-- `ReportView.tsx` — 报告页主视图，现已接入 PDF 导出与 SRI 热力图面板. (~2600 tok)
+- `ReportView.tsx` — 报告详情主视图，接入 PDF/HTML 导出、SRI 热力图面板和报告导出语言卡片；可见文案已中文化，保留既有 report hook/API 字段。 (~2800 tok)
 - `SRIHeatmapPanel.tsx` — SRI 咨询式热力图与管理摘要面板. (~1800 tok)
 
 ## silver-travel-risk/frontend/src/features/dashboard/
@@ -1240,7 +1267,7 @@
 - `InsuranceExposureMatrix.tsx` — Phase 3 保险与责任暴露矩阵组件，按 severity 展示承保关注点. (~650 tok)
 - `JourneyLifecycleMap.tsx` — Phase 3 旅程生命周期风险闭环图组件，展示准入、售前、行中、收尾、复盘阶段. (~560 tok)
 - `LiveRiskView.tsx` — Field (~4332 tok)
-- `MobileNav.tsx` — NAV_ITEMS (~815 tok)
+- `MobileNav.tsx` — 移动端传播层导航，链接首页、方案、场景、报价、预约和核心工作台。 (~850 tok)
 - `ProcessingStatus.tsx` — STEPS (~566 tok)
 - `RealtimeAgentTraceView.tsx` — 事件流展示面板 (~931 tok)
 - `RiskHeatmap.tsx` — Phase 3 SRI 按天和五维度风险热力图组件. (~760 tok)
@@ -1255,6 +1282,26 @@
 - `ComplianceStatusBadge.tsx` — 统一合规/法务/保险复核状态徽标，消费 `COMPLIANCE_STATUS_META`. (~180 tok)
 - `DataStatusBadge.tsx` — 统一数据状态徽标，展示 mock/internal reference/placeholder/client provided 等状态. (~170 tok)
 - `SourceDisclosurePanel.tsx` — 页面级数据来源、口径和复核边界说明面板，组合 DataStatusBadge 与 ComplianceStatusBadge. (~360 tok)
+
+## silver-travel-risk/frontend/src/components/core/
+
+- `CoreLayer.tsx` — 核心层共享页面壳、KPI 卡片、面板、工作流步骤条和快捷操作组件，服务 `/workspace`、`/upload`、`/assess`、`/report` 和 demo 路由。 (~1500 tok)
+
+## silver-travel-risk/frontend/src/components/growth/
+
+- `GrowthLayer.tsx` — 传播层共享组件，包含 GrowthShell/Hero/Section/CTA、方案/场景/洞察/案例/报价卡、方法论区块、预约静态表单和边界提示。 (~3200 tok)
+
+## silver-travel-risk/frontend/src/components/prototype/
+
+- `BenchmarkTable.tsx` — 银发护航展示层基准对标宽表组件，展示多市场多指标评分、2021-2025 趋势和中文管理解释。 (~650 tok)
+- `GovernanceTimeline.tsx` — 应急联动时间线/责任矩阵组件，展示响应阈值、现场责任人、医疗协作、保险联络、政府或领事升级和证据留存。 (~500 tok)
+- `HeatmapGrid.tsx` — 概率 x 影响风险热力图组件，风险卡 hover/focus 展示风险驱动、证据要求、责任人、控制动作和决策状态。 (~950 tok)
+- `InsightPanel.tsx` — 右侧三项关键洞察面板，展示责任人和通过/条件通过/暂缓/不通过决策。 (~220 tok)
+- `InsuranceMatrix.tsx` — 保险协同矩阵组件，hover/focus 展示案例说明、残余责任和建议动作。 (~760 tok)
+- `KpiCard.tsx` — 指标卡片组件，hover/focus 展示指标定义、风险含义、证据要求和建议动作。 (~600 tok)
+- `PrototypeShell.tsx` — 银发护航展示层页面 shell，包含深海军蓝背景、展示层标识、页面标题和管理结论侧栏；全局导航由 layout 提供。 (~900 tok)
+- `ReportCenterShowcase.tsx` — 中文报告中心展示组件，集中呈现报告预览、目录、关键发现、三语导出卡片和交付路线图。 (~1100 tok)
+- `RiskBadge.tsx` — 风险等级和决策徽标组件，将 LOW/MODERATE/HIGH/SEVERE/CRITICAL 与 Go/Conditional Go/Hold/No-Go 映射为中文标签。 (~360 tok)
 
 ## silver-travel-risk/frontend/src/components/__tests__/
 
@@ -1278,6 +1325,7 @@
 - `insurance-exposures.json` — Phase 1 insurance and liability exposure fixture used by frontend insurance model utilities. (~260 tok)
 - `pilot-trip-samples.ts` — ¥280,000 试点样本 placeholder/schema 配置，包含 sample/source/verification/data status 和建议控制项. (~900 tok)
 - `sri-baselines.json` — Phase 1 SRI baseline segments and heatmap bands used by frontend SRI model utilities. (~420 tok)
+- `silvershield-prototype.ts` — 银发护航展示层演示数据，集中定义指标、SRI™ 因子、热力图风险、五维风险、基准对标、保险协同、政策引用、应急响应和报告目录。 (~3600 tok)
 
 ## silver-travel-risk/frontend/src/hooks/
 
@@ -1299,6 +1347,7 @@
 - `artifacts-e2e-minio-local.mjs` — 本地 MinIO artifact E2E 包装脚本：启动 compose 测试 MinIO、创建 bucket、调用 S3-compatible E2E 并清理容器. (~650 tok)
 - `artifacts-e2e-s3.mjs` — 真实/本地 S3-compatible artifact E2E 脚本：需要 ARTIFACT_E2E_ENABLED=true，自动读取项目和前端 `.env.local`，上传小对象、校验 HEAD/GET/checksum/contentType/size、生成 signed URL、清理并确认删除，缺配置时安全跳过. (~1700 tok)
 - `pptx-visual-regression.mjs` — 可选 PPTX slide PNG 视觉回归脚本；支持 SOFFICE_PATH/SOFFICE_BIN、跨平台路径探测、Windows soffice.com + 临时 profile、smoke/baseline/strict 模式、byte-level threshold 和 diff artifact 输出. (~2000 tok)
+- `phase4-growth-verify.mjs` — Phase 4 传播层定向验收脚本；覆盖 `/`、`/solutions`、`/scenarios`、`/insights`、`/cases`、`/pricing`、`/book-demo` 的 1440/1920 截图、CTA href、中文关键文案、边界声明、无横向溢出和 `/book-demo` 静态表单反馈；使用截图专用 CSS 避免 sticky header 和环境浮层污染 fullPage 截图. (~1500 tok)
 
 ## silver-travel-risk/frontend/test-baselines/
 
@@ -1337,3 +1386,35 @@
 - `deploy.sh` — ── 银发行程风险裁判系统 — 部署与回滚脚本 ────────────────── (~1963 tok)
 - `launcher.bat` (~268 tok)
 - `launcher.ps1` — 银发行程风险裁判系统 — 一键启动 (PowerShell) (~637 tok)
+## Session additions 2026-06-11/
+
+- `silver-travel-risk/frontend/src/app/export-center/page.tsx` — `/export-center` App Router 页面，挂载 Sales Asset Export Center metadata 和 `ExportCenterShell`. (~80 tok)
+- `silver-travel-risk/frontend/src/components/export/ExportCenterShell.tsx` — 导出中心客户端 shell：语言状态、mock export toast、Clipboard copy、客户文件资产、权威内容、生成器、矩阵、路线图和免责声明组合. (~1900 tok)
+- `silver-travel-risk/frontend/src/components/export/ExportHero.tsx` — 高端咨询风 hero，含中英切换、export dossier 视觉卡片和 mock pipeline 边界说明. (~900 tok)
+- `silver-travel-risk/frontend/src/components/export/ExportLanguageToggle.tsx` — 中文 / English segmented toggle. (~180 tok)
+- `silver-travel-risk/frontend/src/components/export/ExportAssetCard.tsx` — 销售资产卡片组件，支持 mock export 和 Copy Draft 已复制状态. (~1100 tok)
+- `silver-travel-risk/frontend/src/components/export/ExportStatusBadge.tsx` — export 页面状态徽标. (~180 tok)
+- `silver-travel-risk/frontend/src/components/export/ExportDisclaimerBand.tsx` — 数据与合规边界 disclaimer band. (~520 tok)
+- `silver-travel-risk/frontend/src/components/export/ClientAssetGenerator.tsx` — 客户专属资产生成器前端预览，表单只存在本地状态，不保存客户数据. (~2500 tok)
+- `silver-travel-risk/frontend/src/components/export/ExportReadinessMatrix.tsx` — 导出准备度矩阵表格. (~900 tok)
+- `silver-travel-risk/frontend/src/components/export/ExportRoadmap.tsx` — PDF/PPT/AI/客户工作区后续接入路线图. (~750 tok)
+- `silver-travel-risk/frontend/src/lib/export/exportTypes.ts` — export center 类型定义. (~350 tok)
+- `silver-travel-risk/frontend/src/lib/export/exportAssets.ts` — 客户文件导出静态资产数据. (~1000 tok)
+- `silver-travel-risk/frontend/src/lib/export/authorityExportAssets.ts` — 权威传播内容导出静态资产数据. (~1500 tok)
+- `silver-travel-risk/frontend/src/lib/export/clientAssetGeneratorContent.ts` — 客户类型、场景、资产、语言和数据来源选项. (~900 tok)
+- `silver-travel-risk/frontend/src/lib/export/exportReadinessMatrix.ts` — Export Readiness Matrix 静态行数据. (~850 tok)
+- `silver-travel-risk/frontend/src/lib/export/exportRoadmap.ts` — Export Integration Roadmap 静态阶段数据. (~900 tok)
+- `delivery/screenshots/export-center/export-center-1440.png` — `/export-center` 1440px 桌面验证截图. (~binary)
+- `delivery/screenshots/export-center/export-center-1920.png` — `/export-center` 1920px 桌面验证截图. (~binary)
+- `silver-travel-risk/frontend/e2e/export-center.spec.ts` — `/export-center` 二次验收 Playwright spec：覆盖访问、1440/1920 无页面级横向溢出、中英文切换、mock export toast、Copy Draft、客户生成器、disabled 控件、合规声明和全页截图输出. (~1900 tok)
+- `delivery/screenshots/export-center-1440.png` — `/export-center` 1440px 全页桌面验收截图，隐藏全局 header/footer 和环境悬浮控件. (~binary)
+- `delivery/screenshots/export-center-1920.png` — `/export-center` 1920px 全页桌面验收截图，隐藏全局 header/footer 和环境悬浮控件. (~binary)
+- `silver-travel-risk/frontend/src/app/demo-command-center/page.tsx` — `/demo-command-center` App Router 页面，挂载 Demo Command Center metadata 和 `DemoCommandCenterShell`. (~80 tok)
+- `silver-travel-risk/frontend/src/components/demo-command/` — Demo Command Center 高端演示总控组件目录，包含 Hero、persona selector、journey timeline、route cards、script panel、conversion/readiness/disclaimer 和 shell. (~5200 tok)
+- `silver-travel-risk/frontend/src/lib/demo-command/` — Demo Command Center 类型与 constants，集中管理 personas、journey stages、routes、scripts、conversion actions 和 readiness 状态. (~6200 tok)
+- `silver-travel-risk/frontend/e2e/demo-command-center.spec.ts` — `/demo-command-center` Playwright spec：覆盖路由访问、1440/1920 无页面级横向溢出、中英文切换、persona 选择、route launch href、Copy Script、disclaimer 和无真实 `/api/**` 请求. (~1300 tok)
+- `silver-travel-risk/frontend/e2e/three-layer-product-design-screenshots.spec.ts` — 三层 Product Design 正式截图归档 spec；需 `THREE_LAYER_SCREENSHOT_ARCHIVE=true`，覆盖核心产品层/客户成交层/AI 权威层 18 页 x 1440/1920，共 36 张截图，并检查 heading、行动入口、边界文案和页面级横向溢出. (~2200 tok)
+- `silver-travel-risk/frontend/scripts/run-three-layer-screenshots.mjs` — 跨平台 Node 包装脚本，设置 `THREE_LAYER_SCREENSHOT_ARCHIVE=true` 后运行三层截图归档 spec，避免普通 e2e 默认写入 delivery 截图目录. (~180 tok)
+- `delivery/screenshots/three-layer-product-design/` — 三层 Product Design 正式验收截图归档目录，包含 core/closing/authority 前缀命名的 36 张 1440/1920 全页 PNG. (~binary)
+- `delivery/screenshots/phase4-growth-layer/` — Phase 4 传播层验收截图目录，包含 7 个获客路由各 1440px/1920px 全页 PNG，共 14 张. (~binary)
+- `delivery/phase4-growth-layer-acceptance.md` — Phase 4 传播层验收报告，记录截图清单、CTA、中文化、边界声明、视觉抽查、lint/build 和发现问题. (~1200 tok)
