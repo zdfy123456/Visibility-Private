@@ -24,6 +24,21 @@ export type DomesticRouteTestScenario = {
     disclaimer: string;
   };
   reportLanguageOptions: ["中文报告", "英文报告", "中英双语报告"];
+  riskJudgementMark?: {
+    judgementId: string;
+    evidenceDigest: string;
+    judgementStatus: string;
+    verifyUrl: string;
+    reviewDueDate: string;
+    evidenceItems: string[];
+    noGoGates: string[];
+    responsibleOwner: string;
+    versionHistory: Array<{
+      version: string;
+      changedAt: string;
+      summary: string;
+    }>;
+  };
 };
 
 export const domesticRouteBoundaryDisclaimer =
@@ -247,6 +262,66 @@ export const domesticRouteTestScenarios: DomesticRouteTestScenario[] = [
       disclaimer: domesticRouteBoundaryDisclaimer,
     },
     reportLanguageOptions: ["中文报告", "英文报告", "中英双语报告"],
+  },
+  {
+    id: "R09",
+    name: "华东五日银发安心团",
+    audience: "65-75 岁银发客群",
+    travelers: 24,
+    ageRange: "65-75 岁",
+    days: 5,
+    transport: ["高铁", "市内大巴"],
+    destinations: ["上海", "苏州园林", "杭州西湖", "乌镇", "湖州"],
+    testFocus: [
+      "脱敏示例，仅供演示",
+      "连续活动天数较长",
+      "单日步行强度存在波动",
+      "最近医院距离部分未披露",
+      "保险责任说明不完整",
+      "购物/自费项目需要透明化",
+      "突发疾病、跌倒、走失应急说明需要补强",
+      "整改前后对比和复评结论",
+    ],
+    expectedRisk: {
+      physical: "中高",
+      medical: "中高",
+      dignity: "中",
+      liability: "中高",
+      experience: "中",
+    },
+    boundaryLabel: "演示样本",
+    referenceLabel: "内部参考",
+    dataBoundary: {
+      isRealCustomerData: false,
+      disclaimer: "脱敏示例，仅供演示；不包含真实客户姓名、身份证、手机号或真实订单号。经营影响仅使用示例化半定量模型，不代表真实统计数据。",
+    },
+    reportLanguageOptions: ["中文报告", "英文报告", "中英双语报告"],
+    riskJudgementMark: {
+      judgementId: "SS-RJ-2026-R09-0001",
+      evidenceDigest: "A8F3-C91D-27B4",
+      judgementStatus: "附条件通过",
+      verifyUrl: "/verify/SS-RJ-2026-R09-0001",
+      reviewDueDate: "2026-09-30",
+      evidenceItems: [
+        "E-MED-001 医疗点、供氧和转运资源确认",
+        "E-INS-001 保险责任和除外责任复核",
+        "E-FAM-001 客户与家属紧急联系人确认",
+        "E-SUP-001 供应商适老化整改证据",
+      ],
+      noGoGates: [
+        "高风险医疗点、供氧和夜间转运未确认，不得放行",
+        "保险责任、销售话术和客户确认材料未复核，不得放行",
+        "家属紧急联系人和供应商任务卡未签收，不得放行",
+      ],
+      responsibleOwner: "风控负责人",
+      versionHistory: [
+        {
+          version: "v1.0-demo",
+          changedAt: "2026-06-21",
+          summary: "建立 R09 风险判定印证字段，用于公开核验页、报告页脚和证据闭环演示。",
+        },
+      ],
+    },
   },
 ];
 
